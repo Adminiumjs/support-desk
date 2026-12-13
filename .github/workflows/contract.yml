@@ -1,0 +1,132 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+#
+# Support Desk's own checks, beside `ci.yml`. `ci.yml` is the fleet's synced
+# workflow (build, the suite, the manifest) and is never hand-edited.
+#
+# What only this repo needs, and why each is here:
+#
+#   the contracts  `src/contract/install.contract.test.ts` and
+#                  `src/contract/desk.contract.test.ts`: this repo's
+#                  manifest and sample installed on a BUILT Adminium, with
+#                  Holiday Calendars attached, on SQLite, Postgres and MySQL.
+#                  They cover:
+#                    - the install;
+#                    - the sample, with its manual PDF downloaded and compared;
+#                    - the desk's queue, clocks and figures;
+#                    - the desk gate;
+#                    - the sample removed.
+#                  They skip without the two checkouts. Here
+#                  `ADMINIUM_REQUIRE_CONTRACT=1` makes a skip a failure, so
+#                  the job cannot go quietly green.
+#   drift          the copies this repo keeps of Adminium's files: the
+#                  manifest validator and the desk core. Each check fails
+#                  when its copy no longer matches its source.
+#
+# The engine is checked out at the desk's floor, `v<minAdminiumVersion>`, the
+# first release that reads the desk word. Raise `ADMINIUM_REF` together with
+# `MIN_ADMINIUM` in `src/manifest/build.ts`.
+#
+# The product checkouts are moved out of the workspace before the suite
+# runs: vitest collects every `*.test.ts` under the repo root, and the
+# products' own suites are not this repo's to run.
+
+name: contract
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+env:
+  ADMINIUM_REF: v0.4.0-rc.3
+
+jobs:
+  contract:
+    name: three-engine contract & drift
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd "mysqladmin ping -h 127.0.0.1"
+          --health-interval 5s --health-timeout 5s --health-retries 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check out Adminium, at the desk's floor
+        uses: actions/checkout@v4
+        with:
+          repository: MoSofi/Adminium
+          ref: ${{ env.ADMINIUM_REF }}
+          path: .adminium-product
+
+      - name: Check out the add-ons
+        uses: actions/checkout@v4
+        with:
+          repository: Adminiumjs/add-ons
+          path: .add-ons
+
+      # The e2e boot script serves the built server and the built dashboard, on
+      # the engine it is asked for: the same composition `adminium start` runs.
+      - name: Build Adminium (the server, the dashboard, the e2e boot)
+        run: |
+          cd .adminium-product
+          corepack enable
+          pnpm install --frozen-lockfile
+          pnpm turbo run build --filter="@adminium/e2e..."
+
+      - name: Build the add-ons
+        run: |
+          cd .add-ons
+          npm ci
+          npm run build
+
+      - name: Move both checkouts out of the workspace
+        run: |
+          mv "$GITHUB_WORKSPACE/.adminium-product" "$RUNNER_TEMP/adminium-product"
+          mv "$GITHUB_WORKSPACE/.add-ons" "$RUNNER_TEMP/add-ons"
+
+      - name: Types
+        run: npx tsc -b
+
+      - name: The suite, with the contracts on three engines
+        env:
+          ADMINIUM_REPO: ${{ runner.temp }}/adminium-product
+          ADD_ONS_REPO: ${{ runner.temp }}/add-ons
+          ADMINIUM_REQUIRE_CONTRACT: "1"
+          ADMINIUM_REQUIRE_VALIDATOR: "true"
+          TEST_POSTGRES_URL: postgres://postgres:postgres@127.0.0.1:5432/postgres
+          TEST_MYSQL_URL: mysql://root@127.0.0.1:3306
+        run: npx vitest run --no-file-parallelism
+
+      - name: The copies of Adminium's files
+        env:
+          ADMINIUM_REPO: ${{ runner.temp }}/adminium-product
+        run: |
+          node scripts/sync-manifest-validator.mjs --check
+          node scripts/sync-desk-core.mjs --check
