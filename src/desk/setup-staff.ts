@@ -236,7 +236,7 @@ export function staffSetupPort(
       if (ids.length > 0)
         for (const t of await rows("tickets", { where: where({ column: "id", op: "in", value: ids }), limit: 200 }).catch(() => [] as Row[])) codes.set(String(t["id"]), text(t["code"]) ?? String(t["id"]));
       // Who decided what lately: the setup's own rows, read only by those whose role reads held mail.
-      const decided = await rows("held_mail", { where: where({ column: "state", op: "in", value: ["released", "blocked", "allowed"] }), order: "-decided_at,-id", limit: 10 }).catch(() => [] as Row[]);
+      const decided = await rows("held_mail", { where: where({ column: "state", op: "in", value: ["released", "blocked", "allowed"] }), order: "decided_at.desc,id.desc", limit: 10 }).catch(() => [] as Row[]);
       return {
         count: num(doc["count"]),
         lines: lines.map(
@@ -388,7 +388,7 @@ export function staffSetupPort(
       if (ticket === null) return null;
       const id = ticket["id"];
       const [clocks, events, topics, teams] = await Promise.all([
-        rows("ticket_clocks", { where: where({ column: "ticket_id", op: "eq", value: id }, { column: "name", op: "eq", value: clock }), order: "-round,-id", limit: 1 }),
+        rows("ticket_clocks", { where: where({ column: "ticket_id", op: "eq", value: id }, { column: "name", op: "eq", value: clock }), order: "round.desc,id.desc", limit: 1 }),
         all("ticket_events", { where: where({ column: "ticket_id", op: "eq", value: id }, { column: "kind", op: "eq", value: "state" }), order: "at,id" }, 1000),
         rows("topics", { order: "id" }).catch(() => [] as Row[]),
         rows("teams", { order: "id" }).catch(() => [] as Row[]),
@@ -426,9 +426,9 @@ export function staffSetupPort(
     },
 
     async status() {
-      const [settings, components, incidents] = await Promise.all([deskSettingsRow(), rows("status_components", { order: "position,id" }), rows("incidents", { order: "-started_at,-id", limit: 20 })]);
+      const [settings, components, incidents] = await Promise.all([deskSettingsRow(), rows("status_components", { order: "position,id" }), rows("incidents", { order: "started_at.desc,id.desc", limit: 20 })]);
       const ids = incidents.map((i) => i["id"]);
-      const updates = ids.length === 0 ? [] : await all("incident_updates", { where: where({ column: "incident_id", op: "in", value: ids }), order: "-posted_at,-id" }, 400);
+      const updates = ids.length === 0 ? [] : await all("incident_updates", { where: where({ column: "incident_id", op: "in", value: ids }), order: "posted_at.desc,id.desc" }, 400);
       return {
         on: flag(settings["status_on"]),
         components: components.map(

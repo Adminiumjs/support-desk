@@ -205,7 +205,7 @@ export function staffRecordsPort(config: StaffDeskConfig, fetchImpl: typeof fetc
       const byCustomer = where({ column: "customer_id", op: "eq", value: c["id"] });
       const [emails, tickets, panel] = await Promise.all([
         rows("customer_emails", { where: byCustomer }).catch(() => [] as Row[]),
-        rows("tickets", { where: byCustomer, order: "-updated_at", limit: 200 }).catch(() => [] as Row[]),
+        rows("tickets", { where: byCustomer, order: "updated_at.desc", limit: 200 }).catch(() => [] as Row[]),
         send("POST", "/consent/panel", { connectionId: config.connectionId, table: real("customers"), recordId: String(c["id"]) }).catch(() => null),
       ]);
       const live = tickets.filter((t) => t["merged_into"] === null || t["merged_into"] === undefined);
@@ -301,7 +301,7 @@ export function staffRecordsPort(config: StaffDeskConfig, fetchImpl: typeof fetc
       for (const [index, id] of ids.entries()) await update("kb_categories", id, { position: index + 1 });
     },
     async articles() {
-      const found = await rows("kb_articles", { order: "-updated_at,id" });
+      const found = await rows("kb_articles", { order: "updated_at.desc,id" });
       const votes = await votesOf(null);
       return found.map((a) => articleLine(a, votes));
     },
@@ -327,7 +327,7 @@ export function staffRecordsPort(config: StaffDeskConfig, fetchImpl: typeof fetc
       return this.article(String(saved["id"] ?? id));
     },
     async misses() {
-      return (await rows("kb_misses", { order: "-count,-last_at" })).map((m): KbMiss => ({ id: String(m["id"]), query: text(m["query"]) ?? "", count: num(m["count"]), lastAt: text(m["last_at"]), language: text(m["language"]) }));
+      return (await rows("kb_misses", { order: "count.desc,last_at.desc" })).map((m): KbMiss => ({ id: String(m["id"]), query: text(m["query"]) ?? "", count: num(m["count"]), lastAt: text(m["last_at"]), language: text(m["language"]) }));
     },
 
     async replies() {
