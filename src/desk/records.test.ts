@@ -203,12 +203,12 @@ describe("the staff records port", () => {
     expect(await refusal(staffRecordsPort(config, dead.impl).customers("", 0))).toBe("lost");
   });
 
-  it("leaves a new reply's owner to the server", async () => {
+  it("names the writer as a new personal reply's owner", async () => {
     const { calls, impl } = fake((_url, init) => (init.method === "POST" ? { status: 201, body: { data: { id: "9", name: "Thanks", body: "x", scope: "personal", owner_user_id: "u1", is_active: true } } } : { status: 200, body: { data: [] } }));
     await staffRecordsPort(config, impl).saveReply(null, { name: "Thanks", body: "x", scope: "personal", active: true, actions: { state: null, priority: null, assignee: null, team: null, tag: null } });
     const post = calls.find((c) => c.init.method === "POST")!;
     expect(post.url).toContain("/data/main/hd_macros");
-    expect(JSON.parse(String(post.init.body)).values).not.toHaveProperty("owner_user_id");
+    expect(JSON.parse(String(post.init.body)).values).toMatchObject({ scope: "personal", owner_user_id: "u1" });
   });
 });
 

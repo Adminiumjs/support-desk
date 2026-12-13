@@ -109,7 +109,8 @@ export function staffRecordsPort(config: StaffDeskConfig, fetchImpl: typeof fetc
     if (row === undefined) throw new DeskError(404, "NOT_FOUND");
     return row;
   };
-  const create = async (ref: string, values: Row): Promise<Row> => record(record(await send("POST", data(ref), { values, clientKey: crypto.randomUUID() }))["data"]);
+  // The help centre's and the replies' tables keep no retry key, so a create sends none.
+  const create = async (ref: string, values: Row): Promise<Row> => record(record(await send("POST", data(ref), { values }))["data"]);
   const update = async (ref: string, id: string, values: Row): Promise<Row> => record(record(await send("PATCH", data(ref, `/${encodeURIComponent(id)}`), { values }))["data"]);
   /** A customer's one sign-in address: what Adminium's privacy doors find a person by. */
   const addressOf = async (id: string): Promise<string> => {
@@ -340,8 +341,8 @@ export function staffRecordsPort(config: StaffDeskConfig, fetchImpl: typeof fetc
         add_tag_id: input.actions.tag,
       };
       const agents = await agentByUser();
-      // A new personal reply: the server sets the owner to the writer.
-      if (id === null) return replyOf(await create("macros", { ...values, scope: input.scope }), agents);
+      // A new personal reply names the writer: a person held to their own rows must say whose a new one is.
+      if (id === null) return replyOf(await create("macros", { ...values, scope: input.scope, ...(input.scope === "personal" ? { owner_user_id: config.user?.id ?? null } : {}) }), agents);
       // The scope is sent only when it moves (only the macros right may move it); a shared reply made
       // personal becomes the writer's own, or it would be nobody's and nobody would see it.
       const was = await one("macros", id);
