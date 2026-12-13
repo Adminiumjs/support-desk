@@ -145,6 +145,7 @@ describe("support-desk · the add-ons it registers", () => {
 
   it("registers none: the desk is finished without one, and every slot draws its empty state", () => {
     expect(registry.all).toEqual([]);
+    expect(registeredAddOnMessageKeys()).toEqual([]);
     for (const slot of HOSTED_SLOTS) {
       expect(registry.fillsFor(slot, new Set()), slot).toEqual([]);
     }
