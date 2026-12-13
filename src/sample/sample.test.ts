@@ -18,8 +18,12 @@ const FILE = join(__dirname, "..", "..", "seeds", "helpdesk.sample.json");
 const bundle = sampleBundle();
 type Row = Record<string, unknown>;
 
-/** The columns no sample may write: secrets keyed with the install's own key, and the target clock's checkpoints the door counts. */
-const NEVER_WRITTEN = ["link_code", "link_expires_at", "address_key", "message_key", "sla_risk_at", "sla_miss_at"];
+/**
+ * The columns no sample may write: secrets keyed with the install's own key.
+ * The target clocks are written, counted by the engine's own clock
+ * (`figures.test.ts` holds them to it).
+ */
+const NEVER_WRITTEN = ["link_code", "link_expires_at", "address_key", "message_key"];
 
 describe("the sample file is what src/sample/ writes", () => {
   it("is byte for byte the module's output: run `npm run sample` after changing it", () => {
@@ -57,7 +61,7 @@ describe("the sample is one the server takes", () => {
     expect([...new Set(missing)]).toEqual([]);
   });
 
-  it("writes nothing secret and no figure the desk door counts", () => {
+  it("writes nothing secret", () => {
     const written = bundle.tables.flatMap((t) => t.rows.flatMap((row) => Object.keys(row).filter((key) => NEVER_WRITTEN.includes(key)).map((key) => `${t.ref}.${key}`)));
     expect([...new Set(written)]).toEqual([]);
   });

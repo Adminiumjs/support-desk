@@ -15,14 +15,17 @@
  *    typed and the moments the door would have stamped.
  *  - Nothing secret: no personal-link code, and no address or Message-ID key,
  *    which are keyed with the install's own secret. The desk door fills them.
- *  - No target clock rounds: those are the door's, counted on the install's
- *    calendar, and the queue's checkpoints start empty until it counts them.
+ *  - The target clocks as the door would have counted them (`clocks.ts`):
+ *    each round with the minutes it counted, and the ticket's stamps from its
+ *    live rounds, so the queue and Reports read the story as told.
  *  - No attachment rows: a sample has no stored files to point them at.
  *  - The starting rows stay the install's: the seeded inbox is Hearth's
  *    "Support" inbox and the seeded reply targets are Hearth's targets, so
  *    removing the sample never takes them away.
  */
 import { readFileSync } from "node:fs";
+
+import { sampleClocks } from "./clocks.ts";
 
 type Doc = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 type Row = Record<string, unknown>;
@@ -55,6 +58,8 @@ export function londonToUtc(wall: string): string {
   return new Date(summer ? inSummer : asUtc).toISOString();
 }
 const moment = (wall: string | null | undefined) => (wall ? londonToUtc(wall.length === 10 ? `${wall}T09:00` : wall) : null);
+/** One of the world's wall times, or days, as the instant it was. */
+export const instantOf = (wall: string) => Date.parse(moment(wall)!);
 const plusDays = (wall: string, days: number) => new Date(Date.parse(londonToUtc(wall)) + days * 86_400_000).toISOString();
 
 /** The people of Hearth's desk, made as staff members when the sample goes in, each with one of the app's roles. */
@@ -115,6 +120,8 @@ export function sampleTables(): SampleTable[] {
   const messages = (w["MESSAGES"] as Doc[]).filter((m) => !chatLine(m));
   const lead = new Map((w["TEAMS"] as Doc[]).map((t) => [t["id"] as string, t["lead"] as string]));
   const custLang = new Map((w["CUSTOMERS"] as Doc[]).map((c) => [c["id"] as number, c["lang"] as string]));
+  const clocks = sampleClocks(w, instantOf);
+  const iso = (at: number | null) => (at === null ? null : new Date(at).toISOString());
 
   const hours = WEEKDAYS.flatMap((day) => ((w["HOURS"] as Record<string, number[][]>)[day] ?? []).map(([from, to]) => ({ hours_id: ref("hours:hearth"), weekday: day, starts: hhmm(from!), ends: hhmm(to!) })));
 
@@ -219,6 +226,10 @@ export function sampleTables(): SampleTable[] {
         follow_up_of: ticket(t["followUpOf"] as string | null),
         // A guest who has not confirmed: the desk closes the request 14 days after it came in.
         unconfirmed_until: t["awaitingConfirmation"] ? plusDays(t["createdAt"] as string, 14) : null,
+        sla_risk_at: iso(clocks.stamps.get(t["code"] as string)?.riskAt ?? null),
+        sla_miss_at: iso(clocks.stamps.get(t["code"] as string)?.missAt ?? null),
+        sla_due_at: iso(clocks.stamps.get(t["code"] as string)?.dueAt ?? null),
+        sla_running: clocks.stamps.get(t["code"] as string)?.running ?? false,
         created_at: moment(t["createdAt"] as string),
         solved_at: ["solved", "closed"].includes(t["state"] as string) ? moved(t["code"] as string, "solved") : null,
         closed_at: t["state"] === "closed" ? moved(t["code"] as string, "closed") : null,
@@ -272,6 +283,25 @@ export function sampleTables(): SampleTable[] {
           at: moment(e["at"] as string),
         };
       }),
+    },
+    {
+      ref: "ticket_clocks",
+      rows: clocks.rounds.map((r) => ({
+        ticket_id: ticket(r.ticket),
+        team_id: r.team ? ref(`team:${r.team}`) : null,
+        topic_id: r.topic ? ref(`topic:${r.topic}`) : null,
+        name: r.name,
+        round: r.round,
+        basis: r.state.basis,
+        target_min: r.state.target,
+        used_min: r.state.used,
+        started_at: iso(r.startedAt),
+        running_since: iso(r.state.runningSince),
+        miss_at: iso(r.state.missAt),
+        stopped_at: iso(r.state.stoppedAt),
+        outcome: r.state.outcome ?? "running",
+        calendar_version: 1,
+      })),
     },
     { ref: "ticket_people", rows: (w["TICKET_PEOPLE"] as Doc[]).map((p) => ({ ticket_id: ticket(p["ticket"] as string), address: p["email"], name: p["name"], added_at: moment(p["addedAt"] as string) })) },
     { ref: "ticket_tags", rows: (w["TICKET_TAGS"] as Doc[]).map((t) => ({ ticket_id: ticket(t["ticket"] as string), tag_id: ref(`tag:${t["tag"] as string}`) })) },
