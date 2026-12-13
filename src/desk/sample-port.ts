@@ -71,6 +71,7 @@ const lineOf = (t: SampleTicket): Line => ({
   createdAt: t.createdAt,
   updatedAt: t.updatedAt,
   unconfirmedUntil: t.unconfirmedUntil,
+  erased: t.linkStopped,
   band: t.band,
   clock: t.clock,
 });

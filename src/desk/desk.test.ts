@@ -15,8 +15,9 @@ import { LOCALE_TAGS } from "../i18n/locales.ts";
 import { DESK_WORDS, makeI18n, makeT, pluralOrder, type DeskKey } from "./i18n.tsx";
 import { askFor, type Line } from "./port.ts";
 import { sampleDeskPort } from "./sample-port.ts";
+import { lineOf } from "./staff-port.ts";
 import { initialsOf, tintOf, TINTS } from "./tiles.ts";
-import { isPicture, replyBlock, ticketActions } from "./ticket-read.ts";
+import { isPicture, replyBlock, ticketActions, ticketName } from "./ticket-read.ts";
 import { chipOf, refusedWhy } from "./words.ts";
 
 describe("the sample desk", () => {
@@ -334,6 +335,22 @@ describe("the desk's words", () => {
   });
 });
 
+describe("a ticket's name", () => {
+  it("is its own, the erased word once its customer was erased, or no name given", () => {
+    const t = makeT("en-US");
+    expect(ticketName("Sam Ashworth", true, t)).toBe("Sam Ashworth");
+    expect(ticketName(null, true, t)).toBe(t("erasedCustomer"));
+    expect(ticketName(null, false, t)).toBe(t("noName"));
+  });
+
+  it("reads the erase from the server's stopped link", () => {
+    const row = { id: 7, code: "HH-7", subject: "s", state: "open", priority: "normal", created_at: "2026-12-01T10:00:00Z" };
+    expect(lineOf({ row: { ...row, link_stopped: 1 }, band: "paused", clock: null }).erased).toBe(true);
+    expect(lineOf({ row: { ...row, link_stopped: false }, band: "paused", clock: null }).erased).toBe(false);
+    expect(lineOf({ row, band: "paused", clock: null }).erased).toBe(false);
+  });
+});
+
 describe("a target chip", () => {
   const i18n = makeI18n("en-US", "Europe/London", () => undefined);
   const line = (over: Partial<Line>): Line => ({
@@ -354,6 +371,7 @@ describe("a target chip", () => {
     createdAt: "2026-11-17T08:00:00.000Z",
     updatedAt: null,
     unconfirmedUntil: null,
+    erased: false,
     band: "ok",
     clock: null,
     ...over,

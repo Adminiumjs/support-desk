@@ -45,6 +45,13 @@ export function readClocks(rows: readonly ClockRow[], calendar: desk.WorkingCale
 export const waitsForAddress = (t: { addressState: string | null; source: string | null }): boolean =>
   t.addressState === "pending" || (t.source === "chat" && t.addressState === "unverified");
 
+/** The name a ticket shows: its own, the erased word once its customer was erased, or "no name given". */
+export const ticketName = (name: string | null, erased: boolean, t: (key: "erasedCustomer" | "noName") => string): string =>
+  name ?? (erased ? t("erasedCustomer") : t("noName"));
+
+/** Whether a ticket's customer was erased: its link stopped, or the customer it reads is marked so. */
+export const isErased = (view: TicketView): boolean => view.ticket.linkStopped || view.customer?.erased === true;
+
 export type TicketAction = "assign" | "take" | "solve" | "merge" | "split" | "followUp" | "spam";
 
 /** Why reply is off on this ticket, or null when it is on: only a guest's, a chat's unconfirmed, a merged or an erased ticket blocks it. */

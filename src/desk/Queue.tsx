@@ -52,6 +52,7 @@ import {
   toggleSelect,
   useDesk,
 } from "./store.ts";
+import { ticketName } from "./ticket-read.ts";
 import { chipOf, refusedWhy, STATE_TONE, type ChipIcon } from "./words.ts";
 
 const CHIP_ICON: Record<ChipIcon, ReactNode> = {
@@ -428,7 +429,7 @@ function Row({ line, index }: { line: Line; index: number }): ReactNode {
             <span className="q-code">{line.code}</span>
           </span>
           <span className="q-line2" dir="auto">
-            <span className="q-name">{line.name ?? t("noName")}</span> · {line.snippet}
+            <span className="q-name">{ticketName(line.name, line.erased, t)}</span> · {line.snippet}
           </span>
         </button>
       </td>
@@ -465,7 +466,7 @@ function Card({ line, index }: { line: Line; index: number }): ReactNode {
           {unread && <span className="unread" role="img" aria-label={t("unreadTip")} />}
         </span>
         <span className="q-card-meta">
-          <span className="mono">{line.code}</span> · <span dir="auto">{line.name ?? t("noName")}</span> · <span className="mono">{opened}</span>
+          <span className="mono">{line.code}</span> · <span dir="auto">{ticketName(line.name, line.erased, t)}</span> · <span className="mono">{opened}</span>
         </span>
         <span className="q-card-tags">
           <span className={`pill tone-${STATE_TONE[line.state]}`}>{t(`st_${line.state}`)}</span>

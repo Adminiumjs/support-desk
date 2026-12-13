@@ -80,6 +80,8 @@ export interface Line {
   createdAt: string;
   updatedAt: string | null;
   unconfirmedUntil: string | null;
+  /** Its customer was erased: its link stopped, and its name and address are gone. */
+  erased: boolean;
   band: Band;
   clock: LineClock | null;
 }

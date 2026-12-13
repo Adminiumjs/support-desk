@@ -60,7 +60,7 @@ import type { ClockRead, DeskState, LineClock, TicketEvent, TicketMessage, Ticke
 import { getPort, go, showToast, useDesk } from "./store.ts";
 import { initialsOf } from "./tiles.ts";
 import { TicketDialogs } from "./TicketDialogs.tsx";
-import { isPicture, replyBlock, ticketActions, type TicketAction } from "./ticket-read.ts";
+import { isErased, isPicture, replyBlock, ticketActions, ticketName, type TicketAction } from "./ticket-read.ts";
 import {
   addNote,
   askToConfirm,
@@ -722,7 +722,7 @@ function MessageItem({ view, m }: { view: TicketView; m: TicketMessage }): React
   const tk = view.ticket;
   const isCustomer = m.side === "customer";
   const agent = isCustomer ? undefined : setup?.agents.find((a) => a.id === m.authorId);
-  const name = isCustomer ? (tk.name ?? t("noName")) : (agent?.name ?? t("someone"));
+  const name = isCustomer ? ticketName(tk.name, isErased(view), t) : (agent?.name ?? t("someone"));
   const fresh = held?.fresh.includes(m.id) === true;
   const chatId = view.events.find((e) => e.kind === "chat" || e.kind === "transcript")?.data["from"];
   const agentMails = view.messages.filter((x) => x.side === "agent" && x.source === "email");
@@ -1240,7 +1240,7 @@ function Rail({ view }: { view: TicketView }): ReactNode {
   const returned = returnRecordFor(view, tk.productId === null ? null : (setup?.products.find((x) => x.id === tk.productId)?.name ?? null), getPort().now(), getPort().zone());
   const cust = view.customer;
   const emails = cust !== null ? cust.emails : tk.email !== null ? [{ address: tk.email, confirmed: tk.addressState === "confirmed" }] : [];
-  const custName = cust?.name ?? tk.name ?? t("noName");
+  const custName = cust?.name ?? ticketName(tk.name, isErased(view), t);
   return (
     <aside className="tk-rail" aria-label={t("details")}>
       <section className="tk-sec">
@@ -1425,5 +1425,5 @@ export function useTicketTitle(): { title: string; sub: string } | null {
   const view = useTicket((s) => s.view);
   if (view === null) return null;
   const tk = view.ticket;
-  return { title: tk.subject, sub: i18n.t("ticketSub", { code: tk.code, name: tk.name ?? i18n.t("noName"), when: whenOf(i18n, tk.createdAt) }) };
+  return { title: tk.subject, sub: i18n.t("ticketSub", { code: tk.code, name: ticketName(tk.name, isErased(view), (key) => i18n.t(key)), when: whenOf(i18n, tk.createdAt) }) };
 }

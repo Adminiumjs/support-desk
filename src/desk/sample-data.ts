@@ -63,6 +63,7 @@ export interface SampleTicket {
   dueAt: string | null;
   unconfirmedUntil: string | null;
   mergedInto: string | null;
+  linkStopped: boolean;
   /** When a person marked it as spam on this page (the sample ships none). */
   spamAt?: string | null;
   band: Band;
@@ -215,6 +216,7 @@ export function deskSampleOf(bundle: Bundle, world: Doc): DeskSample {
       dueAt: text(t["sla_due_at"]),
       unconfirmedUntil: text(t["unconfirmed_until"]),
       mergedInto: refId(t["merged_into"]),
+      linkStopped: t["link_stopped"] === true,
       band,
       clock: deciding(id),
       tags: tagsOf.get(id) ?? [],

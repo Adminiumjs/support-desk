@@ -151,6 +151,7 @@ export function lineOf(v: unknown): Line {
     createdAt: text(row["created_at"]) ?? "",
     updatedAt: text(row["updated_at"]),
     unconfirmedUntil: text(row["unconfirmed_until"]),
+    erased: [true, 1, "1", "true"].includes(row["link_stopped"] as never),
     band: band(l["band"]),
     clock: clockOf(l["clock"]),
   };
