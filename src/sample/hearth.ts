@@ -73,7 +73,7 @@ function moved(code: string, to: string): string | null {
   return events.length === 0 ? null : moment(events[events.length - 1]!["at"] as string);
 }
 
-const HELD_REASON: Record<string, string> = { different_sender: "unknown_sender", dmarc_fail: "trust", spam: "spam" };
+const HELD_REASON: Record<string, string> = { different_sender: "unknown_sender", cc_reply: "cc_reply", dmarc_fail: "trust", spam: "spam" };
 const EVENT_KIND: Record<string, string> = {
   created: "created",
   state: "state",
