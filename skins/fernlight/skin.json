@@ -180,5 +180,10 @@
         }
       ]
     }
+  },
+  "styles": {
+    "announcement": "css/announcement.css",
+    "header": "css/header.css",
+    "footer": "css/footer.css"
   }
 }

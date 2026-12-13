@@ -49,6 +49,9 @@
   --font-heading: "Manrope", system-ui, sans-serif;
   --font-text: "Manrope", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  /* The help centre's own text faces: a worn skin's never reach a rules screen's main (the kit points the tokens here). */
+  --app-font-text: "Manrope", system-ui, sans-serif;
+  --app-font-mono: "JetBrains Mono", ui-monospace, monospace;
 }
 
 :root,
@@ -254,6 +257,7 @@
   --font-display: "Fraunces", "Markazi Text", Georgia, serif;
   --font-heading: "Fraunces", "Markazi Text", Georgia, serif;
   --font-text: "Libre Franklin", "Markazi Text", system-ui, sans-serif;
+  --app-font-text: "Libre Franklin", "Markazi Text", system-ui, sans-serif;
 }
 
 :root[data-look="editorial"][data-theme="dark"] {
@@ -318,6 +322,7 @@
   --font-display: "Bricolage Grotesque", "IBM Plex Sans Arabic", system-ui, sans-serif;
   --font-heading: "Bricolage Grotesque", "IBM Plex Sans Arabic", system-ui, sans-serif;
   --font-text: "Figtree", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --app-font-text: "Figtree", "IBM Plex Sans Arabic", system-ui, sans-serif;
 }
 
 :root[data-look="lantern"][data-theme="dark"] {

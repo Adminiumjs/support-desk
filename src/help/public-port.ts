@@ -166,11 +166,42 @@ export interface PublicPortOptions {
   tables: Record<string, string>;
 }
 
+/** The most rows one public read gives, and how many pages a list reads at most. */
+export const PAGE = 200;
+const PAGES = 10;
+
+/** Rows by a column, numbers as numbers, an empty value last; equal rows keep the order they came in. */
+export function sortBy(rows: readonly Row[], column: string): Row[] {
+  const key = (row: Row): number | string | null => {
+    const v = row[column];
+    if (v === null || v === undefined || v === "") return null;
+    return typeof v === "number" ? v : Number.isFinite(Number(v)) ? Number(v) : String(v);
+  };
+  return rows
+    .map((row, i) => ({ row, i, k: key(row) }))
+    .sort((a, b) => {
+      if (a.k === null || b.k === null) return a.k === b.k ? a.i - b.i : a.k === null ? 1 : -1;
+      if (a.k < b.k) return -1;
+      if (a.k > b.k) return 1;
+      return a.i - b.i;
+    })
+    .map((x) => x.row);
+}
+
 export function publicHelpPort({ client, linkClient, tables }: PublicPortOptions): HelpPort {
   const ref = (short: string): string => tables[short] ?? short;
+  /**
+   * Every row a public entry lists, a page at a time. The public read takes no `order` from a caller and gives at most
+   * PAGE rows a page, so the rows are fetched page by page (up to PAGES) and sorted here by `order`, empty last.
+   */
   const list = async (short: string, order?: string): Promise<Row[]> => {
-    const out = await client.list(ref(short), { limit: 500, ...(order === undefined ? {} : { order }) });
-    return out.data;
+    const rows: Row[] = [];
+    for (let page = 0; page < PAGES; page += 1) {
+      const got = (await client.list(ref(short), { limit: PAGE, offset: page * PAGE })).data;
+      rows.push(...got);
+      if (got.length < PAGE) break;
+    }
+    return order === undefined ? rows : sortBy(rows, order);
   };
   let reader: Reader = client.isClaimed() ? { kind: "customer", name: null, email: null } : { kind: "guest" };
   /** The open link: its code (for reopening its short session) and the request it opened. */

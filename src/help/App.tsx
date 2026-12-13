@@ -21,6 +21,7 @@ import { Code, SignIn, SignInLink } from "./screens/SignIn.tsx";
 import { Status } from "./screens/Status.tsx";
 import { Footer, Header, IncidentBand, OwnerAnnouncement } from "./shell/Shell.tsx";
 import { HelpSkin, SKIN } from "./skin/kit.tsx";
+import { screenOf } from "./skin/routes.ts";
 import { brandCss } from "./brand.ts";
 import { wornLook } from "./looks.ts";
 import { routeFromLocation, useHelp, usePort } from "./store.ts";
@@ -161,7 +162,8 @@ export function HelpApp({ preview }: { preview: boolean }) {
           <OwnerAnnouncement />
           {/* The status page says it all itself. */}
           {route.view === "status" ? null : <IncidentBand />}
-          <main id="main" tabIndex={-1}>
+          {/* A rules screen's main (every screen, tier B): a worn skin's text faces never reach it. */}
+          <main id="main" tabIndex={-1} {...(SKIN.isRulesScreen(screenOf(route)) ? { "data-kit-rules-main": "" } : {})}>
             <Screen key={`${route.view}:${JSON.stringify(route)}`} route={route} />
           </main>
           <Footer />

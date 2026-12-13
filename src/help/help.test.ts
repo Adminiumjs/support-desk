@@ -13,7 +13,7 @@ import { helpSampleText, HELP_SAMPLE_FILE } from "../../scripts/write-sample.ts"
 import { configBase } from "./config.ts";
 import { articleBlocks, readMinutes, snippetOf, wordCount } from "./markdown.ts";
 import { RequestRefused } from "./port.ts";
-import { deskOf, hoursLines, publicHelpPort } from "./public-port.ts";
+import { deskOf, hoursLines, publicHelpPort, sortBy } from "./public-port.ts";
 import { baseOf, parseRoute, pathOf, type Route } from "./route.ts";
 import { SAMPLE_CODE, SAMPLE_TOKEN, sampleHelpPort } from "./sample-port.ts";
 
@@ -132,6 +132,25 @@ function fakeClient(desk: Record<string, unknown>, more: Partial<Record<keyof Pu
 describe("the public port", () => {
   it("names the Adminium it needs when the client has no desk calls", () => {
     expect(() => deskOf({} as PublicClient)).toThrow(/0\.4\.0-rc\.4/);
+  });
+
+  it("reads a list as the public read allows it: pages of at most 200, no order asked, sorted in the page", async () => {
+    const all = Array.from({ length: 450 }, (_, i) => ({ id: i, name: `t${String(i)}`, position: 450 - i }));
+    const asked: Record<string, unknown>[] = [];
+    const list = vi.fn(async (_ref: string, options: { limit: number; offset: number } & Record<string, unknown>) => {
+      asked.push(options);
+      return { data: all.slice(options.offset, options.offset + options.limit) };
+    });
+    const port = publicHelpPort({ client: fakeClient({}, { list }), linkClient: null, tables: {} });
+    const topics = await port.topics();
+    expect(asked.map((o) => [o["limit"], o["offset"], "order" in o])).toEqual([
+      [200, 0, false],
+      [200, 200, false],
+      [200, 400, false],
+    ]);
+    expect(topics).toHaveLength(450);
+    expect(topics[0]!.name).toBe("t449");
+    expect(sortBy([{ p: null }, { p: "2" }, { p: 10 }, { p: 1 }], "p").map((r) => r["p"])).toEqual([1, "2", 10, null]);
   });
 
   it("turns the server's refusals into the screens' reasons", async () => {

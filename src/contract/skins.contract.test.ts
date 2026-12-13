@@ -223,6 +223,10 @@ describe.skipIf(why !== null)(`a business's own skin on a built Adminium${why ==
           const said: string[] = [];
           page.on("pageerror", (e) => errors.push(String(e)));
           page.on("console", (m) => said.push(`${m.type()}: ${m.text()}`));
+          // A refused read, with what the server said: the first thing a failure needs.
+          page.on("response", (r) => {
+            if (r.status() >= 400) void r.text().then((body) => said.push(`${String(r.status())} ${r.request().method()} ${new URL(r.url()).pathname}${new URL(r.url()).search}: ${body.slice(0, 300)}`), () => undefined);
+          });
           const explain = async (e: unknown) => {
             throw new Error(`${String(e)}\nconsole: ${said.join(" | ").slice(0, 2000)}\nerrors: ${errors.join(" | ")}\nmain: ${(await page.locator("body").innerText().catch(() => "")).slice(0, 1500)}`);
           };
@@ -258,6 +262,10 @@ describe.skipIf(why !== null)(`a business's own skin on a built Adminium${why ==
           // The skin's colours and faces reached the page; the main stays in the help centre's face.
           expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--accent").trim())).toBe(FERN.accent);
           expect(await face('[data-kit-slot="header"] .kit-skin, [data-kit-slot="header"]')).toContain("Archivo");
+          // Every face stops at the main: a rules screen's text and headings stay the help centre's (the kit's lock).
+          // The skin's own CSS reached its slots: its brand name at the size its stylesheet gives on a wide screen.
+          expect(await page.locator('[data-kit-slot="header"] a[href$="/customer/"] > *').first().evaluate((el) => getComputedStyle(el).fontSize)).toBe("27px");
+          expect(await face("main#main p")).toContain("Manrope");
           expect(await face("main#main h1")).toContain("Manrope");
           expect(await page.evaluate(() => getComputedStyle(document.querySelector('[data-kit-slot="header"]')!).contain)).toContain("paint");
           // The language switch opens the help centre's own list, inside the skin's header.
@@ -277,7 +285,7 @@ describe.skipIf(why !== null)(`a business's own skin on a built Adminium${why ==
           for (const path of ["new", "signin"]) {
             await open("fern", path, "main#main[data-kit-rules-main] h1");
             expect(await page.locator(otherSlots).count(), path).toBe(0);
-            expect(await face("main#main h1"), path).toContain("Manrope");
+            expect(await face("main#main"), path).toContain("Manrope");
           }
 
           part("legal pages");
@@ -292,7 +300,7 @@ describe.skipIf(why !== null)(`a business's own skin on a built Adminium${why ==
           await open("fern", "legal-notice", "main#main[data-kit-rules-main] h1");
           expect(await page.locator(otherSlots).count()).toBe(0);
           expect(await page.locator("main#main h1").textContent()).toBe("Legal notice");
-          expect(await face("main#main h1")).toContain("Manrope");
+          expect(await face("main#main article p")).toContain("Manrope");
           await page.waitForSelector('[data-legal="business"]', { timeout: 20_000 }).catch(explain);
           const band = page.locator("[data-kit-band]");
           await band.waitFor({ timeout: 30_000 }).catch(explain);
@@ -314,11 +322,15 @@ describe.skipIf(why !== null)(`a business's own skin on a built Adminium${why ==
           await open("fern", "", '[data-kit-slot="footer"]');
           expect(await page.getAttribute("html", "data-kit-skin")).toBe("local-fernlight-skin");
           for (const host of ["language", "menu"]) expect(await page.locator(`[data-kit-slot="header"] .kit-host[data-kit-host="${host}"] button:visible`).first().isVisible(), host).toBe(true);
-          expect(await page.locator('[data-kit-slot="header"] [class*="name"]').first().evaluate((el) => getComputedStyle(el).fontSize)).toBe("23px");
+          // The skin's own brand name (its link home holds only that text), at the size its phone rule gives.
+          const brandName = page.locator('[data-kit-slot="header"] a[href$="/customer/"] > *').first();
+          expect((await brandName.textContent())?.trim()).toBeTruthy();
+          expect(await brandName.evaluate((el) => getComputedStyle(el).fontSize)).toBe("23px");
           await page.setViewportSize({ width: 1280, height: 900 });
 
           part("skin off");
           await open("fern", "?skin=off", "main#main h1");
+          expect(await page.getAttribute("main#main", "data-kit-rules-main")).toBe("");
           expect(await page.locator("[data-kit-slot]").count()).toBe(0);
           expect(await page.getAttribute("html", "data-kit-skin")).toBeNull();
 
