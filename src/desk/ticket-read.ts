@@ -1,0 +1,81 @@
+/**
+ * How a ticket's rows read on the workspace, the same from the sample and
+ * from the server: its three clocks as the rail names them, and the actions
+ * the reader may take on it (the server refuses the rest; these decide what
+ * is offered).
+ */
+import * as desk from "../desk-core/index.ts";
+import type { ClockName, ClockRead, DeskRight, DeskState, Me, TicketView } from "./port.ts";
+
+/** One round of a clock, its instants as ISO text. */
+export interface ClockRow {
+  name: ClockName;
+  round: number;
+  basis: "business" | "calendar";
+  target: number;
+  used: number;
+  runningSince: string | null;
+  missAt: string | null;
+  stoppedAt: string | null;
+  outcome: "met" | "missed" | "void" | null;
+}
+
+const ms = (iso: string | null): number | null => (iso === null ? null : Date.parse(iso));
+export const CLOCK_NAMES: readonly ClockName[] = ["first", "next", "resolution"];
+
+/**
+ * The rail's three clocks. Each reads its latest round: running (its band), or
+ * finished (met or missed); a voided round, or none, reads as not running, and
+ * as not started while the ticket waits for its address (a guest, or a chat's
+ * ticket nobody has asked to confirm).
+ */
+export function readClocks(rows: readonly ClockRow[], calendar: desk.WorkingCalendar, now: number, waitsForAddress: boolean): ClockRead[] {
+  return CLOCK_NAMES.map((name): ClockRead => {
+    const latest = rows.filter((r) => r.name === name).sort((a, b) => b.round - a.round)[0];
+    if (latest === undefined || latest.outcome === "void") {
+      return { name, basis: latest?.basis ?? "business", state: waitsForAddress ? "not_started" : "not_running", target: latest?.target ?? null, left: null, dueAt: null, noHours: false };
+    }
+    const reading = desk.readRound(calendar, { basis: latest.basis, target: latest.target, used: latest.used, runningSince: ms(latest.runningSince), missAt: ms(latest.missAt), stoppedAt: ms(latest.stoppedAt), outcome: latest.outcome }, now);
+    const state: ClockRead["state"] = reading.band === "void" ? "not_running" : reading.band;
+    return { name, basis: latest.basis, state, target: latest.target, left: state === "met" ? null : reading.left, dueAt: reading.dueAt === null ? null : new Date(reading.dueAt).toISOString(), noHours: reading.noHours };
+  });
+}
+
+/** Whether the ticket waits for its customer's address: a guest's request, or a chat's ticket nobody has asked to confirm. */
+export const waitsForAddress = (t: { addressState: string | null; source: string | null }): boolean =>
+  t.addressState === "pending" || (t.source === "chat" && t.addressState === "unverified");
+
+export type TicketAction = "assign" | "take" | "solve" | "merge" | "split" | "followUp" | "spam";
+
+/** Why reply is off on this ticket, or null when it is on: only a guest's, a chat's unconfirmed, a merged or an erased ticket blocks it. */
+export function replyBlock(view: TicketView): "guest" | "chat" | "merged" | "erased" | "closed" | null {
+  const t = view.ticket;
+  if (t.mergedInto !== null) return "merged";
+  if (view.customer?.erased === true || t.linkStopped) return "erased";
+  if (t.addressState === "pending") return "guest";
+  if (t.source === "chat" && t.addressState === "unverified") return "chat";
+  if (t.state === "closed") return "closed";
+  return null;
+}
+
+const OPEN: readonly DeskState[] = ["new", "open", "waiting", "on_hold"];
+
+/**
+ * The actions offered on a ticket: Assign (or Take without the assign right),
+ * Solve on an open ticket, Merge and Split with the merge right on an open one,
+ * Follow up on a closed one. A merged ticket offers none.
+ */
+export function ticketActions(view: TicketView, me: Me | null): TicketAction[] {
+  const t = view.ticket;
+  if (t.mergedInto !== null || me === null || !me.works) return [];
+  const right = (r: DeskRight) => me.rights[r];
+  const open = OPEN.includes(t.state);
+  const actions: TicketAction[] = [];
+  if (open && right("assign")) actions.push("assign");
+  else if (open && me.agentId !== null && t.assigneeId !== me.agentId) actions.push("take");
+  if (open && t.addressState !== "pending") actions.push("solve");
+  if (open && right("merge") && t.addressState !== "pending") actions.push("merge");
+  if (open && right("merge") && view.messages.filter((m) => m.side === "customer").length > 1) actions.push("split");
+  if (t.state === "closed") actions.push("followUp");
+  return actions;
+}

@@ -113,6 +113,8 @@ export interface Named {
 }
 
 export interface Agent extends Named {
+  /** Their account: who a ticket's history names by its user id. */
+  userId: string | null;
   active: boolean;
   teams: string[];
   initials: string;
@@ -160,6 +162,169 @@ export interface SearchHit {
 /** What the change stream says happened: a ticket made, or one changed. */
 export type Change = { kind: "created" | "updated"; id: string | null };
 
+/** One file of a message or a note: a picture is drawn only once it is scanned clean. */
+export interface TicketFile {
+  id: string;
+  fileId: string;
+  name: string;
+  type: string;
+  size: number;
+  /** True scanned clean, false found nothing to scan or not yet: download only. */
+  scanned: boolean;
+}
+
+export type MessageSide = "customer" | "agent" | "system";
+export type Delivery = "queued" | "sent" | "accepted" | "failed" | "bounced" | "suppressed";
+
+export interface TicketMessage {
+  id: string;
+  side: MessageSide;
+  /** An agent's message: who wrote it (an agent id). */
+  authorId: string | null;
+  body: string;
+  source: string | null;
+  delivery: Delivery | null;
+  thenState: DeskState | null;
+  createdAt: string;
+  /** The code of the ticket it was merged from, if it came in a merge. */
+  mergedFrom: string | null;
+  files: TicketFile[];
+}
+
+export interface TicketNote {
+  id: string;
+  authorId: string | null;
+  body: string;
+  createdAt: string;
+  mergedFrom: string | null;
+  files: TicketFile[];
+}
+
+export interface TicketEvent {
+  id: string;
+  kind: string;
+  /** Who did it: an agent id, or null for the customer or the desk itself. */
+  byAgentId: string | null;
+  byCustomer: boolean;
+  from: DeskState | null;
+  to: DeskState | null;
+  data: Record<string, unknown>;
+  at: string;
+}
+
+export interface TicketPerson {
+  id: string;
+  address: string;
+  name: string | null;
+  state: "kept" | "pending";
+  addedAt: string;
+}
+
+/** A clock as the rail reads it: running (its band), finished (met or missed), not running, or not started. */
+export interface ClockRead {
+  name: ClockName;
+  basis: "business" | "calendar";
+  state: "missed" | "at_risk" | "ok" | "paused" | "met" | "not_running" | "not_started";
+  target: number | null;
+  left: number | null;
+  dueAt: string | null;
+  noHours: boolean;
+}
+
+export interface TicketCustomer {
+  id: string;
+  name: string;
+  since: string | null;
+  language: string | null;
+  erased: boolean;
+  emails: { address: string; confirmed: boolean }[];
+}
+
+export interface PastTicket {
+  id: string;
+  code: string;
+  subject: string;
+  state: DeskState;
+}
+
+export interface TicketHead {
+  id: string;
+  code: string;
+  subject: string;
+  name: string | null;
+  email: string | null;
+  state: DeskState;
+  priority: Priority;
+  teamId: string | null;
+  assigneeId: string | null;
+  inboxId: string | null;
+  topicId: string | null;
+  productId: string | null;
+  orderRef: string | null;
+  serial: string | null;
+  source: string | null;
+  addressState: string | null;
+  customerId: string | null;
+  threadVersion: number;
+  mergedInto: { id: string; code: string } | null;
+  followUpOf: { id: string; code: string } | null;
+  createdAt: string;
+  linkStopped: boolean;
+}
+
+/** One ticket as the workspace reads it: its head, its timeline, its people and clocks, its customer. */
+export interface TicketView {
+  ticket: TicketHead;
+  messages: TicketMessage[];
+  notes: TicketNote[];
+  events: TicketEvent[];
+  people: TicketPerson[];
+  tags: string[];
+  clocks: ClockRead[];
+  customer: TicketCustomer | null;
+  past: PastTicket[];
+  /** The customer's other tickets out of the reader's reach: counted, never named. */
+  pastHidden: number;
+}
+
+export interface SavedReply {
+  id: string;
+  name: string;
+  scope: "shared" | "personal";
+  body: string;
+  actions: { state: string | null; priority: string | null; assignee: string | null; team: string | null; tag: string | null };
+}
+
+export interface FilledReply {
+  text: string;
+  missing: string[];
+  unknown: string[];
+}
+
+export interface ReplyInput {
+  body: string;
+  /** The thread version the draft was written against: the server refuses a send when a customer wrote since. */
+  version: number;
+  then: DeskState | null;
+  files: string[];
+  retryKey: string;
+}
+
+export interface Uploaded {
+  id: string;
+  name: string;
+  size: number;
+}
+
+/** A single ticket's change, by verb. */
+export type TicketChange =
+  | { kind: "state"; state: DeskState }
+  | { kind: "priority"; priority: Priority }
+  | { kind: "assign"; assignee: string | null }
+  | { kind: "take" }
+  | { kind: "team"; team: string | null }
+  | { kind: "tags"; add: string[]; remove: string[] };
+
 export interface DeskPort {
   kind: "sample" | "staff";
   /** The desk's clock: the sample's pinned instant, or the browser's. */
@@ -174,6 +339,23 @@ export interface DeskPort {
   saveView(name: string, filters: Filters): Promise<SavedView>;
   removeView(id: string): Promise<void>;
   search(q: string): Promise<SearchHit[]>;
+  /** One ticket by its code, as the reader reaches it; a DeskError 404 when it is not theirs. */
+  ticket(code: string): Promise<TicketView>;
+  reply(ticket: string, input: ReplyInput): Promise<{ message: string; delivery: string }>;
+  note(ticket: string, body: string, files: string[]): Promise<void>;
+  change(ticket: string, change: TicketChange): Promise<void>;
+  resend(ticket: string, message: string): Promise<void>;
+  savedReplies(): Promise<SavedReply[]>;
+  fillReply(ticket: string, reply: string): Promise<FilledReply>;
+  /** Run a saved reply's steps, and send the reply with them when one is given. */
+  applyReply(ticket: string, reply: string, send: ReplyInput | null): Promise<{ steps: { step: string; outcome: string; code?: string }[] }>;
+  upload(file: File): Promise<Uploaded>;
+  /** The customer's other open tickets the reader reaches: what a merge may go into. */
+  mergeCandidates(ticket: string): Promise<PastTicket[]>;
+  merge(ticket: string, into: string): Promise<void>;
+  unmerge(ticket: string): Promise<{ stayed: number }>;
+  split(ticket: string, messages: string[], subject: string | null): Promise<{ code: string }>;
+  followUp(ticket: string): Promise<{ code: string; created: boolean }>;
   /** Hear changes; `back` runs when the stream returns after a drop. Answers the stop. */
   listen(on: (change: Change) => void, back: () => void): () => void;
 }

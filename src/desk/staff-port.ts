@@ -6,12 +6,14 @@
  * from `surface-config.json` beside the bundle (the connection, the real table
  * names, who is signed in, what their role holds). The desk's own routes
  * (`/desk/:connection/:tickets/…`) answer the queue, who the reader is and
- * the verbs; the setup tables and saved views are plain rows (`/data/…`).
+ * the verbs; the setup tables, saved views and a ticket's own rows are plain
+ * rows (`/data/…`), each read with this person's grants.
  *
  * A reply that never comes (offline, or the server failed) is a `LostReply`:
  * the queue says it can't reach Support and keeps trying. A refusal is a
  * `DeskError` with the server's code, worded by the screen.
  */
+import * as deskCore from "../desk-core/index.ts";
 import { configBase } from "../help/config.ts";
 import {
   DESK_RIGHTS,
@@ -33,7 +35,17 @@ import {
   type QueuePage,
   type SavedView,
   type SearchHit,
+  type DeskState,
+  type Priority,
+  type SavedReply,
+  type TicketChange,
+  type TicketEvent,
+  type TicketFile,
+  type TicketHead,
+  type TicketMessage,
+  type TicketView,
 } from "./port.ts";
+import { readClocks, waitsForAddress, type ClockRow } from "./ticket-read.ts";
 import { initialsOf, tintOf } from "./tiles.ts";
 
 const API = "/api/v1";
@@ -56,6 +68,13 @@ export interface StaffDeskConfig {
 
 const text = (v: unknown): string | null => (typeof v === "string" && v !== "" ? v : null);
 const record = (v: unknown): Row => (v !== null && typeof v === "object" && !Array.isArray(v) ? (v as Row) : {});
+const safeJson = (raw: string): unknown => {
+  try {
+    return JSON.parse(raw);
+  } catch {
+    return null;
+  }
+};
 const key = (v: unknown): string | null => (v === null || v === undefined || v === "" ? null : String(v));
 
 /** The staff config served beside the bundle; null when none answers (an older server, or not hosted). */
@@ -229,6 +248,7 @@ export function staffDeskPort(
             name,
             active: a["active"] === true || a["active"] === 1,
             teams: (members ?? []).filter((m) => String(m["agent_id"]) === id).map((m) => String(m["team_id"])),
+            userId: key(a["user_id"]),
             initials: initialsOf(name),
             tint: tintOf(i),
           };
@@ -293,6 +313,227 @@ export function staffDeskPort(
         ...tickets.filter((t) => t["merged_into"] === null || t["merged_into"] === undefined).map((t): SearchHit => ({ kind: "ticket", id: String(t["id"]), title: text(t["subject"]) ?? "", meta: text(t["code"]) ?? "", sub: text(t["name"]) ?? "" })),
         ...customers.filter((c) => c["erased_at"] === null || c["erased_at"] === undefined).map((c): SearchHit => ({ kind: "customer", id: String(c["id"]), title: text(c["name"]) ?? "", meta: "", sub: "" })),
       ];
+    },
+    async ticket(code) {
+      const where = (column: string, value: unknown) => JSON.stringify({ column, op: "eq", value });
+      const [row] = await list("tickets", { where: where("code", code), limit: 1 });
+      if (row === undefined) throw new DeskError(404, "NOT_FOUND");
+      const id = String(row["id"]);
+      const of = (ref: string, order = "created_at,id", limit = 200) => list(ref, { where: where("ticket_id", row["id"]), order, limit }).catch(() => [] as Row[]);
+      const one = async (ref: string, value: unknown): Promise<Row | null> =>
+        value === null || value === undefined ? null : ((await list(ref, { where: where("id", value), limit: 1 }).catch(() => [] as Row[]))[0] ?? null);
+      const customerId = key(row["customer_id"]);
+      const [messages, notes, events, files, noteFiles, people, tags, clocks, customer, emails, past, mergedInto, followUpOf, team, agents] = await Promise.all([
+        of("ticket_messages"),
+        of("ticket_notes"),
+        of("ticket_events", "at,id"),
+        of("ticket_files"),
+        of("ticket_note_files"),
+        of("ticket_people", "added_at,id"),
+        of("ticket_tags", "id"),
+        of("ticket_clocks", "round,id"),
+        one("customers", customerId),
+        customerId === null ? Promise.resolve([] as Row[]) : list("customer_emails", { where: where("customer_id", customerId) }).catch(() => [] as Row[]),
+        customerId === null ? Promise.resolve([] as Row[]) : list("tickets", { where: where("customer_id", customerId), order: "-created_at", limit: 6 }).catch(() => [] as Row[]),
+        one("tickets", row["merged_into"]),
+        one("tickets", row["follow_up_of"]),
+        one("teams", row["team_id"]),
+        list("agents").catch(() => [] as Row[]),
+      ]);
+      // The clocks run on the ticket team's hours.
+      const hoursId = team?.["hours_id"] ?? null;
+      const [hours, spans, closed] = await Promise.all([
+        one("hours", hoursId),
+        hoursId === null ? Promise.resolve([] as Row[]) : list("hour_spans", { where: where("hours_id", hoursId) }).catch(() => [] as Row[]),
+        hoursId === null ? Promise.resolve([] as Row[]) : list("closed_days", { where: where("hours_id", hoursId) }).catch(() => [] as Row[]),
+      ]);
+      const calendar = deskCore.workingCalendar({
+        zone: text(hours?.["time_zone"]) ?? config.timezone ?? "UTC",
+        week: deskCore.weekFromSpans(spans.map((sp) => ({ weekday: sp["weekday"], starts: sp["starts"], ends: sp["ends"] }))),
+        closed: closed.map((d) => String(d["day"]).slice(0, 10)),
+      });
+      const agentOfUser = new Map(agents.map((a) => [String(a["user_id"]), String(a["id"])]));
+      const fileOf = (f: Row): TicketFile => ({ id: String(f["id"]), fileId: String(f["file_id"] ?? ""), name: text(f["name"]) ?? "", type: text(f["type"]) ?? "", size: Number(f["size"] ?? 0), scanned: f["scanned"] === true || f["scanned"] === 1 });
+      const codeOf = async (value: unknown): Promise<string | null> => (value === null || value === undefined ? null : (text((await one("tickets", value))?.["code"]) ?? String(value)));
+      const fromCodes = new Map<string, string | null>();
+      for (const r of [...messages, ...notes]) {
+        const from = key(r["merged_from"]);
+        if (from !== null && !fromCodes.has(from)) fromCodes.set(from, await codeOf(from));
+      }
+      const head: TicketHead = {
+        id,
+        code: text(row["code"]) ?? code,
+        subject: text(row["subject"]) ?? "",
+        name: text(row["name"]),
+        email: text(row["email"]),
+        state: String(row["state"]) as DeskState,
+        priority: String(row["priority"]) as Priority,
+        teamId: key(row["team_id"]),
+        assigneeId: key(row["assignee_id"]),
+        inboxId: key(row["inbox_id"]),
+        topicId: key(row["topic_id"]),
+        productId: key(row["product_id"]),
+        orderRef: text(row["order_ref"]),
+        serial: text(row["serial"]),
+        source: text(row["source"]),
+        addressState: text(row["address_state"]),
+        customerId,
+        threadVersion: Number(row["thread_version"] ?? 0),
+        mergedInto: mergedInto === null ? null : { id: String(mergedInto["id"]), code: text(mergedInto["code"]) ?? String(mergedInto["id"]) },
+        followUpOf: followUpOf === null ? null : { id: String(followUpOf["id"]), code: text(followUpOf["code"]) ?? String(followUpOf["id"]) },
+        createdAt: String(row["created_at"]),
+        linkStopped: row["link_stopped"] === true || row["link_stopped"] === 1,
+      };
+      const clockRows: ClockRow[] = clocks.map((c) => ({
+        name: String(c["name"]) as ClockRow["name"],
+        round: Number(c["round"] ?? 1),
+        basis: c["basis"] === "calendar" ? "calendar" : "business",
+        target: Number(c["target_min"] ?? 0),
+        used: Number(c["used_min"] ?? 0),
+        runningSince: text(c["running_since"]),
+        missAt: text(c["miss_at"]),
+        stoppedAt: text(c["stopped_at"]),
+        outcome: (text(c["outcome"]) as ClockRow["outcome"]) ?? null,
+      }));
+      const seenPast = past.filter((p) => String(p["id"]) !== id);
+      return {
+        ticket: head,
+        messages: messages.map((m) => ({
+          id: String(m["id"]),
+          side: String(m["side"]) as TicketMessage["side"],
+          authorId: key(m["author_id"]),
+          body: text(m["body"]) ?? "",
+          source: text(m["source"]),
+          delivery: (text(m["delivery"]) as TicketMessage["delivery"]) ?? null,
+          thenState: (text(m["then_state"]) as DeskState | null) ?? null,
+          createdAt: String(m["created_at"]),
+          mergedFrom: fromCodes.get(key(m["merged_from"]) ?? "") ?? null,
+          files: files.filter((f) => String(f["message_id"]) === String(m["id"])).map(fileOf),
+        })),
+        notes: notes.map((n) => ({
+          id: String(n["id"]),
+          authorId: key(n["author_id"]),
+          body: text(n["body"]) ?? "",
+          createdAt: String(n["created_at"]),
+          mergedFrom: fromCodes.get(key(n["merged_from"]) ?? "") ?? null,
+          files: noteFiles.filter((f) => String(f["note_id"]) === String(n["id"])).map(fileOf),
+        })),
+        events: events.map((e): TicketEvent => {
+          const by = key(e["by_user_id"]);
+          const raw = e["data"];
+          const data = typeof raw === "string" ? record(safeJson(raw)) : record(raw);
+          return { id: String(e["id"]), kind: String(e["kind"]), byAgentId: by === null ? null : (agentOfUser.get(by) ?? null), byCustomer: false, from: (text(e["from_state"]) as DeskState | null) ?? null, to: (text(e["to_state"]) as DeskState | null) ?? null, data, at: String(e["at"]) };
+        }),
+        people: people.map((p) => ({ id: String(p["id"]), address: text(p["address"]) ?? "", name: text(p["name"]), state: p["state"] === "pending" ? "pending" : "kept", addedAt: String(p["added_at"]) })),
+        tags: tags.map((g) => String(g["tag_id"])),
+        clocks: head.mergedInto === null ? readClocks(clockRows, calendar, Date.now() + skew, waitsForAddress(head)) : [],
+        customer:
+          customer === null
+            ? null
+            : {
+                id: String(customer["id"]),
+                name: text(customer["name"]) ?? "",
+                since: text(customer["created_at"]),
+                language: text(customer["language"]),
+                erased: text(customer["erased_at"]) !== null,
+                emails: emails.map((e) => ({ address: text(e["address"]) ?? "", confirmed: e["state"] === "confirmed" })),
+              },
+        past: seenPast.slice(0, 5).map((p) => ({ id: String(p["id"]), code: text(p["code"]) ?? "", subject: text(p["subject"]) ?? "", state: String(p["state"]) as DeskState })),
+        // The server lists only the tickets this person reaches; it does not count the others.
+        pastHidden: 0,
+      } satisfies TicketView;
+    },
+    async reply(ticket, input) {
+      const doc = record(record(await send("POST", desk(`/tickets/${encodeURIComponent(ticket)}/reply`), { body: input.body, version: input.version, then: input.then, retryKey: input.retryKey, files: input.files }))["data"]);
+      return { message: String(doc["message"] ?? ""), delivery: String(doc["delivery"] ?? "") };
+    },
+    async note(ticket, body, files) {
+      await send("POST", desk(`/tickets/${encodeURIComponent(ticket)}/notes`), files.length === 0 ? { body } : { body, files });
+    },
+    async change(ticket, change: TicketChange) {
+      const path = (verb: string) => desk(`/tickets/${encodeURIComponent(ticket)}/${verb}`);
+      switch (change.kind) {
+        case "state":
+          await send("POST", path("state"), { state: change.state });
+          return;
+        case "priority":
+          await send("POST", path("priority"), { priority: change.priority });
+          return;
+        case "assign":
+          await send("POST", path("assign"), { assignee: change.assignee });
+          return;
+        case "take":
+          await send("POST", path("take"));
+          return;
+        case "team":
+          await send("POST", path("team"), { team: change.team });
+          return;
+        case "tags":
+          await send("POST", path("tags"), { add: change.add, remove: change.remove });
+          return;
+      }
+    },
+    async resend(ticket, message) {
+      await send("POST", desk(`/tickets/${encodeURIComponent(ticket)}/messages/${encodeURIComponent(message)}/resend`));
+    },
+    async savedReplies() {
+      const doc = record(await send("GET", desk("/macros")));
+      return (Array.isArray(doc["data"]) ? doc["data"] : []).map((one): SavedReply => {
+        const m = record(one);
+        const a = record(m["actions"]);
+        return { id: String(m["id"]), name: text(m["name"]) ?? "", scope: m["scope"] === "personal" ? "personal" : "shared", body: text(m["body"]) ?? "", actions: { state: text(a["state"]), priority: text(a["priority"]), assignee: text(a["assignee"]), team: text(a["team"]), tag: text(a["tag"]) } };
+      });
+    },
+    async fillReply(ticket, reply) {
+      const doc = record(record(await send("GET", desk(`/tickets/${encodeURIComponent(ticket)}/macros/${encodeURIComponent(reply)}`)))["data"]);
+      const words = (v: unknown) => (Array.isArray(v) ? v.map(String) : []);
+      return { text: text(doc["text"]) ?? "", missing: words(doc["missing"]), unknown: words(doc["unknown"]) };
+    },
+    async applyReply(ticket, reply, input) {
+      const doc = record(record(await send("POST", desk(`/tickets/${encodeURIComponent(ticket)}/macros/${encodeURIComponent(reply)}`), { reply: input === null ? null : { version: input.version, retryKey: input.retryKey, body: input.body, files: input.files } }))["data"]);
+      return { steps: (Array.isArray(doc["steps"]) ? doc["steps"] : []).map((one) => { const st = record(one); return { step: String(st["step"]), outcome: String(st["outcome"]), ...(text(st["code"]) === null ? {} : { code: text(st["code"])! }) }; }) };
+    },
+    async upload(file) {
+      const search = new URLSearchParams({ filename: file.name, connectionId: config.connectionId, table: real("ticket_files") });
+      let res: Response;
+      try {
+        res = await fetchImpl(`${API}/files?${search.toString()}`, { method: "POST", credentials: "same-origin", headers: { [CSRF_HEADER]: csrf, "content-type": file.type === "" ? "application/octet-stream" : file.type }, body: file });
+      } catch (cause) {
+        throw new LostReply(cause);
+      }
+      if (res.status >= 500) throw new LostReply(res.status);
+      const doc = record(await res.json().catch(() => null));
+      if (!res.ok) {
+        const error = record(doc["error"]);
+        throw new DeskError(res.status, text(record(error["details"])["reason"]) ?? text(error["code"]) ?? "UPLOAD_REFUSED", text(error["message"]) ?? "");
+      }
+      const view = record(doc["data"]);
+      return { id: String(view["id"]), name: text(view["filename"]) ?? file.name, size: Number(view["sizeBytes"] ?? file.size) };
+    },
+    async mergeCandidates(ticket) {
+      const view = await this.ticket(ticket);
+      const t = view.ticket;
+      const where = t.customerId !== null ? { column: "customer_id", op: "eq", value: t.customerId } : t.email !== null ? { column: "email", op: "eq", value: t.email } : null;
+      if (where === null) return [];
+      const rows = await list("tickets", { where: JSON.stringify(where), order: "-created_at", limit: 50 });
+      return rows
+        .filter((r) => String(r["id"]) !== t.id && (r["merged_into"] === null || r["merged_into"] === undefined) && r["state"] !== "closed")
+        .map((r) => ({ id: String(r["id"]), code: text(r["code"]) ?? "", subject: text(r["subject"]) ?? "", state: String(r["state"]) as DeskState }));
+    },
+    async merge(ticket, into) {
+      await send("POST", desk(`/tickets/${encodeURIComponent(ticket)}/merge`), { into });
+    },
+    async unmerge(ticket) {
+      const doc = record(record(await send("POST", desk(`/tickets/${encodeURIComponent(ticket)}/unmerge`)))["data"]);
+      return { stayed: Number(doc["stayed"] ?? 0) };
+    },
+    async split(ticket, messages, subject) {
+      const doc = record(record(await send("POST", desk(`/tickets/${encodeURIComponent(ticket)}/split`), { messages, subject }))["data"]);
+      return { code: text(doc["code"]) ?? "" };
+    },
+    async followUp(ticket) {
+      const doc = record(record(await send("POST", desk(`/tickets/${encodeURIComponent(ticket)}/follow-up`), { subject: null }))["data"]);
+      return { code: text(doc["code"]) ?? "", created: doc["created"] === true };
     },
     listen(on: (change: Change) => void, back: () => void) {
       const stop = new AbortController();

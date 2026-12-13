@@ -8,7 +8,8 @@ import { readFileSync } from "node:fs";
 
 import { describe, expect, it } from "vitest";
 
-import { DESK_SAMPLE_FILE, deskSampleText } from "../../scripts/write-sample.ts";
+import { DESK_SAMPLE_FILE, DESK_THREADS_FILE, deskSampleText, deskThreadsText } from "../../scripts/write-sample.ts";
+import { DESK_PLACEHOLDERS } from "../desk-core/index.ts";
 import { LOCALE_TAGS } from "../i18n/locales.ts";
 import { DESK_WORDS, makeI18n, makeT, pluralOrder, type DeskKey } from "./i18n.tsx";
 import { askFor, type Line } from "./port.ts";
@@ -86,6 +87,95 @@ describe("the sample desk", () => {
 
   it("is the sample the world makes", () => {
     expect(readFileSync(DESK_SAMPLE_FILE, "utf8")).toBe(deskSampleText());
+    expect(readFileSync(DESK_THREADS_FILE, "utf8")).toBe(deskThreadsText());
+  });
+});
+
+describe("a sample ticket", () => {
+  it("reads its thread, its three clocks and its customer", async () => {
+    const view = await sampleDeskPort().ticket("HH-3537");
+    expect(view.ticket).toMatchObject({ subject: "Heating stopped, thermostat shows a red ring", state: "new", priority: "urgent", teamId: "tech", assigneeId: "rafael" });
+    expect(view.messages[0]).toMatchObject({ side: "customer" });
+    expect(view.clocks.map((c) => [c.name, c.state])).toEqual([
+      ["first", "at_risk"],
+      ["next", "not_running"],
+      ["resolution", "ok"],
+    ]);
+    expect(view.customer).toMatchObject({ name: "Aisha Rahman", emails: [{ address: "aisha.rahman@example.org", confirmed: true }] });
+  });
+
+  it("is not there for an agent outside its team", async () => {
+    await expect(sampleDeskPort({ viewer: "maya" }).ticket("HH-3537")).rejects.toMatchObject({ code: "NOT_FOUND" });
+  });
+
+  it("refuses a reply written before the customer's newest message, and sets the state it was sent with", async () => {
+    const port = sampleDeskPort();
+    const view = await port.ticket("HH-3537");
+    const send = { body: "On our way.", then: "waiting" as const, files: [], retryKey: "k-00000001" };
+    await expect(port.reply(view.ticket.id, { ...send, version: view.ticket.threadVersion - 1 })).rejects.toMatchObject({ code: "DESK_NEW_MESSAGE" });
+    await port.reply(view.ticket.id, { ...send, version: view.ticket.threadVersion });
+    const after = await port.ticket("HH-3537");
+    expect(after.ticket.state).toBe("waiting");
+    expect(after.messages.at(-1)).toMatchObject({ side: "agent", body: "On our way.", thenState: "waiting" });
+    expect(after.events.at(-1)).toMatchObject({ kind: "state", from: "new", to: "waiting", byAgentId: "tunde" });
+  });
+
+  it("fills a saved reply with the server's words, naming what it can't fill", async () => {
+    const port = sampleDeskPort();
+    const replies = await port.savedReplies();
+    const wifi = replies.find((r) => r.name === "Check Wi-Fi signal")!;
+    expect(wifi.actions).toMatchObject({ state: "waiting", tag: "wifi" });
+    const view = await port.ticket("HH-3537");
+    const filled = await port.fillReply(view.ticket.id, wifi.id);
+    expect(filled).toEqual({ text: expect.stringContaining("Thanks Aisha.") as string, missing: [], unknown: [] });
+  });
+
+  it("writes its saved replies with only the placeholders the server fills", async () => {
+    const { data } = sampleDeskPort();
+    const used = data.savedReplies.flatMap((r) => [...r.body.matchAll(/\{\{\s*([\w.]+)\s*\}\}/g)].map((m) => m[1]!));
+    expect(used.length).toBeGreaterThan(0);
+    for (const name of used) expect(DESK_PLACEHOLDERS).toContain(name);
+  });
+
+  it("merges into the customer's other ticket and undoes it", async () => {
+    const port = sampleDeskPort();
+    const view = await port.ticket("HH-3536");
+    const into = await port.mergeCandidates(view.ticket.id);
+    expect(into.map((t) => t.code)).toEqual(["HH-3517"]);
+    const target = into[0]!;
+    const before = (await port.ticket(target.code)).messages.length;
+    await port.merge(view.ticket.id, target.id);
+    const merged = await port.ticket("HH-3536");
+    expect(merged.ticket.mergedInto).toEqual({ id: target.id, code: target.code });
+    expect(merged.messages).toEqual([]);
+    expect(merged.clocks).toEqual([]);
+    expect((await port.ticket(target.code)).messages.length).toBe(before + view.messages.length);
+    await expect(port.reply(view.ticket.id, { body: "x", version: merged.ticket.threadVersion, then: null, files: [], retryKey: "k-00000002" })).rejects.toMatchObject({ code: "DESK_TICKET_MERGED" });
+    await port.unmerge(view.ticket.id);
+    expect((await port.ticket("HH-3536")).messages.length).toBe(view.messages.length);
+    expect((await port.ticket(target.code)).messages.length).toBe(before);
+  });
+
+  it("refuses to split off every message, and makes a new ticket of some", async () => {
+    const port = sampleDeskPort();
+    const code = Object.values((await import("./desk-threads.json")).default.tickets).find((t) => t.messages.filter((m) => m.side === "customer").length > 2 && t.ticket.mergedInto === null && ["open", "new", "waiting"].includes(t.ticket.state) && t.ticket.teamId !== null)!.ticket.code;
+    const view = await port.ticket(code);
+    const all = view.messages.filter((m) => m.side !== "system").map((m) => m.id);
+    await expect(port.split(view.ticket.id, all, null)).rejects.toMatchObject({ code: "DESK_SPLIT_ALL" });
+    const made = await port.split(view.ticket.id, [all.at(-1)!], "The other question");
+    const fresh = await port.ticket(made.code);
+    expect(fresh.ticket.subject).toBe("The other question");
+    expect(fresh.messages.map((m) => m.id)).toEqual([all.at(-1)]);
+  });
+
+  it("follows up a closed ticket once, and points at the same follow-up after", async () => {
+    const port = sampleDeskPort();
+    const closed = port.data.tickets.find((t) => t.state === "closed" && t.mergedInto === null)!;
+    await expect(port.followUp(port.data.tickets.find((t) => t.state === "open")!.id)).rejects.toMatchObject({ code: "DESK_NOT_CLOSED" });
+    const first = await port.followUp(closed.id);
+    expect(first.created).toBe(true);
+    expect(await port.followUp(closed.id)).toEqual({ code: first.code, created: false });
+    expect((await port.ticket(first.code)).ticket.followUpOf).toEqual({ id: closed.id, code: closed.code });
   });
 });
 

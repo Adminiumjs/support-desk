@@ -8,15 +8,22 @@
  * refusals for a bulk change, by code. What a bulk change does lasts for the
  * page; nothing is sent anywhere.
  */
-import { STAFF_MOVES } from "../desk-core/index.ts";
+import { STAFF_MOVES, fillPlaceholders, type DeskPlaceholder } from "../desk-core/index.ts";
 import sample from "./desk-sample.json" with { type: "json" };
-import type { DeskSample, SampleTicket } from "./sample-data.ts";
+import type { DeskSample, DeskThreads, SampleTicket } from "./sample-data.ts";
 import {
   DESK_RIGHTS,
   DONE_STATES,
   HAND_STATES,
+  DeskError,
   LostReply,
   type Band,
+  type BulkAction,
+  type DeskState,
+  type Priority,
+  type TicketChange,
+  type TicketEvent,
+  type TicketView,
   type BulkOutcome,
   type Change,
   type DeskPort,
@@ -73,6 +80,7 @@ export function sampleDeskPort(options: SampleOptions = {}): DeskPort & { data: 
   const now = Date.parse(data.now);
   const views: SavedView[] = [{ id: "view:doorbell", name: "Doorbell tickets", filters: { product: "doorbell" } }];
   const listeners = new Set<(change: Change) => void>();
+  const mergedMoves = new Map<string, { into: string; messages: string[]; notes: string[] }>();
   let made = 0;
 
   const later = <T>(value: () => T): Promise<T> =>
@@ -155,6 +163,104 @@ export function sampleDeskPort(options: SampleOptions = {}): DeskPort & { data: 
     for (const on of listeners) on(change);
   };
 
+  const stamp = (t: SampleTicket) => {
+    t.updatedAt = new Date(now).toISOString();
+    tell({ kind: "updated", id: t.id });
+  };
+  const threadOf = (t: SampleTicket): TicketView | undefined => threads?.tickets[t.code];
+  const event = (t: SampleTicket, kind: string, extra: Partial<TicketEvent> = {}) => {
+    const view = threadOf(t);
+    if (view === undefined) return;
+    made += 1;
+    view.events.push({ id: `live-${String(made)}`, kind, byAgentId: agent.id, byCustomer: false, from: null, to: null, data: {}, at: new Date(now).toISOString(), ...extra });
+  };
+
+  /** One ticket's change, as the server's verb answers it: done, or refused with its code. */
+  const act = (id: string, action: BulkAction | TicketChange): BulkOutcome => {
+    const t = data.tickets.find((one) => one.id === id);
+    if (t === undefined || !reaches(t)) return { ticket: id, outcome: "refused", code: "NOT_FOUND" };
+    if (t.mergedInto !== null) return { ticket: id, outcome: "refused", code: "DESK_TICKET_MERGED" };
+    const done = (): BulkOutcome => {
+      stamp(t);
+      const view = threadOf(t);
+      if (view !== undefined) Object.assign(view.ticket, { state: t.state, priority: t.priority, assigneeId: t.assigneeId, teamId: t.teamId });
+      if (view !== undefined) view.tags = [...t.tags];
+      return { ticket: id, outcome: "done", code: null };
+    };
+    if (action.kind === "assign" || action.kind === "take") {
+      const to = action.kind === "take" ? agent.id : action.assignee;
+      const taking = to === agent.id;
+      if (!role.rights.includes("assign") && !taking && to !== null) return { ticket: id, outcome: "refused", code: "DESK_ASSIGN_RIGHT" };
+      if (!role.rights.includes("assign") && to === null) return { ticket: id, outcome: "refused", code: "DESK_ASSIGN_RIGHT" };
+      if (to !== null) {
+        const who = data.agents.find((a) => a.id === to);
+        if (who === undefined || !who.active) return { ticket: id, outcome: "refused", code: "DESK_NOT_AN_AGENT" };
+        if (t.teamId !== null && !who.teams.includes(t.teamId)) return { ticket: id, outcome: "refused", code: "DESK_NOT_IN_TEAM" };
+      }
+      if (t.assigneeId !== to) event(t, "assigned", { data: { from: t.assigneeId, to } });
+      t.assigneeId = to;
+      return done();
+    }
+    if (action.kind === "state") {
+      if (!HAND_STATES.includes(action.state)) return { ticket: id, outcome: "refused", code: "DESK_NOT_A_HAND_STATE" };
+      if (t.state === action.state) return { ticket: id, outcome: "done", code: null };
+      if (t.addressState === "pending" && action.state !== "solved") return { ticket: id, outcome: "refused", code: "DESK_ADDRESS_PENDING" };
+      if (!(STAFF_MOVES[t.state] ?? []).includes(action.state)) return { ticket: id, outcome: "refused", code: "DESK_MOVE_REFUSED" };
+      event(t, "state", { from: t.state, to: action.state });
+      t.state = action.state;
+      return done();
+    }
+    if (action.kind === "priority") {
+      if (t.priority !== action.priority) event(t, "priority", { data: { from: t.priority, to: action.priority } });
+      t.priority = action.priority;
+      t.priorityRank = { urgent: 0, high: 1, normal: 2, low: 3 }[action.priority];
+      return done();
+    }
+    if (action.kind === "team") {
+      if (action.team !== null && !data.teams.some((team) => team.id === action.team)) return { ticket: id, outcome: "refused", code: "DESK_NO_SUCH_TEAM" };
+      if (t.teamId !== action.team) event(t, "team", { data: { from: t.teamId, to: action.team } });
+      t.teamId = action.team;
+      // A person outside the new team lets the ticket go.
+      if (t.assigneeId !== null && action.team !== null && !(data.agents.find((a) => a.id === t.assigneeId)?.teams.includes(action.team) ?? false)) t.assigneeId = null;
+      return done();
+    }
+    const remove = "remove" in action ? action.remove : [];
+    for (const tag of action.add) if (!data.tags.some((one) => one.id === tag)) return { ticket: id, outcome: "refused", code: "DESK_NO_SUCH_TAG" };
+    for (const tag of action.add) if (!t.tags.includes(tag)) t.tags.push(tag);
+    t.tags = t.tags.filter((tag) => !remove.includes(tag));
+    if (action.add.length + remove.length > 0) event(t, "tagged", { data: { add: action.add, remove } });
+    return done();
+  };
+
+  /** The sample's threads, loaded the first time a ticket opens (they are most of the sample's weight). */
+  let threads: DeskThreads | null = null;
+  const loadThreads = async (): Promise<DeskThreads> => {
+    threads ??= structuredClone((await import("./desk-threads.json")).default as unknown as DeskThreads);
+    return threads;
+  };
+  const ticketByCode = (code: string): SampleTicket | undefined => data.tickets.find((t) => t.code === code);
+  const ticketById = (id: string): SampleTicket => {
+    const t = data.tickets.find((one) => one.id === id);
+    if (t === undefined || !reaches(t)) throw new DeskError(404, "NOT_FOUND");
+    return t;
+  };
+  const refuse = (outcome: BulkOutcome) => {
+    if (outcome.outcome !== "done") throw new DeskError(outcome.code === "NOT_FOUND" ? 404 : 409, outcome.code ?? "REFUSED");
+  };
+  let lastCode = data.tickets.reduce((most, t) => Math.max(most, Number(t.code.replace(/\D/g, ""))), 0);
+  const nextCode = () => `HH-${String(++lastCode)}`;
+  const newTicket = (from: SampleTicket, view: TicketView, subject: string, state: DeskState): { t: SampleTicket; view: TicketView } => {
+    const code = nextCode();
+    const at = new Date(now).toISOString();
+    const t: SampleTicket = { ...from, id: code, code, subject, state, createdAt: at, updatedAt: at, mergedInto: null, band: "paused", clock: null, tags: [], unconfirmedUntil: null };
+    const head = { ...view.ticket, id: code, code, subject, state, threadVersion: 0, mergedInto: null, followUpOf: null, createdAt: at };
+    const fresh: TicketView = { ...structuredClone(view), ticket: head, messages: [], notes: [], events: [], people: [], tags: [], clocks: view.clocks.map((c) => ({ ...c, state: "not_running", left: null, dueAt: null })), past: [] };
+    data.tickets.push(t);
+    threads!.tickets[code] = fresh;
+    tell({ kind: "created", id: code });
+    return { t, view: fresh };
+  };
+
   const port: DeskPort & { data: DeskSample } = {
     kind: "sample",
     data,
@@ -189,44 +295,7 @@ export function sampleDeskPort(options: SampleOptions = {}): DeskPort & { data: 
         const page = all.slice(offset, offset + PAGE);
         return { now: data.now, view, lines: page.map(lineOf), next: offset + PAGE < all.length ? String(offset + PAGE) : null, counts: counts() };
       }),
-    bulk: (tickets, action) =>
-      later<BulkOutcome[]>(() =>
-        tickets.map((id): BulkOutcome => {
-          const t = data.tickets.find((one) => one.id === id);
-          if (t === undefined || !reaches(t)) return { ticket: id, outcome: "refused", code: "NOT_FOUND" };
-          if (t.mergedInto !== null) return { ticket: id, outcome: "refused", code: "DESK_TICKET_MERGED" };
-          const stamp = () => {
-            t.updatedAt = new Date(now).toISOString();
-            tell({ kind: "updated", id });
-          };
-          if (action.kind === "assign") {
-            const to = action.assignee;
-            const taking = to === agent.id;
-            if (!role.rights.includes("assign") && !taking && to !== null) return { ticket: id, outcome: "refused", code: "DESK_ASSIGN_RIGHT" };
-            if (to !== null) {
-              const who = data.agents.find((a) => a.id === to);
-              if (who === undefined || !who.active) return { ticket: id, outcome: "refused", code: "DESK_NOT_AN_AGENT" };
-              if (t.teamId !== null && !who.teams.includes(t.teamId)) return { ticket: id, outcome: "refused", code: "DESK_NOT_IN_TEAM" };
-            }
-            t.assigneeId = to;
-            stamp();
-            return { ticket: id, outcome: "done", code: null };
-          }
-          if (action.kind === "state") {
-            if (!HAND_STATES.includes(action.state)) return { ticket: id, outcome: "refused", code: "DESK_NOT_A_HAND_STATE" };
-            if (t.state === action.state) return { ticket: id, outcome: "done", code: null };
-            if (t.addressState === "pending" && action.state !== "solved") return { ticket: id, outcome: "refused", code: "DESK_ADDRESS_PENDING" };
-            if (!(STAFF_MOVES[t.state] ?? []).includes(action.state)) return { ticket: id, outcome: "refused", code: "DESK_MOVE_REFUSED" };
-            t.state = action.state;
-            // A paused round runs again out of Waiting, and stops at a solve: the sample keeps the band as it was, and a solve leaves the queue.
-            stamp();
-            return { ticket: id, outcome: "done", code: null };
-          }
-          for (const tag of action.add) if (!t.tags.includes(tag)) t.tags.push(tag);
-          stamp();
-          return { ticket: id, outcome: "done", code: null };
-        }),
-      ),
+    bulk: (tickets, action) => later<BulkOutcome[]>(() => tickets.map((id) => act(id, action))),
     savedViews: () => soon(() => views.slice()),
     saveView: (name, filters) =>
       later(() => {
@@ -257,6 +326,199 @@ export function sampleDeskPort(options: SampleOptions = {}): DeskPort & { data: 
           : [];
         return [...tickets, ...customers];
       }),
+    ticket: async (code) => {
+      const all = await loadThreads();
+      const t = ticketByCode(code);
+      const view = all.tickets[code];
+      if (t === undefined || view === undefined || !reaches(t)) throw new DeskError(404, "NOT_FOUND");
+      // The customer's other tickets: those the viewer reaches by name, the rest counted.
+      const seen = view.past.filter((p) => {
+        const other = data.tickets.find((one) => one.id === p.id);
+        return other !== undefined && reaches(other);
+      });
+      return later(() => structuredClone({ ...view, past: seen.slice(0, 5), pastHidden: view.past.length - seen.length }));
+    },
+    reply: async (id, input) => {
+      const t = ticketById(id);
+      const view = (await loadThreads()).tickets[t.code]!;
+      if (view.ticket.mergedInto !== null) throw new DeskError(409, "DESK_TICKET_MERGED");
+      if (t.addressState === "pending") throw new DeskError(409, "DESK_ADDRESS_PENDING");
+      if (t.state === "closed") throw new DeskError(409, "DESK_TICKET_CLOSED");
+      if (input.version !== view.ticket.threadVersion) throw new DeskError(409, "DESK_NEW_MESSAGE");
+      return later(() => {
+        made += 1;
+        const message = `sent-${String(made)}`;
+        view.messages.push({ id: message, side: "agent", authorId: agent.id, body: input.body, source: "email", delivery: "accepted", thenState: input.then, createdAt: new Date(now).toISOString(), mergedFrom: null, files: [] });
+        if (input.then !== null && input.then !== t.state && (STAFF_MOVES[t.state] ?? []).includes(input.then)) {
+          event(t, "state", { from: t.state, to: input.then });
+          t.state = input.then;
+          view.ticket.state = input.then;
+        }
+        stamp(t);
+        return { message, delivery: "accepted" };
+      });
+    },
+    note: async (id, body) => {
+      const t = ticketById(id);
+      const view = (await loadThreads()).tickets[t.code]!;
+      return later(() => {
+        made += 1;
+        view.notes.push({ id: `note-${String(made)}`, authorId: agent.id, body, createdAt: new Date(now).toISOString(), mergedFrom: null, files: [] });
+        stamp(t);
+      });
+    },
+    change: async (id, change) => {
+      await loadThreads();
+      return later(() => refuse(act(id, change)));
+    },
+    resend: async (id, message) => {
+      const t = ticketById(id);
+      const view = (await loadThreads()).tickets[t.code]!;
+      const m = view.messages.find((one) => one.id === message);
+      if (m === undefined || (m.delivery !== "failed" && m.delivery !== "bounced")) throw new DeskError(409, "DESK_NOT_UNDELIVERED");
+      return later(() => {
+        m.delivery = "queued";
+        stamp(t);
+      });
+    },
+    savedReplies: () => soon(() => data.savedReplies.filter((r) => r.scope === "shared" || r.owner === agent.userId).map(({ owner: _o, ...r }) => r)),
+    fillReply: async (id, reply) => {
+      const t = ticketById(id);
+      const r = data.savedReplies.find((one) => one.id === reply);
+      if (r === undefined) throw new DeskError(404, "NOT_FOUND");
+      // The same words the server fills, by the same names (`fillPlaceholders`).
+      const values: Partial<Record<DeskPlaceholder, string | null>> = {
+        "customer.name": t.name,
+        "ticket.code": t.code,
+        "ticket.subject": t.subject,
+        "agent.name": agent.name,
+        business: data.business,
+      };
+      const { text, missing, unknown } = fillPlaceholders(r.body, values);
+      return later(() => ({ text, missing, unknown }));
+    },
+    applyReply: async (id, reply, send) => {
+      const r = data.savedReplies.find((one) => one.id === reply);
+      if (r === undefined) throw new DeskError(404, "NOT_FOUND");
+      const steps: { step: string; outcome: string; code?: string }[] = [];
+      const step = (name: string, change: TicketChange) => {
+        const out = act(id, change);
+        steps.push(out.outcome === "done" ? { step: name, outcome: "done" } : { step: name, outcome: "refused", code: out.code ?? "REFUSED" });
+      };
+      await loadThreads();
+      if (r.actions.priority !== null) step("priority", { kind: "priority", priority: r.actions.priority as Priority });
+      if (r.actions.team !== null) step("team", { kind: "team", team: r.actions.team });
+      if (r.actions.assignee !== null) step("assign", { kind: "assign", assignee: r.actions.assignee });
+      if (r.actions.tag !== null) step("tag", { kind: "tags", add: [r.actions.tag], remove: [] });
+      if (send !== null) {
+        await port.reply(id, { ...send, then: send.then ?? (r.actions.state as DeskState | null) });
+        steps.push({ step: "reply", outcome: "done" });
+      } else if (r.actions.state !== null) step("state", { kind: "state", state: r.actions.state as DeskState });
+      return { steps };
+    },
+    upload: (file) =>
+      later(() => {
+        made += 1;
+        return { id: `upload-${String(made)}`, name: file.name, size: file.size };
+      }),
+    mergeCandidates: async (id) => {
+      const t = ticketById(id);
+      return later(() =>
+        data.tickets
+          .filter((o) => o.id !== t.id && o.mergedInto === null && reaches(o) && o.state !== "closed" && (t.customerId !== null ? o.customerId === t.customerId : o.email !== null && o.email === t.email))
+          .map((o) => ({ id: o.id, code: o.code, subject: o.subject, state: o.state })),
+      );
+    },
+    merge: async (id, into) => {
+      if (!role.rights.includes("merge")) throw new DeskError(403, "NO_DESK_MERGE_ACCESS");
+      const all = await loadThreads();
+      const t = ticketById(id);
+      const target = ticketById(into);
+      if (t.id === target.id) throw new DeskError(409, "DESK_MERGE_SELF");
+      if (t.mergedInto !== null || target.mergedInto !== null) throw new DeskError(409, "DESK_TICKET_MERGED");
+      if (target.state === "closed") throw new DeskError(409, "DESK_TICKET_CLOSED");
+      if (t.addressState === "pending" || target.addressState === "pending") throw new DeskError(409, "DESK_ADDRESS_PENDING");
+      if (t.customerId !== null && target.customerId !== null ? t.customerId !== target.customerId : t.email !== target.email) throw new DeskError(409, "DESK_TWO_CUSTOMERS");
+      return later(() => {
+        const from = all.tickets[t.code]!;
+        const to = all.tickets[target.code]!;
+        const moved = from.messages.map((m) => ({ ...m, mergedFrom: m.mergedFrom ?? t.code }));
+        to.messages.push(...moved);
+        to.messages.sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+        to.notes.push(...from.notes.map((n) => ({ ...n, mergedFrom: n.mergedFrom ?? t.code })));
+        from.messages = [];
+        from.notes = [];
+        mergedMoves.set(t.code, { into: target.code, messages: moved.map((m) => m.id), notes: [] });
+        from.ticket.mergedInto = { id: target.id, code: target.code };
+        from.clocks = [];
+        t.mergedInto = target.id;
+        from.ticket.threadVersion += 1;
+        to.ticket.threadVersion += 1;
+        event(t, "merged", { data: { from: null, to: target.code } });
+        event(target, "merged", { data: { from: t.code, to: null } });
+        stamp(t);
+        stamp(target);
+      });
+    },
+    unmerge: async (id) => {
+      if (!role.rights.includes("merge")) throw new DeskError(403, "NO_DESK_MERGE_ACCESS");
+      const all = await loadThreads();
+      const t = ticketById(id);
+      const moves = mergedMoves.get(t.code);
+      if (t.mergedInto === null) throw new DeskError(409, "DESK_NOT_MERGED");
+      const into = data.tickets.find((o) => o.id === t.mergedInto)!;
+      return later(() => {
+        const from = all.tickets[t.code]!;
+        const to = all.tickets[into.code]!;
+        const going = new Set(moves?.messages ?? to.messages.filter((m) => m.mergedFrom === t.code).map((m) => m.id));
+        from.messages = to.messages.filter((m) => going.has(m.id)).map((m) => ({ ...m, mergedFrom: m.mergedFrom === t.code ? null : m.mergedFrom }));
+        to.messages = to.messages.filter((m) => !going.has(m.id));
+        from.notes = to.notes.filter((n) => n.mergedFrom === t.code).map((n) => ({ ...n, mergedFrom: null }));
+        to.notes = to.notes.filter((n) => n.mergedFrom !== t.code);
+        const stayed = to.messages.filter((m) => m.createdAt > (all.tickets[t.code]!.events.find((e) => e.kind === "merged")?.at ?? "")).length;
+        from.ticket.mergedInto = null;
+        t.mergedInto = null;
+        mergedMoves.delete(t.code);
+        event(t, "unmerged", { data: { from: into.code, to: null } });
+        event(into, "unmerged", { data: { from: null, to: t.code } });
+        stamp(t);
+        stamp(into);
+        return { stayed };
+      });
+    },
+    split: async (id, messages, subject) => {
+      if (!role.rights.includes("merge")) throw new DeskError(403, "NO_DESK_MERGE_ACCESS");
+      const all = await loadThreads();
+      const t = ticketById(id);
+      const view = all.tickets[t.code]!;
+      if (messages.some((m) => !view.messages.some((one) => one.id === m))) throw new DeskError(409, "DESK_NOT_ON_TICKET");
+      if (view.messages.filter((m) => m.side !== "system").every((m) => messages.includes(m.id))) throw new DeskError(409, "DESK_SPLIT_ALL");
+      return later(() => {
+        const first = view.messages.find((m) => m.id === messages[0]);
+        const made = newTicket(t, view, subject ?? first?.body.split("\n")[0]?.slice(0, 80) ?? t.subject, "new");
+        made.view.messages = view.messages.filter((m) => messages.includes(m.id));
+        view.messages = view.messages.filter((m) => !messages.includes(m.id));
+        event(t, "split", { data: { from: null, to: made.t.code } });
+        made.view.events.push({ id: `live-split-${made.t.code}`, kind: "split", byAgentId: agent.id, byCustomer: false, from: null, to: null, data: { from: t.code, to: null }, at: new Date(now).toISOString() });
+        stamp(t);
+        return { code: made.t.code };
+      });
+    },
+    followUp: async (id) => {
+      const all = await loadThreads();
+      const t = ticketById(id);
+      if (t.state !== "closed") throw new DeskError(409, "DESK_NOT_CLOSED");
+      const open = data.tickets.find((o) => all.tickets[o.code]?.ticket.followUpOf?.id === t.id && !DONE_STATES.includes(o.state));
+      if (open !== undefined) return later(() => ({ code: open.code, created: false }));
+      return later(() => {
+        const made = newTicket(t, all.tickets[t.code]!, t.subject, "open");
+        made.view.ticket.followUpOf = { id: t.id, code: t.code };
+        made.t.assigneeId = agent.teams.includes(t.teamId ?? "") ? agent.id : null;
+        made.view.ticket.assigneeId = made.t.assigneeId;
+        event(t, "follow_up", { data: { from: null, to: made.t.code } });
+        return { code: made.t.code, created: true };
+      });
+    },
     listen: (on) => {
       listeners.add(on);
       return () => listeners.delete(on);
