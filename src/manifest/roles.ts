@@ -94,7 +94,7 @@ export const ROLES = [
       ...grant("macros", "read", "create", "update", "delete"),
       ...grant("saved_views", "read", "create", "update", "delete"),
       ...desk("assign", "merge", "release", "macros", "reports", "settings"),
-      ...pageGrants("hd-overview", "hd-products"),
+      ...pageGrants("hd-overview", "hd-products", "hd-settings"),
     ],
     {
       limits: { saved_views: ownRows },

@@ -10033,6 +10033,106 @@
       "bindings": {
         "rows": "products"
       }
+    },
+    {
+      "ref": "hd-settings",
+      "template": "page-crud",
+      "title": {
+        "key": "mft.helpdesk.page.settings",
+        "fallback": "Desk settings"
+      },
+      "titles": {
+        "de-DE": "Helpdesk-Einstellungen",
+        "fr-FR": "Paramètres du service d’assistance",
+        "da-DK": "Helpdeskindstillinger",
+        "cs-CZ": "Nastavení helpdesku",
+        "ar-EG": "إعدادات مكتب الدعم",
+        "zh-CN": "服务台设置",
+        "zh-TW": "服務台設定"
+      },
+      "nav": {
+        "group": "support",
+        "icon": "settings",
+        "order": 2
+      },
+      "bindings": {
+        "rows": "desk_settings"
+      },
+      "config": {
+        "form": {
+          "v": 2,
+          "sections": [
+            {
+              "id": "names",
+              "fields": [
+                {
+                  "column": "desk_name",
+                  "control": "title",
+                  "span": 2
+                },
+                {
+                  "column": "business_name"
+                },
+                {
+                  "column": "business_email",
+                  "control": "email"
+                }
+              ]
+            },
+            {
+              "id": "handling",
+              "fields": [
+                {
+                  "column": "close_after_days",
+                  "control": "stepper"
+                },
+                {
+                  "column": "reopen_days",
+                  "control": "stepper"
+                },
+                {
+                  "column": "unconfirmed_days",
+                  "control": "stepper"
+                },
+                {
+                  "column": "at_risk_share",
+                  "control": "stepper"
+                },
+                {
+                  "column": "per_person",
+                  "control": "toggle-row",
+                  "span": 2
+                }
+              ]
+            },
+            {
+              "id": "customer-side",
+              "fields": [
+                {
+                  "column": "kb_on",
+                  "control": "toggle-row",
+                  "span": 2
+                },
+                {
+                  "column": "web_form_on",
+                  "control": "toggle-row",
+                  "span": 2
+                },
+                {
+                  "column": "status_on",
+                  "control": "toggle-row",
+                  "span": 2
+                },
+                {
+                  "column": "ratings_on",
+                  "control": "toggle-row",
+                  "span": 2
+                }
+              ]
+            }
+          ]
+        }
+      }
     }
   ],
   "roles": [
@@ -10691,7 +10791,8 @@
         "desk:@:reports",
         "desk:@:settings",
         "page:@hd-overview:view",
-        "page:@hd-products:view"
+        "page:@hd-products:view",
+        "page:@hd-settings:view"
       ],
       "limits": {
         "saved_views": {
