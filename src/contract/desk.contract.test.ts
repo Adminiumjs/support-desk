@@ -40,6 +40,16 @@ describe.skipIf(why !== null)(`Hearth's desk${why === null ? "" : ` — skipped:
         await stand?.server.stop();
       });
 
+      /** Every row a caller reads of a table, page by page. */
+      const rowsAs = async (caller: Caller, ref: string): Promise<Row[]> => {
+        const out: Row[] = [];
+        for (let offset = 0; ; offset += 200) {
+          const page = ok(await caller.get<{ data: Row[] }>(`${stand.data(ref)}?limit=200&offset=${String(offset)}`)).data;
+          out.push(...page);
+          if (page.length < 200) return out;
+        }
+      };
+
       it("adds every row of the sample beside the starting rows", async () => {
         const counts = Object.fromEntries(await Promise.all(TABLES.map(async (t) => [t.ref, (await stand.rows(t.ref)).length] as const)));
         expect(counts).toEqual(Object.fromEntries(TABLES.map((t) => [t.ref, seeded(t.ref) + inSample(t.ref)])));
@@ -58,10 +68,13 @@ describe.skipIf(why !== null)(`Hearth's desk${why === null ? "" : ` — skipped:
         expect([made.status, made.code]).toEqual([403, "DESK_DOOR_ONLY"]);
         const moved = await stand.staff.patch(`${stand.data("tickets")}/${String(ticket["id"])}`, { values: { state: "solved" } });
         expect([moved.status, moved.code]).toEqual([403, "DESK_DOOR_ONLY"]);
-        const gone = await stand.staff.send("DELETE", `${stand.data("tickets")}/${String(ticket["id"])}`);
-        expect([gone.status, gone.code]).toEqual([403, "DESK_DOOR_ONLY"]);
+        // Confirmed past the review of the rows that name it, so the answer is the gate's.
+        const gone = await stand.staff.send("DELETE", `${stand.data("tickets")}/${String(ticket["id"])}?confirm=true`);
+        expect([gone.status, gone.code], JSON.stringify(gone.body)).toEqual([403, "DESK_DOOR_ONLY"]);
         for (const ref of KEPT.filter((r) => r !== "tickets")) {
-          const reply = await stand.staff.post(stand.data(ref), { values: { ticket_id: ticket["id"] } });
+          // A column the table has, so the answer is the gate's and not an unknown name's.
+          const column = TABLES.find((t) => t.ref === ref)!.columns.find((c) => c.ref !== "id")!.ref;
+          const reply = await stand.staff.post(stand.data(ref), { values: { [column]: column === "ticket_id" ? ticket["id"] : null } });
           expect([reply.status, reply.code], ref).toEqual([403, "DESK_DOOR_ONLY"]);
         }
       }, 120_000);
@@ -83,33 +96,36 @@ describe.skipIf(why !== null)(`Hearth's desk${why === null ? "" : ` — skipped:
         ok(await new Caller(stand.server.base, { origin: stand.server.base }).post("/api/v1/auth/password/reset", { token: invited.invite.token, newPassword: secret }));
         const care = (await stand.rows("teams")).find((t) => t["name"] === "Customer care")!;
         const agent = ok(await stand.staff.post<{ data: Row }>(stand.data("agents"), { values: { user_id: userId, name: "Care agent", active: true } }), 201).data;
-        ok(await stand.staff.post(stand.data("team_members"), { values: { team_id: care["id"], agent_id: agent["id"], lead: false } }), 201);
+        const member = ok(await stand.staff.post<{ data: Row }>(stand.data("team_members"), { values: { team_id: care["id"], agent_id: agent["id"], lead: false } }), 201).data;
         await stand.server.setClock(CLOCK + 122_000);
         const caller = new Caller(stand.server.base, { origin: stand.server.base });
         await caller.signInToScreens(email, secret, "helpdesk");
 
         const all = await stand.rows("tickets");
         const theirs = all.filter((t) => String(t["team_id"]) === String(care["id"]));
-        const seen = ok(await caller.get<{ data: Row[]; total?: number }>(`${stand.data("tickets")}?limit=500`)).data;
+        const seen = await rowsAs(caller, "tickets");
         expect(seen.map((t) => t["code"]).sort()).toEqual(theirs.map((t) => t["code"]).sort());
         expect(theirs.length).toBeLessThan(all.length);
         // …and of every table kept with a ticket, only the rows of the tickets they see.
         const codes = new Set(theirs.map((t) => String(t["id"])));
         for (const ref of TEAM_REACH_TABLES.filter((r) => r !== "tickets")) {
-          const rows = ok(await caller.get<{ data: Row[] }>(`${stand.data(ref)}?limit=500`)).data;
+          const rows = await rowsAs(caller, ref);
           expect(rows.filter((r) => !codes.has(String(r["ticket_id"]))), ref).toEqual([]);
         }
         // Held mail and merge moves are a lead's.
         expect([403, 404]).toContain((await caller.get(stand.data("held_mail"))).status);
+
+        // The desk's own rows, not the sample's: taken away again, so the sample's removal is read alone.
+        ok(await stand.staff.send("DELETE", `${stand.data("team_members")}/${String(member["id"])}?confirm=true`));
+        ok(await stand.staff.send("DELETE", `${stand.data("agents")}/${String(agent["id"])}?confirm=true`));
       }, 180_000);
 
       it("removes the sample and leaves only the starting rows", async () => {
         ok(await stand.staff.post("/api/v1/apps/helpdesk/sample-data/remove-plan"));
         const removed = ok(await stand.staff.post<{ removed: number; kept: number }>("/api/v1/apps/helpdesk/sample-data/remove", { keepChanged: false }));
         expect(removed.kept).toBe(0);
-        // The agent and team member made above are the desk's own, not the sample's.
         const counts = Object.fromEntries(await Promise.all(TABLES.map(async (t) => [t.ref, (await stand.rows(t.ref)).length] as const)));
-        expect(counts).toEqual(Object.fromEntries(TABLES.map((t) => [t.ref, seeded(t.ref) + (t.ref === "agents" || t.ref === "team_members" ? 1 : 0)])));
+        expect(counts).toEqual(Object.fromEntries(TABLES.map((t) => [t.ref, seeded(t.ref)])));
       }, 300_000);
     });
   });
