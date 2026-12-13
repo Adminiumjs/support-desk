@@ -36,9 +36,11 @@ const WORDS: Readonly<Record<Exclude<Tag, "en-US">, Words>> = { "de-DE": de, "fr
 
 /** English labels asked for while writing, so a missing one is reported with all the others. */
 const missing = new Set<string>();
+const asked = new Set<string>();
 
 /** One label in all eight languages. */
 export function l(label: string): Labels {
+  asked.add(label);
   if (ENGLISH[label] === undefined) {
     missing.add(label);
     return { "en-US": label } as Labels;
@@ -62,4 +64,9 @@ export function titles(en: string): Translation {
 /** Every English label that has no translation yet — empty before `manifest.json` may be written. */
 export function untranslated(): string[] {
   return [...missing].sort();
+}
+
+/** The words `translations/manifest/` holds that no label asks for any more: once the manifest is built, none. */
+export function unusedWords(): string[] {
+  return Object.keys(ENGLISH).filter((label) => !asked.has(label));
 }
