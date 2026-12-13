@@ -370,5 +370,9 @@
   "Tickets made in the last 30 days": "Tikety za posledních 30 dní",
   "Unassigned": "Nepřiřazené",
   "What": "Co",
-  "What is due first, then what has stopped": "Nejdřív co je splatné, potom co se zastavilo"
+  "What is due first, then what has stopped": "Nejdřív co je splatné, potom co se zastavilo",
+  "Address check": "Ověření adresy",
+  "Waiting to confirm": "Čeká na potvrzení",
+  "On the mail": "Zůstává v kopii",
+  "Waiting for an agent": "Čeká na pracovníka podpory"
 }

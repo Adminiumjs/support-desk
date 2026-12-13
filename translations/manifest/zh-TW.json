@@ -370,5 +370,9 @@
   "Tickets made in the last 30 days": "最近 30 天新建的工單",
   "Unassigned": "未指派",
   "What": "內容",
-  "What is due first, then what has stopped": "先列出到期事項，再列出已停止的事項"
+  "What is due first, then what has stopped": "先列出到期事項，再列出已停止的事項",
+  "Address check": "地址驗證",
+  "Waiting to confirm": "等待確認",
+  "On the mail": "保留副本",
+  "Waiting for an agent": "等待客服確認"
 }

@@ -370,5 +370,9 @@
   "Tickets made in the last 30 days": "Tickets der letzten 30 Tage",
   "Unassigned": "Nicht zugewiesen",
   "What": "Was",
-  "What is due first, then what has stopped": "Was zuerst fällig ist, dann was stillsteht"
+  "What is due first, then what has stopped": "Was zuerst fällig ist, dann was stillsteht",
+  "Address check": "Adressprüfung",
+  "Waiting to confirm": "Wartet auf Bestätigung",
+  "On the mail": "Bleibt in Kopie",
+  "Waiting for an agent": "Wartet auf jemanden im Team"
 }

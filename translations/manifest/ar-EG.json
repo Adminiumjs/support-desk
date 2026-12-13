@@ -370,5 +370,9 @@
   "Tickets made in the last 30 days": "التذاكر الواردة في آخر 30 يومًا",
   "Unassigned": "غير مُسنَدة",
   "What": "ماذا",
-  "What is due first, then what has stopped": "المستحق أولًا، ثم ما توقّف"
+  "What is due first, then what has stopped": "المستحق أولًا، ثم ما توقّف",
+  "Address check": "التحقق من العنوان",
+  "Waiting to confirm": "بانتظار التأكيد",
+  "On the mail": "يبقى في النسخة",
+  "Waiting for an agent": "بانتظار أحد الموظفين"
 }

@@ -3625,7 +3625,7 @@
               "zh-CN": "个人链接过期时间",
               "zh-TW": "個人連結到期時間"
             },
-            "nullable": true
+            "default": "now"
           },
           {
             "ref": "link_stopped",
@@ -3640,6 +3640,67 @@
               "ar-EG": "تم إيقاف الرابط الشخصي",
               "zh-CN": "个人链接已停用",
               "zh-TW": "個人連結已停用"
+            }
+          },
+          {
+            "ref": "address_state",
+            "type": "enum",
+            "enum": [
+              "unverified",
+              "pending",
+              "confirmed"
+            ],
+            "label": {
+              "en-US": "Address check",
+              "de-DE": "Adressprüfung",
+              "fr-FR": "Vérification de l’adresse",
+              "da-DK": "Adressekontrol",
+              "cs-CZ": "Ověření adresy",
+              "ar-EG": "التحقق من العنوان",
+              "zh-CN": "地址验证",
+              "zh-TW": "地址驗證"
+            },
+            "default": "unverified",
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "unverified": {
+                    "en-US": "Not confirmed",
+                    "de-DE": "Nicht bestätigt",
+                    "fr-FR": "Non confirmé",
+                    "da-DK": "Ikke bekræftet",
+                    "cs-CZ": "Nepotvrzeno",
+                    "ar-EG": "غير مؤكَّد",
+                    "zh-CN": "未确认",
+                    "zh-TW": "未確認"
+                  },
+                  "pending": {
+                    "en-US": "Waiting to confirm",
+                    "de-DE": "Wartet auf Bestätigung",
+                    "fr-FR": "En attente de confirmation",
+                    "da-DK": "Venter på bekræftelse",
+                    "cs-CZ": "Čeká na potvrzení",
+                    "ar-EG": "بانتظار التأكيد",
+                    "zh-CN": "等待确认",
+                    "zh-TW": "等待確認"
+                  },
+                  "confirmed": {
+                    "en-US": "Confirmed",
+                    "de-DE": "Bestätigt",
+                    "fr-FR": "Confirmé",
+                    "da-DK": "Bekræftet",
+                    "cs-CZ": "Potvrzeno",
+                    "ar-EG": "مؤكَّد",
+                    "zh-CN": "已确认",
+                    "zh-TW": "已確認"
+                  }
+                },
+                "tones": {
+                  "unverified": "warn",
+                  "pending": "info",
+                  "confirmed": "pos"
+                }
+              }
             }
           },
           {
@@ -5016,6 +5077,51 @@
             "nullable": true,
             "rules": {
               "personal": true
+            }
+          },
+          {
+            "ref": "state",
+            "type": "enum",
+            "enum": [
+              "kept",
+              "pending"
+            ],
+            "label": {
+              "en-US": "Cc",
+              "de-DE": "Cc",
+              "fr-FR": "Cc",
+              "da-DK": "Cc",
+              "cs-CZ": "Cc",
+              "ar-EG": "نسخة",
+              "zh-CN": "抄送",
+              "zh-TW": "抄送"
+            },
+            "default": "kept",
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "kept": {
+                    "en-US": "On the mail",
+                    "de-DE": "Bleibt in Kopie",
+                    "fr-FR": "Reste en copie",
+                    "da-DK": "Forbliver på cc",
+                    "cs-CZ": "Zůstává v kopii",
+                    "ar-EG": "يبقى في النسخة",
+                    "zh-CN": "保留抄送",
+                    "zh-TW": "保留副本"
+                  },
+                  "pending": {
+                    "en-US": "Waiting for an agent",
+                    "de-DE": "Wartet auf jemanden im Team",
+                    "fr-FR": "En attente d’un agent",
+                    "da-DK": "Venter på en medarbejder",
+                    "cs-CZ": "Čeká na pracovníka podpory",
+                    "ar-EG": "بانتظار أحد الموظفين",
+                    "zh-CN": "等待客服确认",
+                    "zh-TW": "等待客服確認"
+                  }
+                }
+              }
             }
           },
           {

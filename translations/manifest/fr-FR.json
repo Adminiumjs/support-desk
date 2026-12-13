@@ -370,5 +370,9 @@
   "Tickets made in the last 30 days": "Tickets créés ces 30 derniers jours",
   "Unassigned": "Non attribués",
   "What": "Quoi",
-  "What is due first, then what has stopped": "Ce qui est dû d’abord, puis ce qui est à l’arrêt"
+  "What is due first, then what has stopped": "Ce qui est dû d’abord, puis ce qui est à l’arrêt",
+  "Address check": "Vérification de l’adresse",
+  "Waiting to confirm": "En attente de confirmation",
+  "On the mail": "Reste en copie",
+  "Waiting for an agent": "En attente d’un agent"
 }

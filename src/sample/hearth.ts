@@ -95,6 +95,8 @@ const EVENT_KIND: Record<string, string> = {
   transcript: "transcript",
   survey: "rating",
 };
+/** How far each ticket's address is proven, in the desk's words. */
+const ADDRESS_STATE: Record<string, string> = { confirmed: "confirmed", pending: "pending", not_confirmed: "unverified" };
 const STAFF_KEYS = new Set(SAMPLE_PEOPLE.map((p) => p.key));
 
 /** Tickets in an order where one that names another (merged into it, a follow-up of it) comes after it. */
@@ -217,6 +219,7 @@ export function sampleTables(): SampleTable[] {
         customer_state: t["state"] === "on_hold" ? "open" : t["state"],
         // In the customer's own requests only once their address is proved, and never as a merged-away ticket.
         portal_open: t["address"] === "confirmed" && t["mergedInto"] === null,
+        address_state: ADDRESS_STATE[t["address"] as string],
         priority: t["priority"],
         priority_rank: RANK[t["priority"] as string],
         source: t["source"],
@@ -303,7 +306,7 @@ export function sampleTables(): SampleTable[] {
         calendar_version: 1,
       })),
     },
-    { ref: "ticket_people", rows: (w["TICKET_PEOPLE"] as Doc[]).map((p) => ({ ticket_id: ticket(p["ticket"] as string), address: p["email"], name: p["name"], added_at: moment(p["addedAt"] as string) })) },
+    { ref: "ticket_people", rows: (w["TICKET_PEOPLE"] as Doc[]).map((p) => ({ ticket_id: ticket(p["ticket"] as string), address: p["email"], name: p["name"], state: "kept", added_at: moment(p["addedAt"] as string) })) },
     { ref: "ticket_tags", rows: (w["TICKET_TAGS"] as Doc[]).map((t) => ({ ticket_id: ticket(t["ticket"] as string), tag_id: ref(`tag:${t["tag"] as string}`) })) },
     {
       ref: "ticket_merge_moves",

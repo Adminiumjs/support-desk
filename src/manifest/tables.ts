@@ -168,8 +168,11 @@ const tickets: Table = {
     at("unconfirmed_until", "Waiting to confirm until", opt),
     // The personal link: a hidden code with its own expiry, stopped by an address change, a merge or an erase.
     { ...text("link_code", 64, "Personal link", opt), unique: true, rules: { code: { length: 16, hiddenFromStaff: true } } },
-    at("link_expires_at", "Personal link expires", opt),
+    // Never empty, or the link would never end: a ticket made before its first mail has a link that has already ended.
+    at("link_expires_at", "Personal link expires", { default: "now" }),
     bool("link_stopped", "Personal link stopped", false),
+    // How far the address is proven; only the desk moves it.
+    choice("address_state", "Address check", { unverified: "Not confirmed", pending: "Waiting to confirm", confirmed: "Confirmed" }, { default: "unverified", tones: { unverified: "warn", pending: "info", confirmed: "pos" } }),
     // The reply token is a keyed hash over the ticket and this number: nothing usable is stored.
     int("epoch", "Reply token round", { default: 0 }),
     created("Opened"),
@@ -261,7 +264,7 @@ const ticketPeople: Table = {
   ...named("Cc", "Cc's"),
   belongs: OFF_A_TICKET,
   unique: [["ticket_id", "address_key"]],
-  columns: [id, ticketLink(), mine(text("address", 254, "Address")), text("address_key", 64, "Address key", opt), mine(text("name", 120, "Name", opt)), at("added_at", "Added"), mergedFrom()],
+  columns: [id, ticketLink(), mine(text("address", 254, "Address")), text("address_key", 64, "Address key", opt), mine(text("name", 120, "Name", opt)), choice("state", "Cc", { kept: "On the mail", pending: "Waiting for an agent" }, { default: "kept" }), at("added_at", "Added"), mergedFrom()],
 };
 
 const fileColumns = (): Column[] => [

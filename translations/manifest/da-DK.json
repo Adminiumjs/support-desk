@@ -370,5 +370,9 @@
   "Tickets made in the last 30 days": "Sager oprettet de seneste 30 dage",
   "Unassigned": "Ikke tildelt",
   "What": "Hvad",
-  "What is due first, then what has stopped": "Det, der forfalder først, og så det, der står stille"
+  "What is due first, then what has stopped": "Det, der forfalder først, og så det, der står stille",
+  "Address check": "Adressekontrol",
+  "Waiting to confirm": "Venter på bekræftelse",
+  "On the mail": "Forbliver på cc",
+  "Waiting for an agent": "Venter på en medarbejder"
 }

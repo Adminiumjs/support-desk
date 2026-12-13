@@ -370,5 +370,9 @@
   "Tickets made in the last 30 days": "Tickets made in the last 30 days",
   "Unassigned": "Unassigned",
   "What": "What",
-  "What is due first, then what has stopped": "What is due first, then what has stopped"
+  "What is due first, then what has stopped": "What is due first, then what has stopped",
+  "Address check": "Address check",
+  "Waiting to confirm": "Waiting to confirm",
+  "On the mail": "On the mail",
+  "Waiting for an agent": "Waiting for an agent"
 }
