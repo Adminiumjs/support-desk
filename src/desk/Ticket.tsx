@@ -49,6 +49,8 @@ import {
   UserX,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, type ReactNode } from "react";
+import { returnRecordFor } from "../add-ons/records.ts";
+import { AddOnSlot } from "../add-ons/slot.tsx";
 
 import { useDeskI18n, type DeskI18n, type DeskKey } from "./i18n.tsx";
 import type { ClockRead, DeskState, LineClock, TicketEvent, TicketMessage, TicketView } from "./port.ts";
@@ -1063,6 +1065,8 @@ function Rail({ view }: { view: TicketView }): ReactNode {
     tk.serial !== null ? { k: t("serial"), v: tk.serial } : null,
     tk.orderRef !== null ? { k: t("orderRef"), v: tk.orderRef } : null,
   ].filter((x): x is { k: string; v: string } => x !== null);
+  // The return this ticket is about, for an add-on that acts on one (see `add-ons/records.ts`).
+  const returned = returnRecordFor(view, tk.productId === null ? null : (setup?.products.find((x) => x.id === tk.productId)?.name ?? null), getPort().now(), getPort().zone());
   const cust = view.customer;
   const emails = cust !== null ? cust.emails : tk.email !== null ? [{ address: tk.email, confirmed: tk.addressState === "confirmed" }] : [];
   const custName = cust?.name ?? tk.name ?? t("noName");
@@ -1125,6 +1129,7 @@ function Rail({ view }: { view: TicketView }): ReactNode {
             </div>
           ))}
           <span className="tk-facts-note">{t("factsNote")}</span>
+          {returned !== null && <AddOnSlot slot="record.actions" payload={returned} />}
         </section>
       )}
       {tk.mergedInto === null && view.clocks.length > 0 && (

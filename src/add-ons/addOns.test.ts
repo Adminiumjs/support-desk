@@ -24,8 +24,8 @@ import { describe, expect, it } from "vitest";
 import { hostKit } from "./host-kit.config.ts";
 import { HOSTED_SLOTS, SLOT_EMPTY_BEHAVIOUR } from "./slots.ts";
 import { DEFAULT_ADD_ON_SETTINGS, demoAddOns } from "./registry.ts";
-import { inboundOrderFor, returnRecordFor, sampleCatalogue, SHOP_CLOCK } from "./records.ts";
-import { dataSource } from "../data/source.ts";
+import { deskClock, returnRecordFor } from "./records.ts";
+import { sampleDeskPort } from "../desk/sample-port.ts";
 import { createRegistry, SLOT_FILL } from "./vendor/host/index.ts";
 import { MESSAGES, registeredAddOnMessageKeys } from "../i18n/messages/index.ts";
 import {
@@ -159,69 +159,57 @@ describe("support-desk · the add-ons it registers", () => {
 });
 
 /**
- * THE MAPPING THE HOST OWNS, held to what the payloads promise.
+ * THE MAPPING THE HOST OWNS, held to what the payload promises.
  *
- * `records.ts` is where this app's wizard state becomes the seam's shapes,
- * and the far side can never notice a wrong key or a hollow address — an
- * add-on handed a reference belonging to nothing simply reports, forever,
- * that nothing exists. `mountsGuard` would watch the rendered half of this
- * and needs a DOM; this host declares tier 1, so these cases are the half
- * that runs.
+ * `records.ts` is where a ticket becomes the seam's shape, and the far side
+ * can never notice a wrong key — an add-on handed a reference belonging to
+ * nothing simply reports, forever, that nothing exists. `mountsGuard` would
+ * watch the rendered half of this and needs a DOM; this host declares tier 1,
+ * so these cases are the half that runs.
  */
-describe("support-desk · the shapes it hands across the seam", () => {
-  const wizard = {
-    rRma: "RMA-4419137",
-    rOrder: "HH-87109",
-    rPicked: ["Hearth Video Doorbell"],
-    rReason: "faulty",
-    rMethod: "post",
-  };
+describe("support-desk · the shape it hands across the seam", () => {
+  const port = sampleDeskPort();
+  const at = Date.parse("2026-11-17T09:30:00Z");
 
-  it("names the record a return, identified by the RMA reference", () => {
-    const payload = returnRecordFor(wizard);
-    expect(payload.entity).toBe("return");
-    expect(payload.recordId).toBe(wizard.rRma);
-    expect(payload.now).toEqual(SHOP_CLOCK);
+  it("names the record a return, identified by the ticket's code", async () => {
+    const view = await port.ticket("HH-3502");
+    const payload = returnRecordFor(view, "Hearth Video Doorbell", at, "Europe/Berlin");
+    expect(payload?.entity).toBe("return");
+    expect(payload?.recordId).toBe("HH-3502");
   });
 
-  it("hands the dispatch panel the same reference, or the two surfaces tell two stories", () => {
-    // The action fill books under `recordId` and the tracking panel looks up
-    // `order.ref`; they meet inside the transport, so the two spellings of
-    // the reference must be one.
-    expect(inboundOrderFor(wizard).ref).toBe(returnRecordFor(wizard).recordId);
+  it("carries the order reference the ticket holds, and no handle to write the row", async () => {
+    const view = await port.ticket("HH-3502");
+    const payload = returnRecordFor(view, "Hearth Video Doorbell", at, "Europe/Berlin");
+    expect(payload?.record["order"]).toBe(view.ticket.orderRef);
+    expect(payload?.record["product"]).toBe("Hearth Video Doorbell");
+    // The ticket changes through the desk's own verbs, each with its right and its history.
+    expect(payload).not.toHaveProperty("patchRecord");
   });
 
-  it("states its own end of the route as a complete address", () => {
-    const origin = inboundOrderFor(wizard).origin;
-    expect(origin.name).toBe(dataSource.brand());
-    expect(origin.city.trim().length).toBeGreaterThan(0);
-    expect(origin.postcode.trim().length).toBeGreaterThan(0);
-    expect(origin.country).toMatch(/^[A-Z]{2}$/);
+  it("offers nothing on a ticket that is not about a return", async () => {
+    const view = await port.ticket("HH-3537");
+    expect(view.ticket.orderRef).toBeNull();
+    expect(returnRecordFor(view, null, at, "Europe/Berlin")).toBeNull();
   });
 
-  it("maps only the PICKED lines into the parcel, with real quantities", () => {
-    const items = inboundOrderFor(wizard).items;
-    expect(items.map((i) => i.label)).toEqual(wizard.rPicked);
-    for (const item of items) {
-      expect(Number.isInteger(item.quantity) && item.quantity > 0, item.label).toBe(true);
-    }
+  it("offers nothing on a closed or merged ticket", async () => {
+    const view = await port.ticket("HH-3502");
+    expect(returnRecordFor({ ...view, ticket: { ...view.ticket, state: "closed" } }, null, at, "UTC")).toBeNull();
+    expect(returnRecordFor({ ...view, ticket: { ...view.ticket, mergedInto: { id: "1", code: "HH-1" } } }, null, at, "UTC")).toBeNull();
   });
 
-  it("pins the shop's clock to a working day, mid-morning", () => {
-    // The carrier's collection arithmetic runs off this pin; a weekend pin
-    // would make every screenshot show a postponed collection.
-    const day = new Date(`${SHOP_CLOCK.iso}T12:00:00Z`).getUTCDay();
-    expect(day).toBeGreaterThanOrEqual(1);
-    expect(day).toBeLessThanOrEqual(5);
-    expect(SHOP_CLOCK.hour).toBeLessThan(15);
+  it("reads the business's clock in its own zone, across the day's end", () => {
+    expect(deskClock(at, "Europe/Berlin")).toEqual({ iso: "2026-11-17", hour: 10, minute: 30 });
+    expect(deskClock(Date.parse("2026-11-17T23:30:00Z"), "Europe/Berlin")).toEqual({ iso: "2026-11-18", hour: 0, minute: 30 });
+    expect(deskClock(at, "America/Los_Angeles")).toEqual({ iso: "2026-11-17", hour: 1, minute: 30 });
   });
 
-  it("samples the catalogue by keys that are rows", () => {
-    const products = dataSource.products();
-    const keys = new Set<string>(products.map((p) => p.id));
-    const samples = sampleCatalogue(products);
-    expect(samples.length).toBeGreaterThan(0);
-    expect(samples.filter((sample) => !keys.has(sample.key))).toEqual([]);
+  it("keeps a clock when the zone is one the browser does not know", () => {
+    const clock = deskClock(at, "Not/AZone");
+    expect(clock.iso).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(clock.hour).toBeGreaterThanOrEqual(0);
+    expect(clock.hour).toBeLessThan(24);
   });
 });
 
@@ -239,9 +227,8 @@ describe("support-desk · the slots it says it hosts", () => {
 
   it("does not claim the staff surfaces it has no screen for", () => {
     /*
-     * `manifest.json` declares one frontend and its side is `customer`. The
-     * DOING of a dispatch is somebody in a warehouse, and the checkout rate
-     * step belongs to a till this help desk does not have. Named here rather
+     * The DOING of a dispatch is somebody in a warehouse, and the checkout
+     * rate step belongs to a till this help desk does not have. Named here rather
      * than merely absent, because "we did not get to it" and "this app has no
      * such surface" look identical in a list.
      */

@@ -8,16 +8,14 @@
  *
  * ── THE TWO FIELDS WORTH READING TWICE ─────────────────────────────────────
  *
- * `hostedSlots` takes THIS APP'S three, not the closed registry's twelve. The
+ * `hostedSlots` takes THIS APP'S own list, not the closed registry's. The
  * import trap the kit warns about is dodged by renaming at the import in
  * `./slots.ts` rather than here — see that file.
  *
- * `classPrefix` is `hd`. Unlike the two shops that had the seam first, this
- * app has no single app-wide prefix — its styles are `fx-*` utilities plus a
- * per-screen `scr-*`/`rt-*` convention — so the seam takes a prefix of its
- * own, unused anywhere else (grep-checked at adoption). It appears in five
- * places that must agree, four of them test files that go GREEN when they
- * match nothing; one field, `selectorsFor`, five readers.
+ * `classPrefix` is `hd`, unused anywhere else in the desk's styles
+ * (grep-checked). It appears in places that must agree, test files among them
+ * that go GREEN when they match nothing; one field, `selectorsFor`, many
+ * readers.
  */
 
 import type { HostKitConfig } from "./kit/index.ts";
@@ -79,11 +77,10 @@ export const hostKit: HostKitConfig<HostedSlotId> = {
 
   /**
    * The stylesheet that may carry the slot rule pair. Exactly one — two copies
-   * of a cascade rule is how one gets edited and the other does not. This app
-   * has per-screen stylesheets plus three shared ones; `components.css` is the
-   * shared file that holds rules (tokens.css is custom properties only).
+   * of a cascade rule is how one gets edited and the other does not. The
+   * desk's slots are on the desk's screens, so it is the desk's stylesheet.
    */
-  stylesheets: [`${SRC_DIR}/styles/components.css`],
+  stylesheets: [`${SRC_DIR}/desk/desk.css`],
 
   affiliationExempt: {},
 };

@@ -12,11 +12,10 @@
  *
  * ── AN EMPTY REGISTRY IS A VALID STATE, AND THAT IS WHY IT IS A LIST ───────
  *
- * `state/store.ts` boots `createRegistry([])` and this list is handed to it
- * at bootstrap. With an empty registry every slot draws its fallback and the
- * app is unchanged on screen, so the seam lands before any add-on does; the
- * store stops importing add-on bundles; and connected mode later swaps only
- * the SOURCE of this list. `ecommerce-storefront`'s copy of this file records
+ * `./slot.tsx` builds its registry from this list. With an empty registry
+ * every slot draws its fallback and the desk is unchanged on screen, so the
+ * seam stands before any add-on does, and connected mode later swaps only the
+ * SOURCE of this list. `ecommerce-storefront`'s copy of this file records
  * the three reasons at length.
  *
  * ── `./vendor/` IS A SYNCED COPY, NOT A FORK ───────────────────────────────
