@@ -1238,7 +1238,8 @@ function Rail({ view }: { view: TicketView }): ReactNode {
       </>
     );
     if (kind === null || !live) return <div className="tk-row">{body}</div>;
-    if (kind === "assign" && me?.rights.assign !== true) return <div className="tk-row">{body}</div>;
+    // Handing a ticket on and moving it to another team are the assign right's.
+    if ((kind === "assign" || kind === "team") && me?.rights.assign !== true) return <div className="tk-row">{body}</div>;
     return (
       <button type="button" className="tk-row edit" aria-label={`${t("changeRow", { what: k })}`} onClick={() => openTicketDialog(kind === "assign" ? { kind: "assign" } : { kind: "row", row: kind })}>
         {body}

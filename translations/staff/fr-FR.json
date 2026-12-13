@@ -1090,5 +1090,7 @@
   "why_code_DESK_CONFIRM_LIMIT": "Une confirmation a déjà été demandée trois fois aujourd’hui. Redemandez demain.",
   "why_code_DESK_CONFIRM_LIMIT_ADDRESS": "Cette adresse a reçu assez d’e-mails de confirmation aujourd’hui. Redemandez demain.",
   "spamSender": "Les prochains e-mails de l’expéditeur sont aussi retenus comme spam, quelle que soit la boîte de réception.",
-  "spamOnlyThis": "Ce ticket seulement. Les prochains e-mails de l’expéditeur arrivent comme d’habitude."
+  "spamOnlyThis": "Ce ticket seulement. Les prochains e-mails de l’expéditeur arrivent comme d’habitude.",
+  "why_code_DESK_ASSIGN_RIGHT_THEIRS": "Seul un responsable d’équipe reprend le ticket d’un collègue ou le passe à une autre équipe",
+  "why_code_DESK_NO_UPDATE_REACH": "Vous pouvez lire ce ticket, mais pas le modifier"
 }

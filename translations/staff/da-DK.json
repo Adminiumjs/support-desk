@@ -1090,5 +1090,7 @@
   "why_code_DESK_CONFIRM_LIMIT": "De er blevet bedt om at bekræfte tre gange i dag. Spørg igen i morgen.",
   "why_code_DESK_CONFIRM_LIMIT_ADDRESS": "Den adresse har fået nok bekræftelsesmails i dag. Spørg igen i morgen.",
   "spamSender": "Afsenderens senere mails holdes også tilbage som spam, uanset indbakke.",
-  "spamOnlyThis": "Kun denne sag. Afsenderens senere mails kommer ind som normalt."
+  "spamOnlyThis": "Kun denne sag. Afsenderens senere mails kommer ind som normalt.",
+  "why_code_DESK_ASSIGN_RIGHT_THEIRS": "Kun en teamleder tager en kollegas sag eller flytter en sag til et andet team",
+  "why_code_DESK_NO_UPDATE_REACH": "Du kan læse sagen, men ikke ændre den"
 }

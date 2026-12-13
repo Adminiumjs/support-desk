@@ -70,7 +70,8 @@ export function replyBlock(view: TicketView): "guest" | "chat" | "merged" | "spa
 const OPEN: readonly DeskState[] = ["new", "open", "waiting", "on_hold"];
 
 /**
- * The actions offered on a ticket: Assign (or Take without the assign right),
+ * The actions offered on a ticket: Assign (or, without the assign right, Take
+ * of one nobody has: a colleague's is the right's to move),
  * Solve on an open ticket, Merge and Split with the merge right on an open one,
  * Follow up on a closed one, Mark as spam on an open one. A merged ticket
  * offers none, nor does one marked as spam: its banner lets it back in.
@@ -82,7 +83,7 @@ export function ticketActions(view: TicketView, me: Me | null): TicketAction[] {
   const open = OPEN.includes(t.state);
   const actions: TicketAction[] = [];
   if (open && right("assign")) actions.push("assign");
-  else if (open && me.agentId !== null && t.assigneeId !== me.agentId) actions.push("take");
+  else if (open && me.agentId !== null && t.assigneeId === null) actions.push("take");
   if (open && t.addressState !== "pending") actions.push("solve");
   if (open && right("merge") && t.addressState !== "pending") actions.push("merge");
   if (open && right("merge") && view.messages.filter((m) => m.side !== "system").length > 1 && view.messages.some((m) => m.side === "customer")) actions.push("split");

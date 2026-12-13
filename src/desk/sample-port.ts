@@ -233,7 +233,10 @@ export function sampleDeskPort(options: SampleOptions = {}): DeskPort & { data: 
       const to = action.kind === "take" ? agent.id : action.assignee;
       const taking = to === agent.id;
       if (!role.rights.includes("assign") && !taking && to !== null) return { ticket: id, outcome: "refused", code: "DESK_ASSIGN_RIGHT" };
-      if (!role.rights.includes("assign") && to === null) return { ticket: id, outcome: "refused", code: "DESK_ASSIGN_RIGHT" };
+      // A colleague's ticket is taken from them with the right alone.
+      if (!role.rights.includes("assign") && taking && t.assigneeId !== null && t.assigneeId !== agent.id) return { ticket: id, outcome: "refused", code: "DESK_ASSIGN_RIGHT" };
+      // Letting go of one's own is one's own to do.
+      if (!role.rights.includes("assign") && to === null && t.assigneeId !== agent.id) return { ticket: id, outcome: "refused", code: "DESK_ASSIGN_RIGHT" };
       if (to !== null) {
         const who = data.agents.find((a) => a.id === to);
         if (who === undefined || !who.active) return { ticket: id, outcome: "refused", code: "DESK_NOT_AN_AGENT" };
@@ -274,6 +277,8 @@ export function sampleDeskPort(options: SampleOptions = {}): DeskPort & { data: 
       return done();
     }
     if (action.kind === "team") {
+      // A move can put the ticket out of reach of whoever works it now: the assign right's.
+      if (!role.rights.includes("assign")) return { ticket: id, outcome: "refused", code: "DESK_ASSIGN_RIGHT" };
       if (action.team !== null && !data.teams.some((team) => team.id === action.team)) return { ticket: id, outcome: "refused", code: "DESK_NO_SUCH_TEAM" };
       if (t.teamId !== action.team) event(t, "team", { data: { from: t.teamId, to: action.team } });
       t.teamId = action.team;

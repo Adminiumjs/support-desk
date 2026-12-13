@@ -1090,5 +1090,7 @@
   "why_code_DESK_CONFIRM_LIMIT": "Heute wurde schon dreimal um Bestätigung gebeten. Bitten Sie morgen erneut.",
   "why_code_DESK_CONFIRM_LIMIT_ADDRESS": "An diese Adresse gingen heute genug Bestätigungsmails. Bitten Sie morgen erneut.",
   "spamSender": "Spätere Mails des Absenders werden ebenfalls als Spam zurückgehalten, in jedem Posteingang.",
-  "spamOnlyThis": "Nur dieses Ticket. Spätere Mails des Absenders kommen wie gewohnt an."
+  "spamOnlyThis": "Nur dieses Ticket. Spätere Mails des Absenders kommen wie gewohnt an.",
+  "why_code_DESK_ASSIGN_RIGHT_THEIRS": "Nur eine Teamleitung übernimmt Tickets anderer oder verschiebt sie in ein anderes Team",
+  "why_code_DESK_NO_UPDATE_REACH": "Sie können dieses Ticket lesen, aber nicht ändern"
 }

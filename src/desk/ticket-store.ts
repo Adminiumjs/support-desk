@@ -13,6 +13,7 @@
 import { create } from "zustand";
 
 import { DeskError, LostReply, type DeskState, type FilledReply, type PastTicket, type Priority, type SavedReply, type TicketChange, type TicketView, type Uploaded, type CcChange } from "./port.ts";
+import { assignRefusal } from "./words.ts";
 import { getPort, hearChanges, readQueue, showToast } from "./store.ts";
 
 export type HandState = "open" | "waiting" | "on_hold" | "solved";
@@ -324,7 +325,7 @@ export async function changeTicket(change: TicketChange): Promise<string | null>
     return null;
   } catch (error) {
     set({ busy: null });
-    return error instanceof DeskError ? error.code : "LOST";
+    return error instanceof DeskError ? assignRefusal(error.code, change.kind) : "LOST";
   }
 }
 

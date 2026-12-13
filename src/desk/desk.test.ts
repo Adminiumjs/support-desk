@@ -18,7 +18,7 @@ import { sampleDeskPort } from "./sample-port.ts";
 import { lineOf } from "./staff-port.ts";
 import { initialsOf, tintOf, TINTS } from "./tiles.ts";
 import { isPicture, replyBlock, ticketActions, ticketName } from "./ticket-read.ts";
-import { chipOf, refusedWhy } from "./words.ts";
+import { assignRefusal, chipOf, refusedWhy } from "./words.ts";
 
 describe("the sample desk", () => {
   it("lists Tunde's queue as the server orders it: missed first, then by what is due", async () => {
@@ -96,11 +96,11 @@ describe("the sample desk", () => {
     expect(states[0]).toMatchObject({ outcome: "refused", code: "DESK_NOT_A_HAND_STATE" });
   });
 
-  it("gives an agent without the assign right only themselves to hand a ticket to", async () => {
-    const maya = sampleDeskPort({ viewer: "maya" });
+  it("gives an agent without the assign right only themselves to hand a free ticket to", async () => {
+    const maya = sampleDeskPort({ viewer: "rafael" });
     const me = await maya.me();
     expect(me.rights.assign).toBe(false);
-    const line = (await maya.queue("all", {}, null)).lines.find((l) => l.teamId === "care" && l.assigneeId !== me.agentId)!;
+    const line = (await maya.queue("all", {}, null)).lines.find((l) => l.teamId === "tech" && l.assigneeId === null)!;
     const other = maya.data.agents.find((a) => a.id !== me.agentId && line.teamId !== null && a.teams.includes(line.teamId))!;
     expect((await maya.bulk([line.id], { kind: "assign", assignee: other.id }))[0]).toMatchObject({ code: "DESK_ASSIGN_RIGHT" });
     expect((await maya.bulk([line.id], { kind: "assign", assignee: me.agentId! }))[0]).toMatchObject({ outcome: "done" });
@@ -208,6 +208,41 @@ describe("a sample ticket", () => {
     expect(first.created).toBe(true);
     expect(await port.followUp(closed.id)).toEqual({ code: first.code, created: false });
     expect((await port.ticket(first.code)).ticket.followUpOf).toEqual({ id: closed.id, code: closed.code });
+  });
+});
+
+describe("what the assign right holds", () => {
+  const tech = (port: ReturnType<typeof sampleDeskPort>, who: string | null) => port.data.tickets.find((t) => ["new", "open"].includes(t.state) && !t.mergedInto && !t.spamAt && t.teamId === "tech" && t.assigneeId === who)!;
+
+  it("lets a person without it take a ticket nobody has and let go of their own, but not a colleague's or another team", async () => {
+    const port = sampleDeskPort({ viewer: "rafael" });
+    const me = await port.me();
+    expect(me.rights.assign).toBe(false);
+    const free = tech(port, null);
+    const theirs = tech(port, "mei");
+    expect(ticketActions(await port.ticket(free.code), me)).toContain("take");
+    expect(ticketActions(await port.ticket(theirs.code), me)).not.toContain("take");
+    await expect(port.change(theirs.id, { kind: "take" })).rejects.toMatchObject({ code: "DESK_ASSIGN_RIGHT" });
+    // The bulk bar's Take is an assign to oneself: a colleague's ticket is refused there too.
+    expect(await port.bulk([theirs.id], { kind: "assign", assignee: me.agentId })).toEqual([{ ticket: theirs.id, outcome: "refused", code: "DESK_ASSIGN_RIGHT" }]);
+    await port.change(free.id, { kind: "take" });
+    expect(port.data.tickets.find((t) => t.id === free.id)?.assigneeId).toBe("rafael");
+    await port.change(free.id, { kind: "assign", assignee: null });
+    expect(port.data.tickets.find((t) => t.id === free.id)?.assigneeId).toBeNull();
+    await expect(port.change(free.id, { kind: "team", team: "care" })).rejects.toMatchObject({ code: "DESK_ASSIGN_RIGHT" });
+    // A team lead moves it.
+    const lead = sampleDeskPort();
+    await lead.change(free.id, { kind: "team", team: "care" });
+    expect(lead.data.tickets.find((t) => t.id === free.id)?.teamId).toBe("care");
+  });
+
+  it("says the right's one refusal as the verb asked it", () => {
+    const t = makeT("en-US");
+    expect(assignRefusal("DESK_ASSIGN_RIGHT", "assign")).toBe("DESK_ASSIGN_RIGHT");
+    expect(assignRefusal("DESK_ASSIGN_RIGHT", "take")).toBe("DESK_ASSIGN_RIGHT_THEIRS");
+    expect(assignRefusal("DESK_ASSIGN_RIGHT", "team")).toBe("DESK_ASSIGN_RIGHT_THEIRS");
+    expect(assignRefusal("DESK_NOT_IN_TEAM", "take")).toBe("DESK_NOT_IN_TEAM");
+    for (const code of ["DESK_ASSIGN_RIGHT_THEIRS", "DESK_NO_UPDATE_REACH"]) expect(refusedWhy(code, "refused", t)).toBe(t(`why_code_${code}` as DeskKey));
   });
 });
 

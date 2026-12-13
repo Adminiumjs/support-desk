@@ -27,6 +27,7 @@ import {
   type SavedView,
   type Setup,
 } from "./port.ts";
+import { assignRefusal } from "./words.ts";
 
 export type Section = "queue" | "customers" | "kb" | "replies" | "inboxes" | "targets" | "reports";
 /** A section, and where in it: `customers/42/export`, `kb/articles/7`, `replies/new` (the parts after the section). */
@@ -362,10 +363,12 @@ export function openTicket(line: Line): void {
 /** A bulk change of the selected tickets, or of `ids` (an Undo's, after the selection moved on). */
 export async function runBulk(action: BulkAction, ids: string[] = get().selected): Promise<{ done: number; doneIds: string[]; refused: BulkOutcome[]; lost: boolean }> {
   set({ dialog: null });
+  // An assign to oneself is a take: a colleague's ticket refused says so.
+  const verb = action.kind === "assign" && action.assignee !== null && action.assignee === get().me?.agentId ? "take" : action.kind;
   try {
     const outcomes = await getPort().bulk(ids, action);
     const done = outcomes.filter((o) => o.outcome === "done").length;
-    const refused = outcomes.filter((o) => o.outcome !== "done");
+    const refused = outcomes.filter((o) => o.outcome !== "done").map((o) => (o.code === null ? o : { ...o, code: assignRefusal(o.code, verb) }));
     if (ids === get().selected) set({ selected: refused.map((o) => o.ticket) });
     await readQueue(true);
     // A change of one's own is no news: what was done reads as seen.
@@ -373,7 +376,7 @@ export async function runBulk(action: BulkAction, ids: string[] = get().selected
     for (const line of get().lines) if (changed.has(line.id)) markSeen(line);
     return { done, doneIds: [...changed], refused, lost: false };
   } catch (error) {
-    if (error instanceof DeskError) return { done: 0, doneIds: [], refused: ids.map((ticket) => ({ ticket, outcome: "refused", code: error.code })), lost: false };
+    if (error instanceof DeskError) return { done: 0, doneIds: [], refused: ids.map((ticket) => ({ ticket, outcome: "refused", code: assignRefusal(error.code, verb) })), lost: false };
     await readQueue(true);
     return { done: 0, doneIds: [], refused: [], lost: true };
   }
