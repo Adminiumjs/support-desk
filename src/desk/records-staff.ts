@@ -194,6 +194,11 @@ export function staffRecordsPort(config: StaffDeskConfig, fetchImpl: typeof fetc
         }),
       } satisfies CustomerPage;
     },
+    async noSurveys(id) {
+      const panel = await send("POST", "/consent/panel", { connectionId: config.connectionId, table: real("customers"), recordId: id }).catch(() => null);
+      if (panel === null) return null;
+      return list(record(record(panel)["data"])["purposes"]).map(record).find((p) => p["purpose"] === "surveys")?.["state"] === "no";
+    },
     async customer(id) {
       const c = await one("customers", id);
       const erasedAt = text(c["erased_at"]);

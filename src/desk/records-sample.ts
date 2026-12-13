@@ -95,6 +95,7 @@ export function sampleRecordsPort(options: RecordsSampleOptions = {}): RecordsPo
           lines: found.slice(offset, offset + PAGE).map((c) => ({ id: c.id, name: c.name, address: c.email, lastContactAt: c.lastContactAt, open: live(c).filter((t) => reaches(t) && OPEN.includes(t.state)).length })),
         };
       }),
+    noSurveys: (id) => answer((r) => customerOf(r, id).noSurveys),
     customer: (id) =>
       answer((r) => {
         const c = customerOf(r, id);

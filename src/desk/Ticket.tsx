@@ -57,6 +57,7 @@ import { AddOnSlot } from "../add-ons/slot.tsx";
 
 import { useDeskI18n, type DeskI18n, type DeskKey } from "./i18n.tsx";
 import type { ClockRead, DeskState, LineClock, TicketEvent, TicketMessage, TicketView } from "./port.ts";
+import { getRecords } from "./records-store.ts";
 import { getPort, go, showToast, useDesk } from "./store.ts";
 import { initialsOf } from "./tiles.ts";
 import { TicketDialogs } from "./TicketDialogs.tsx";
@@ -1241,6 +1242,22 @@ function Rail({ view }: { view: TicketView }): ReactNode {
   const cust = view.customer;
   const emails = cust !== null ? cust.emails : tk.email !== null ? [{ address: tk.email, confirmed: tk.addressState === "confirmed" }] : [];
   const custName = cust?.name ?? ticketName(tk.name, isErased(view), t);
+  // A "no" to surveys lives in Adminium's consent log, not on the ticket: read it once per customer.
+  const custId = cust !== null && !cust.erased ? cust.id : null;
+  const [noSurveys, setNoSurveys] = useState(false);
+  useEffect(() => {
+    setNoSurveys(false);
+    if (custId === null) return;
+    let on = true;
+    // A page with no records port (a test's) shows no flag rather than failing.
+    Promise.resolve()
+      .then(() => getRecords().noSurveys(custId))
+      .then((no) => on && setNoSurveys(no === true))
+      .catch(() => undefined);
+    return () => {
+      on = false;
+    };
+  }, [custId]);
   return (
     <aside className="tk-rail" aria-label={t("details")}>
       <section className="tk-sec">
@@ -1307,7 +1324,7 @@ function Rail({ view }: { view: TicketView }): ReactNode {
         <section className="tk-sec">
           <h2>{t("targets")}</h2>
           {view.clocks.map((c) => (
-            <ClockCard key={c.name} c={c} />
+            <ClockCard key={c.name} c={c} code={tk.code} />
           ))}
         </section>
       )}
@@ -1341,6 +1358,11 @@ function Rail({ view }: { view: TicketView }): ReactNode {
             <span className={`tk-pill tone-${e.confirmed ? "pos" : "warn"}`}>{t(e.confirmed ? "confirmed" : "notConfirmed")}</span>
           </div>
         ))}
+        {noSurveys && (
+          <div className="tk-email">
+            <span className="tk-pill tone-neutral">{t("noSurveys")}</span>
+          </div>
+        )}
         {(view.past.length > 0 || view.pastHidden > 0) && (
           <>
             <span className="tk-past-label">{t("pastRequests")}</span>
@@ -1361,7 +1383,7 @@ function Rail({ view }: { view: TicketView }): ReactNode {
   );
 }
 
-function ClockCard({ c }: { c: ClockRead }): ReactNode {
+function ClockCard({ c, code }: { c: ClockRead; code: string }): ReactNode {
   const i18n = useDeskI18n();
   const { t, minutes } = i18n;
   const clock = t(`clk_${c.name}` as DeskKey);
@@ -1415,6 +1437,11 @@ function ClockCard({ c }: { c: ClockRead }): ReactNode {
         </span>
       </div>
       <span className="tk-clock-why">{reason}</span>
+      {c.state !== "not_started" && (
+        <button type="button" className="tk-clock-how" onClick={() => go({ screen: "section", section: "targets", path: ["clock", code, c.name] })}>
+          {t("clockHow")}
+        </button>
+      )}
     </div>
   );
 }

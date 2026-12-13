@@ -54,6 +54,7 @@ export function unreachableRecords(): RecordsPort {
     may: no,
     customers: no,
     customer: no,
+    noSurveys: no,
     exportFacts: no,
     exportNotes: no,
     prepareExport: no,

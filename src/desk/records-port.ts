@@ -206,6 +206,8 @@ export interface RecordsPort {
   may(): Promise<RecordsMay>;
   customers(q: string, offset: number): Promise<CustomerPage>;
   customer(id: string): Promise<CustomerView>;
+  /** Whether they said no to surveys, for a ticket's rail; null when the consent log can't be read. */
+  noSurveys(id: string): Promise<boolean | null>;
   exportFacts(id: string): Promise<ExportFacts>;
   exportNotes(id: string): Promise<ExportNote[]>;
   /** Asks for the export (a .zip the server writes); `withhold` names the notes left out. */
