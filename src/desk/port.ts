@@ -171,6 +171,12 @@ export interface TicketFile {
   size: number;
   /** Only a file scanned clean draws as a picture; an infected one is never offered. */
   scan: "clean" | "not_scanned" | "infected" | "failed";
+  /**
+   * How the server serves a mail's file: `preview` only for a picture it read
+   * and wrote again, else `download`. Absent for a file that is not a mail's
+   * (an agent's upload), which goes by its type and scan.
+   */
+  served?: "preview" | "download";
 }
 
 export type MessageSide = "customer" | "agent" | "system";
@@ -207,6 +213,7 @@ export interface TicketEvent {
   kind: string;
   /** Who did it: an agent id, or null for the customer or the desk itself. */
   byAgentId: string | null;
+  /** A state the customer's own reply moved: the server says so in the event's `data.why`. */
   byCustomer: boolean;
   from: DeskState | null;
   to: DeskState | null;

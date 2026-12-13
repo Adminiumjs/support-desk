@@ -57,7 +57,7 @@ import type { ClockRead, DeskState, LineClock, TicketEvent, TicketMessage, Ticke
 import { getPort, go, showToast, useDesk } from "./store.ts";
 import { initialsOf } from "./tiles.ts";
 import { TicketDialogs } from "./TicketDialogs.tsx";
-import { replyBlock, ticketActions, type TicketAction } from "./ticket-read.ts";
+import { isPicture, replyBlock, ticketActions, type TicketAction } from "./ticket-read.ts";
 import {
   addNote,
   attach,
@@ -89,7 +89,6 @@ import {
 } from "./ticket-store.ts";
 import { chipOf, STATE_TONE, type Chip, type Tone } from "./words.ts";
 
-const PREVIEW_TYPES = new Set(["image/jpeg", "image/png", "image/gif", "image/webp"]);
 const VIA = new Set(["email", "web", "portal", "chat", "staff"]);
 const AFTER: readonly HandState[] = ["open", "waiting", "on_hold", "solved"];
 
@@ -585,11 +584,8 @@ function Timeline({ view }: { view: TicketView }): ReactNode {
         out.push({ kind: "msg", key: `c-${line.id}`, at: line.at, m });
       }
     }
-    // The history names no customer; a state change nobody made, within a minute of a customer's message, was that message's doing.
-    const customerAt = view.messages.filter((m) => m.side === "customer").map((m) => Date.parse(m.createdAt));
-    const byCustomer = (e: TicketEvent) => e.kind === "state" && e.byAgentId === null && customerAt.some((at) => Math.abs(Date.parse(e.at) - at) < 60_000);
     for (const e of view.events) {
-      const line = eventLine(byCustomer(e) ? { ...e, byCustomer: true } : e, i18n, name, team);
+      const line = eventLine(e, i18n, name, team);
       if (line !== null) out.push({ kind: "sys", key: `e-${e.id}`, at: e.at, icon: line.icon, text: line.text });
     }
     return out.map((x, i) => ({ x, i })).sort((a, b) => a.x.at.localeCompare(b.x.at) || a.i - b.i).map(({ x }) => x);
@@ -723,8 +719,7 @@ function Files({ m }: { m: TicketMessage }): ReactNode {
   return (
     <div className="tk-files">
       {m.files.map((f) => {
-        // The server shows only a picture it read and wrote again (its `servedAs`); anything else is a download.
-        const picture = f.scan === "clean" && PREVIEW_TYPES.has(f.type);
+        const picture = isPicture(f);
         const href = `/api/v1/files/${encodeURIComponent(f.fileId)}/content`;
         if (picture) {
           return (

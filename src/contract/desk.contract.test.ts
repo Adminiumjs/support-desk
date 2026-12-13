@@ -24,7 +24,7 @@ import { SEEDS } from "../manifest/seeds.ts";
 import { loadStaffDeskConfig, staffDeskPort } from "../desk/staff-port.ts";
 import { DESK_TABLES, TABLES, TEAM_REACH_TABLES } from "../manifest/tables.ts";
 import { ADMINIUM_REPO, Caller, ENGINES, missing, ok, PORTS_PER_ENGINE, type Engine } from "./harness.ts";
-import { CLOCK, PORT_BASE, PREFIX, standUp, type Row, type Stand } from "./stand.ts";
+import { ADMIN, CLOCK, PORT_BASE, PREFIX, standUp, type Row, type Stand } from "./stand.ts";
 
 const why = missing();
 if (why !== null && process.env["ADMINIUM_REQUIRE_CONTRACT"] === "1") throw new Error(`the desk contract must run here, and cannot: ${why}`);
@@ -306,6 +306,18 @@ describe.skipIf(why !== null)(`Hearth's desk${why === null ? "" : ` — skipped:
         await reader.desk.reply(opened!.code, { body: "Here is the schedule screen.", retryKey: "contract-guest-reply-01", files: [more.id] });
         const after = await reader.desk.request(opened!.code);
         expect(after!.messages.filter((m) => m.side === "customer").flatMap((m) => m.files.map((f) => f.name))).toEqual(["thermostat-screen.png", "schedule.png"]);
+
+        // The desk reads the same files through its own port, asking the server how each is served: a guest's
+        // upload is no mail's file, so it says nothing, and the screen goes by its type and scan.
+        const admin = new Caller(stand.server.base, { origin: stand.server.base });
+        await admin.signInToScreens(ADMIN.email, ADMIN.password);
+        const fetchAdmin = admin.fetchAs();
+        const config = await loadStaffDeskConfig((input, init) => fetchAdmin(String(input).endsWith("surface-config.json") ? "/apps/helpdesk/staff/surface-config.json" : input, init), "/");
+        const staffPort = staffDeskPort(config!, fetchAdmin, () => Promise.resolve(config));
+        const seen = await staffPort.ticket(opened!.code);
+        const seenFiles = seen.messages.flatMap((m) => m.files);
+        expect(seenFiles.map((f) => f.name).sort()).toEqual(["schedule.png", "thermostat-screen.png"]);
+        expect(seenFiles.filter((f) => f.served !== undefined)).toEqual([]);
 
         // An id shaped like one the desk gives, but never given: refused for its files, and nothing is written.
         const never = randomBytes(24).toString("base64url");

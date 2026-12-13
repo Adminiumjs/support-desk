@@ -168,6 +168,26 @@ export function staffDeskPort(
   let csrf = config.csrfToken;
   let skew = 0;
 
+  /**
+   * How the server serves each of these files (`POST /files/resolve`): a mail's
+   * file says `preview` or `download`; any other says nothing. A lost answer
+   * leaves every file to its type and scan, never a picture the server refuses.
+   */
+  async function servedOf(ids: readonly string[]): Promise<Map<string, "preview" | "download">> {
+    const out = new Map<string, "preview" | "download">();
+    for (let i = 0; i < ids.length; i += 200) {
+      try {
+        const reply = (await send("POST", "/files/resolve", { refs: ids.slice(i, i + 200) })) as { data: Record<string, { served?: unknown } | null> };
+        for (const [id, view] of Object.entries(reply.data)) {
+          if (view?.served === "preview" || view?.served === "download") out.set(id, view.served);
+        }
+      } catch {
+        // Not known: the screen's own rule stands.
+      }
+    }
+    return out;
+  }
+
   async function send(method: string, path: string, body?: unknown, again = true): Promise<unknown> {
     const headers: Record<string, string> = { accept: "application/json" };
     if (method !== "GET") headers[CSRF_HEADER] = csrf;
@@ -354,7 +374,12 @@ export function staffDeskPort(
         closed: closed.map((d) => String(d["day"]).slice(0, 10)),
       });
       const agentOfUser = new Map(agents.map((a) => [String(a["user_id"]), String(a["id"])]));
-      const fileOf = (f: Row): TicketFile => ({ id: String(f["id"]), fileId: String(f["file_id"] ?? ""), name: text(f["name"]) ?? "", type: text(f["type"]) ?? "", size: Number(f["size"] ?? 0), scan: f["scanned"] === "clean" || f["scanned"] === "infected" || f["scanned"] === "failed" ? f["scanned"] : "not_scanned" });
+      const served = await servedOf([...files, ...noteFiles].map((f) => String(f["file_id"] ?? "")).filter((x) => x !== ""));
+      const fileOf = (f: Row): TicketFile => {
+        const fileId = String(f["file_id"] ?? "");
+        const how = served.get(fileId);
+        return { id: String(f["id"]), fileId, name: text(f["name"]) ?? "", type: text(f["type"]) ?? "", size: Number(f["size"] ?? 0), scan: f["scanned"] === "clean" || f["scanned"] === "infected" || f["scanned"] === "failed" ? f["scanned"] : "not_scanned", ...(how === undefined ? {} : { served: how }) };
+      };
       const codeOf = async (value: unknown): Promise<string | null> => (value === null || value === undefined ? null : (text((await one("tickets", value))?.["code"]) ?? String(value)));
       const fromCodes = new Map<string, string | null>();
       for (const r of [...messages, ...notes]) {
@@ -424,7 +449,7 @@ export function staffDeskPort(
           const by = key(e["by_user_id"]);
           const raw = e["data"];
           const data = typeof raw === "string" ? record(safeJson(raw)) : record(raw);
-          return { id: String(e["id"]), kind: String(e["kind"]), byAgentId: by === null ? null : (agentOfUser.get(by) ?? null), byCustomer: false, from: (text(e["from_state"]) as DeskState | null) ?? null, to: (text(e["to_state"]) as DeskState | null) ?? null, data, at: String(e["at"]) };
+          return { id: String(e["id"]), kind: String(e["kind"]), byAgentId: by === null ? null : (agentOfUser.get(by) ?? null), byCustomer: e["kind"] === "state" && data["why"] === "customer-reply", from: (text(e["from_state"]) as DeskState | null) ?? null, to: (text(e["to_state"]) as DeskState | null) ?? null, data, at: String(e["at"]) };
         }),
         people: people.map((p) => ({ id: String(p["id"]), address: text(p["address"]) ?? "", name: text(p["name"]), state: p["state"] === "pending" ? "pending" : "kept", addedAt: String(p["added_at"]) })),
         tags: tags.map((g) => String(g["tag_id"])),

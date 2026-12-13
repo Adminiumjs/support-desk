@@ -15,6 +15,7 @@ import { DESK_WORDS, makeI18n, makeT, pluralOrder, type DeskKey } from "./i18n.t
 import { askFor, type Line } from "./port.ts";
 import { sampleDeskPort } from "./sample-port.ts";
 import { initialsOf, tintOf, TINTS } from "./tiles.ts";
+import { isPicture } from "./ticket-read.ts";
 import { chipOf, refusedWhy } from "./words.ts";
 
 describe("the sample desk", () => {
@@ -26,6 +27,30 @@ describe("the sample desk", () => {
     const rank = { missed: 0, at_risk: 1, ok: 2, paused: 3 } as const;
     expect(bands.map((b) => rank[b])).toEqual([...bands.map((b) => rank[b])].sort((a, b) => a - b));
     expect(page.counts).toMatchObject({ all: 44, mine: 1, unassigned: 2, at_risk: 5, missed: 9, unconfirmed: 1 });
+  });
+
+  it("draws a mail's file as a picture only where the server serves one", () => {
+    // A mail's file: the server's word, whatever its type says.
+    expect(isPicture({ served: "preview", scan: "not_scanned", type: "image/png" })).toBe(true);
+    expect(isPicture({ served: "download", scan: "clean", type: "image/png" })).toBe(false);
+    // An agent's upload: its type and a clean scan.
+    expect(isPicture({ scan: "clean", type: "image/webp" })).toBe(true);
+    expect(isPicture({ scan: "clean", type: "image/heic" })).toBe(false);
+    expect(isPicture({ scan: "not_scanned", type: "image/png" })).toBe(false);
+  });
+
+  it("names the customer as the cause of a move only where the history says so", async () => {
+    const view = await sampleDeskPort().ticket("HH-3118");
+    const moves = view.events.filter((e) => e.kind === "state" && e.byAgentId === null);
+    expect(moves.map((e) => [e.to, e.data["why"], e.byCustomer])).toEqual([
+      ["open", "customer-reply", true],
+      ["open", "customer-reply", true],
+      ["open", "customer-reply", true],
+      ["open", "customer-reply", true],
+      ["closed", "closed-after", false],
+    ]);
+    // An agent's own move is theirs, never the customer's.
+    expect(view.events.filter((e) => e.byAgentId !== null).every((e) => !e.byCustomer)).toBe(true);
   });
 
   it("keeps the counts whole while a filter narrows the lines", async () => {

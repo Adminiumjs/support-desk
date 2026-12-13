@@ -348,7 +348,7 @@ export function deskThreadsOf(bundle: Bundle): DeskThreads {
           id: `${id}-e${String(index + 1)}`,
           kind: String(e["kind"]),
           byAgentId: person === null ? null : (agentOfPerson.get(person) ?? person),
-          byCustomer: false,
+          byCustomer: e["kind"] === "state" && data["why"] === "customer-reply",
           from: (text(e["from_state"]) as DeskState | null) ?? null,
           to: (text(e["to_state"]) as DeskState | null) ?? null,
           data: Object.fromEntries(Object.entries(data).map(([k, v]) => [k, typeof v === "string" && agentOfPerson.has(v) ? agentOfPerson.get(v) : v])),

@@ -5,7 +5,7 @@
  * is offered).
  */
 import * as desk from "../desk-core/index.ts";
-import type { ClockName, ClockRead, DeskRight, DeskState, Me, TicketView } from "./port.ts";
+import type { ClockName, ClockRead, DeskRight, DeskState, Me, TicketFile, TicketView } from "./port.ts";
 
 /** One round of a clock, its instants as ISO text. */
 export interface ClockRow {
@@ -79,3 +79,14 @@ export function ticketActions(view: TicketView, me: Me | null): TicketAction[] {
   if (t.state === "closed") actions.push("followUp");
   return actions;
 }
+
+/** The pictures the server writes again: the only files of a stranger a page may show. */
+const PREVIEW_TYPES = new Set(["image/jpeg", "image/png", "image/gif", "image/webp"]);
+
+/**
+ * Whether a file draws as a picture. A mail's file goes as the server says it
+ * is served (`served`); any other file, an agent's upload, by its type and a
+ * clean scan.
+ */
+export const isPicture = (f: Pick<TicketFile, "served" | "scan" | "type">): boolean =>
+  f.served !== undefined ? f.served === "preview" : f.scan === "clean" && PREVIEW_TYPES.has(f.type);
