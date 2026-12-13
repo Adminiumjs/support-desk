@@ -415,6 +415,8 @@ function goesWord(item: EraseItem, t: DeskI18n["t"]): string {
       return t("erHeld", {}, item.count);
     case "ratingComments":
       return t("erRatingComments", {}, item.count);
+    case "noteFiles":
+      return t("erNoteFiles", {}, item.count);
     case "subjects":
       return t("erSubjects", {}, item.count);
     case "customerMessages":

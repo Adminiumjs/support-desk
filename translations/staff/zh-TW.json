@@ -1092,5 +1092,6 @@
   "spamSender": "對方之後的信件也會當作垃圾郵件暫留，無論寄到哪個收件匣。",
   "spamOnlyThis": "僅此工單。對方之後的信件照常進來。",
   "why_code_DESK_ASSIGN_RIGHT_THEIRS": "只有團隊負責人可以接手同事的工單，或把工單轉到其他團隊",
-  "why_code_DESK_NO_UPDATE_REACH": "你可以檢視此工單，但無權變更"
+  "why_code_DESK_NO_UPDATE_REACH": "你可以檢視此工單，但無權變更",
+  "erNoteFiles": "其備註中的 {count} 個檔案"
 }

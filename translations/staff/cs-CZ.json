@@ -1092,5 +1092,6 @@
   "spamSender": "Další e-maily od odesílatele se také zadrží jako spam, v kterékoli schránce.",
   "spamOnlyThis": "Jen tento tiket. Další e-maily od odesílatele přijdou jako obvykle.",
   "why_code_DESK_ASSIGN_RIGHT_THEIRS": "Tiket kolegy převezme nebo do jiného týmu přesune jen vedoucí týmu",
-  "why_code_DESK_NO_UPDATE_REACH": "Tiket můžete číst, ale ne měnit"
+  "why_code_DESK_NO_UPDATE_REACH": "Tiket můžete číst, ale ne měnit",
+  "erNoteFiles": "{count} soubor u jejich poznámky|{count} soubory u jejich poznámek|{count} souboru u jejich poznámek|{count} souborů u jejich poznámek"
 }

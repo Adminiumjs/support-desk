@@ -1092,5 +1092,6 @@
   "spamSender": "Afsenderens senere mails holdes også tilbage som spam, uanset indbakke.",
   "spamOnlyThis": "Kun denne sag. Afsenderens senere mails kommer ind som normalt.",
   "why_code_DESK_ASSIGN_RIGHT_THEIRS": "Kun en teamleder tager en kollegas sag eller flytter en sag til et andet team",
-  "why_code_DESK_NO_UPDATE_REACH": "Du kan læse sagen, men ikke ændre den"
+  "why_code_DESK_NO_UPDATE_REACH": "Du kan læse sagen, men ikke ændre den",
+  "erNoteFiles": "{count} fil på en note fra dem|{count} filer på noter fra dem"
 }

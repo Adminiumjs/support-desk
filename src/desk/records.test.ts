@@ -191,6 +191,19 @@ describe("the staff records port", () => {
     expect(calls[0]!.url).toContain("/data/main/hd_customers?");
   });
 
+  it("lists what an erase takes, the files on a note of theirs among it", async () => {
+    const items = { addresses: 2, files: 1, subjects: 3, customerMessages: 4, chatLines: 0, cc: 0, held: 1, ratingComments: 0, noteFiles: 2 };
+    const { impl } = fake((url) => (url.includes("/data/") ? { status: 200, body: { data: [{ id: "7", email: "bram@example.org" }] } } : { status: 200, body: { data: { goes: [{ kind: "people" }], desk: { tickets: 3, agentReplies: 2, notesToCheck: 0, openTickets: [], items, mailboxCopies: [] } } } }));
+    const preview = await staffRecordsPort(config, impl).erasePreview("7");
+    expect(preview.goes).toEqual([
+      { key: "name", count: 1 },
+      { key: "addresses", count: 2 },
+      { key: "files", count: 1 },
+      { key: "held", count: 1 },
+      { key: "noteFiles", count: 2 },
+    ]);
+  });
+
   it("refuses to erase a customer with no address", async () => {
     const { impl } = fake(() => ({ status: 200, body: { data: [{ id: "7", email: null }] } }));
     expect(await refusal(staffRecordsPort(config, impl).erase("7"))).toBe("422 NO_ADDRESS");

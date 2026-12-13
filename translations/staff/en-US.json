@@ -1092,5 +1092,6 @@
   "spamSender": "Their later mail is held as spam too, whichever inbox it reaches.",
   "spamOnlyThis": "Only this ticket. Their later mail still comes in as usual.",
   "why_code_DESK_ASSIGN_RIGHT_THEIRS": "Only a team lead takes a colleague’s ticket or moves one to another team",
-  "why_code_DESK_NO_UPDATE_REACH": "You can read this ticket, but not change it"
+  "why_code_DESK_NO_UPDATE_REACH": "You can read this ticket, but not change it",
+  "erNoteFiles": "{count} file on a note of theirs|{count} files on notes of theirs"
 }

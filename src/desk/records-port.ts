@@ -106,7 +106,7 @@ export interface ExportState {
 
 /** One line of what an erase changes. */
 export interface EraseItem {
-  key: "name" | "addresses" | "files" | "subjects" | "customerMessages" | "chatLines" | "cc" | "held" | "ratingComments" | "other";
+  key: "name" | "addresses" | "files" | "subjects" | "customerMessages" | "chatLines" | "cc" | "held" | "ratingComments" | "noteFiles" | "other";
   count: number;
 }
 

@@ -1092,5 +1092,6 @@
   "spamSender": "对方之后的邮件也会作为垃圾邮件暂扣，无论发到哪个收件箱。",
   "spamOnlyThis": "仅此工单。对方之后的邮件照常进来。",
   "why_code_DESK_ASSIGN_RIGHT_THEIRS": "只有团队负责人可以接手同事的工单，或把工单转到其他团队",
-  "why_code_DESK_NO_UPDATE_REACH": "你可以查看此工单，但无权更改"
+  "why_code_DESK_NO_UPDATE_REACH": "你可以查看此工单，但无权更改",
+  "erNoteFiles": "其备注中的 {count} 个文件"
 }

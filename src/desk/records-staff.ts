@@ -275,7 +275,7 @@ export function staffRecordsPort(config: StaffDeskConfig, fetchImpl: typeof fetc
       const item = (k: EraseItem["key"], from = k): EraseItem[] => (num(items[from]) > 0 || k === "addresses" || k === "files" ? [{ key: k, count: num(items[from]) }] : []);
       const goes = list(d["goes"]).map(record);
       return {
-        goes: [{ key: "name", count: goes.some((g) => g["kind"] === "people") ? 1 : 0 }, ...item("addresses"), ...item("files"), ...item("cc"), ...item("held"), ...item("ratingComments")],
+        goes: [{ key: "name", count: goes.some((g) => g["kind"] === "people") ? 1 : 0 }, ...item("addresses"), ...item("files"), ...item("cc"), ...item("held"), ...item("ratingComments"), ...item("noteFiles")],
         replaced: [...item("customerMessages"), ...item("subjects"), ...item("chatLines")],
         tickets: num(deskPart["tickets"]),
         agentReplies: num(deskPart["agentReplies"]),
