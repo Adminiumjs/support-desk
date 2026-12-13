@@ -381,6 +381,8 @@ export interface SetupPort {
   settings(): Promise<DeskSettings>;
   saveSettings(patch: SettingsPatch): Promise<DeskSettings>;
   worn(): Promise<WornPackage>;
+  /** What the install still needs of its legal texts, as Adminium reads them out; null when this person may not read them. */
+  legalNeeds(): Promise<{ missing: string[]; identityMissing?: boolean; importFailed?: boolean } | null>;
   report(from: string, to: string): Promise<Report>;
 }
 

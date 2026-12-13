@@ -18,6 +18,9 @@ import { KnowledgeSection } from "./Knowledge.tsx";
 import { Queue } from "./Queue.tsx";
 import { useRecords } from "./records-store.ts";
 import { RepliesSection } from "./Replies.tsx";
+import { InboxesSection } from "./Inboxes.tsx";
+import { ReportsSection } from "./Reports.tsx";
+import { TargetsSection } from "./Targets.tsx";
 import { TicketScreen, useTicketTitle } from "./Ticket.tsx";
 import { ticketActions } from "./ticket-read.ts";
 import { closeTicketDialog, openTicketDialog, useTicket } from "./ticket-store.ts";
@@ -290,6 +293,9 @@ function SectionScreen({ route }: { route: Extract<Route, { screen: "section" }>
   if (route.section === "customers") return <CustomersSection path={path} />;
   if (route.section === "kb") return <KnowledgeSection path={path} />;
   if (route.section === "replies") return <RepliesSection path={path} />;
+  if (route.section === "inboxes") return <InboxesSection path={path} />;
+  if (route.section === "targets") return <TargetsSection path={path} />;
+  if (route.section === "reports") return <ReportsSection path={path} />;
   return <Soon />;
 }
 

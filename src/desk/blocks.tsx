@@ -40,6 +40,8 @@ export interface Action {
   /** A longer name for a screen reader, when the label repeats on every row. */
   name?: string;
   href?: string;
+  /** A page elsewhere (opened in a new tab), not a file to save. */
+  external?: boolean;
 }
 
 export function Btn({ a, small }: { a: Action; small?: boolean }): ReactNode {
@@ -53,7 +55,7 @@ export function Btn({ a, small }: { a: Action; small?: boolean }): ReactNode {
   );
   if (a.href !== undefined && a.disabled !== true)
     return (
-      <a className={cls} href={a.href} aria-label={a.name} download>
+      <a className={cls} href={a.href} aria-label={a.name} {...(a.external === true ? { target: "_blank", rel: "noopener noreferrer" } : { download: true })}>
         {inner}
       </a>
     );
@@ -522,5 +524,168 @@ export function Failed({ refused, onRetry }: { refused: boolean; onRetry: () => 
         </button>
       )}
     </div>
+  );
+}
+
+/**
+ * A switch: a real checkbox with the switch role, its name the label. Off is
+ * drawn with a 3:1 border so it reads as a control, not as empty space.
+ */
+export function ToggleField({ label, on, onChange, hint, disabled }: { label: string; on: boolean; onChange: (on: boolean) => void; hint?: string; disabled?: boolean }): ReactNode {
+  const id = useId();
+  return (
+    <div className="bk-field bk-toggle-field">
+      <label className="bk-toggle" htmlFor={id}>
+        <input id={id} type="checkbox" role="switch" checked={on} disabled={disabled} aria-describedby={describedBy(id, hint)} onChange={(e) => onChange(e.target.checked)} />
+        <span className="bk-knob" aria-hidden />
+        <span className="bk-toggle-l">{label}</span>
+      </label>
+      <FieldFoot id={id} hint={hint} />
+    </div>
+  );
+}
+
+/** A whole number: a text box for digits (a phone's number pad), checked by the caller. */
+export function NumberField({ label, value, onChange, hint, error, unit }: { label: string; value: string; onChange: (v: string) => void; hint?: string; error?: string; unit?: string }): ReactNode {
+  const id = useId();
+  return (
+    <div className="bk-field">
+      <label htmlFor={id}>{label}</label>
+      <span className="bk-unit">
+        <input
+          id={id}
+          inputMode="numeric"
+          value={value}
+          className="mono"
+          autoComplete="off"
+          aria-invalid={error !== undefined && error !== "" ? true : undefined}
+          aria-describedby={describedBy(id, hint, error)}
+          onChange={(e) => onChange(e.target.value)}
+        />
+        {unit !== undefined && <span aria-hidden>{unit}</span>}
+      </span>
+      <FieldFoot id={id} hint={hint} error={error} />
+    </div>
+  );
+}
+
+/** A date: the browser's own date control. */
+export function DateField({ label, value, onChange, hint, error, min }: { label: string; value: string; onChange: (v: string) => void; hint?: string; error?: string; min?: string }): ReactNode {
+  const id = useId();
+  return (
+    <div className="bk-field">
+      <label htmlFor={id}>{label}</label>
+      <input
+        id={id}
+        type="date"
+        value={value}
+        min={min}
+        className="mono"
+        aria-invalid={error !== undefined && error !== "" ? true : undefined}
+        aria-describedby={describedBy(id, hint, error)}
+        onChange={(e) => onChange(e.target.value)}
+      />
+      <FieldFoot id={id} hint={hint} error={error} />
+    </div>
+  );
+}
+
+/** A time of day, hours and minutes: the browser's own time control. */
+export function TimeField({ label, value, onChange, error }: { label: string; value: string; onChange: (v: string) => void; error?: string }): ReactNode {
+  const id = useId();
+  return (
+    <div className="bk-field">
+      <label htmlFor={id}>{label}</label>
+      <input id={id} type="time" step={300} value={value} className="mono" aria-invalid={error !== undefined && error !== "" ? true : undefined} aria-describedby={describedBy(id, undefined, error)} onChange={(e) => onChange(e.target.value)} />
+      <FieldFoot id={id} error={error} />
+    </div>
+  );
+}
+
+export interface Stat {
+  label: string;
+  value: string;
+  sub?: string;
+}
+
+/** A row of figures, each a name and its value: a description list, so a reader hears them paired. */
+export function Stats({ label, stats }: { label: string; stats: Stat[] }): ReactNode {
+  return (
+    <section className="bk-stats bk-full" aria-label={label}>
+      <dl>
+        {stats.map((s) => (
+          <div key={s.label} className="bk-stat">
+            <dt>{s.label}</dt>
+            <dd>
+              <span className="bk-stat-v">{s.value}</span>
+              {s.sub !== undefined && s.sub !== "" && <span className="bk-stat-s">{s.sub}</span>}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}
+
+/**
+ * Two counts per period as paired bars, with the figures as a table under it
+ * for a screen reader (the drawing is hidden from it). Scrolls sideways on a
+ * narrow screen rather than squeezing the labels.
+ */
+export function Bars({ title, series, points, span = "full" }: { title: string; series: [{ label: string; tone: "accent" | "pos" }, { label: string; tone: "accent" | "pos" }]; points: { key: string; label: string; a: number; b: number }[]; span?: Span }): ReactNode {
+  const id = useId();
+  const top = Math.max(1, ...points.flatMap((p) => [p.a, p.b]));
+  return (
+    <section className={`bk-bars bk-${span}`} aria-labelledby={id}>
+      <div className="bk-bars-head">
+        <h2 id={id} dir="auto">
+          {title}
+        </h2>
+        <span className="bk-legend" aria-hidden>
+          {series.map((s) => (
+            <span key={s.label}>
+              <i className={`bk-sw ${s.tone}`} />
+              {s.label}
+            </span>
+          ))}
+        </span>
+      </div>
+      <div className="bk-bars-scroll" aria-hidden>
+        <div className="bk-bars-plot" style={{ minWidth: `${String(points.length * 56)}px` }}>
+          {points.map((p) => (
+            <div key={p.key} className="bk-bar-col">
+              <div className="bk-bar-pair">
+                <span className="bk-bar accent" style={{ blockSize: `${String((p.a / top) * 100)}%` }}>
+                  <em>{p.a}</em>
+                </span>
+                <span className="bk-bar pos" style={{ blockSize: `${String((p.b / top) * 100)}%` }}>
+                  <em>{p.b}</em>
+                </span>
+              </div>
+              <span className="bk-bar-l">{p.label}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+      <table className="sr">
+        <caption>{title}</caption>
+        <thead>
+          <tr>
+            <th scope="col" />
+            <th scope="col">{series[0].label}</th>
+            <th scope="col">{series[1].label}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {points.map((p) => (
+            <tr key={p.key}>
+              <th scope="row">{p.label}</th>
+              <td>{p.a}</td>
+              <td>{p.b}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
   );
 }

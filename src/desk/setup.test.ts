@@ -75,9 +75,10 @@ describe("the sample's setup", () => {
     expect(held.count).toBe(held.lines.length);
     const notSpam = held.lines.find((h) => h.reason !== "spam")!;
     await expect(lead.release(notSpam.id, { as: "message", always: true })).rejects.toBeInstanceOf(DeskError);
-    // A different sender's mail goes in as a note unless the person says it is the customer's.
+    // A different sender's mail is the customer's only when the person says so.
     const other = held.lines.find((h) => h.reason === "different-sender")!;
-    expect((await lead.release(other.id, { as: "message" })).as).toBe("note");
+    await expect(lead.release(other.id, { as: "message" })).rejects.toMatchObject({ status: 409, code: "DESK_HELD_CONFIRM" });
+    expect((await lead.release(other.id, { as: "note" })).as).toBe("note");
     await expect(lead.saveTargets([])).rejects.toMatchObject({ status: 403 });
     expect((await lead.held()).count).toBe(held.count - 1);
   });

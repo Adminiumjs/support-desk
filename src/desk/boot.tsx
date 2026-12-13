@@ -20,6 +20,9 @@ import { LostReply, type DeskPort } from "./port.ts";
 import { sampleRecordsPort } from "./records-sample.ts";
 import { staffRecordsPort } from "./records-staff.ts";
 import { setRecordsPort, unreachableRecords } from "./records-store.ts";
+import { sampleSetupPort } from "./setup-sample.ts";
+import { staffSetupPort } from "./setup-staff.ts";
+import { setDashboard, setSetupPort, unreachableSetup } from "./setup-store.ts";
 import { sampleDeskPort } from "./sample-port.ts";
 import { loadStaffDeskConfig, staffDeskPort } from "./staff-port.ts";
 import { bootDeskStore, useDesk, type Route } from "./store.ts";
@@ -80,6 +83,8 @@ export async function bootDeskApp(mode: { hosted: boolean; demo: boolean }): Pro
     const state = search.get("state");
     port = sampleDeskPort({ viewer: search.get("viewer") ?? "tunde", offline: state === "offline", delay: state === "loading" ? 3_600_000 : 0 });
     setRecordsPort(sampleRecordsPort({ viewer: search.get("viewer") ?? "tunde", offline: state === "offline" }));
+    const worn = search.get("worn");
+    setSetupPort(sampleSetupPort({ viewer: search.get("viewer") ?? "tunde", offline: state === "offline", noAddon: search.get("addon") === "off", ...(worn === "worn" || worn === "server" ? { worn } : {}) }));
     const theme = search.get("theme");
     if (theme === "dark" || theme === "light") document.documentElement.setAttribute("data-theme", theme);
     locale = search.get("lang");
@@ -87,6 +92,9 @@ export async function bootDeskApp(mode: { hosted: boolean; demo: boolean }): Pro
     const config = mode.hosted ? await loadStaffDeskConfig() : null;
     port = config === null ? unreachablePort() : staffDeskPort(config);
     setRecordsPort(config === null ? unreachableRecords() : staffRecordsPort(config));
+    setSetupPort(config === null ? unreachableSetup() : staffSetupPort(config));
+    // The dashboard sits at the server's root: a staff page under /apps/… or on a mapped domain alike.
+    setDashboard(config === null ? null : window.location.origin);
     locale = config?.locale ?? null;
   }
   const base = import.meta.env.BASE_URL.endsWith("/") ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;

@@ -127,9 +127,11 @@ export function sampleSetupPort(options: SetupSampleOptions = {}): SetupPort {
       const d = await data();
       const h = d.held.find((x) => x.id === id && x.state === "held");
       if (h === undefined) throw new DeskError(404, "NOT_FOUND");
-      if (input.always === true && h.reason !== "spam") throw new DeskError(422, "DESK_ALWAYS_SPAM_ONLY");
-      // A mail from somebody else is the customer's only when the person says so; otherwise it goes in as a note.
-      const as = input.as === "message" && h.reason === "different-sender" && input.confirm !== true ? "note" : input.as;
+      if (input.always === true && h.reason !== "spam") throw new DeskError(422, "DESK_ALLOW_SPAM_ONLY");
+      // A mail from somebody else is the customer's only when the person says so, in so many words.
+      const different = h.reason === "different-sender" || h.reason === "from-cc";
+      if (input.as === "message" && different && input.confirm !== true) throw new DeskError(409, "DESK_HELD_CONFIRM");
+      const as = input.as;
       h.state = input.always === true ? "allowed" : "released";
       h.decidedBy = agent.userId;
       h.decidedAt = new Date(now).toISOString();
@@ -343,6 +345,11 @@ export function sampleSetupPort(options: SetupSampleOptions = {}): SetupPort {
     },
     async worn() {
       return options.worn === undefined ? { state: "none", name: null, manage: false } : { state: options.worn, name: "Northwind", manage: can("settings") };
+    },
+
+    async legalNeeds() {
+      // Hearth wrote its privacy notice and not yet its legal notice: the card shows one line.
+      return can("settings") ? { missing: ["legal_notice"] } : null;
     },
 
     async report(fromIso, toIso): Promise<Report> {

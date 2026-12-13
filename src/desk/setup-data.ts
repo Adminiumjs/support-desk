@@ -45,6 +45,19 @@ export interface DeskSetupData {
   ratings: SetupRating[];
 }
 
+/**
+ * What each held mail says. The server reads it from the stored mail, which
+ * the sample has no table for; these are the sample's own words, in the held
+ * rows' order.
+ */
+const HELD_TEXT: readonly string[] = [
+  "Hi, it’s Lucia, writing from my home address. The chime is still very quiet, even on the loudest setting.",
+  "Please change the email on my account to hannah.new@mailbox.example and send the new sign-in link there today.",
+  "Congratulations! Click the link below to claim your free smart home bundle.",
+  "Please find attached the parts invoice for October.",
+  "Installed upstairs. It found the 2.4 GHz network on the second try.",
+];
+
 const refOf = (v: unknown): string | null => (v !== null && typeof v === "object" && "@ref" in v ? String((v as { "@ref": unknown })["@ref"]) : null);
 const idOf = (label: unknown): string => {
   const text = String(label ?? "");
@@ -81,7 +94,7 @@ export function deskSetupOf(bundle: Bundle): DeskSetupData {
       reason: String(r["reason"]),
       address: text(r["address"]),
       subject: text(r["subject"]),
-      body: text(r["body"]) ?? "",
+      body: HELD_TEXT[i] ?? "",
       senderTrust: text(r["sender_trust"]),
       receivedAt: text(r["received_at"]),
       state: text(r["state"]) ?? "held",

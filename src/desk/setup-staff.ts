@@ -175,7 +175,19 @@ export function settingsOf(s: Row): DeskSettings {
   };
 }
 
-export function staffSetupPort(config: StaffDeskConfig, fetchImpl: typeof fetch = (...args) => fetch(...args), surface: () => Promise<unknown> = servedSurface(fetchImpl), now: () => number = () => Date.now()): SetupPort {
+/** The customer side's config, where the skin it wears is named. */
+const customerSurface = (fetchImpl: typeof fetch) => (): Promise<unknown> =>
+  fetchImpl(`${configBase(import.meta.env.BASE_URL, window.location.pathname).replace(/\/staff\/$/, "/customer/")}surface-config.json`, { cache: "no-store" })
+    .then((res) => (res.ok ? res.json() : null))
+    .catch(() => null) as Promise<unknown>;
+
+export function staffSetupPort(
+  config: StaffDeskConfig,
+  fetchImpl: typeof fetch = (...args) => fetch(...args),
+  surface: () => Promise<unknown> = servedSurface(fetchImpl),
+  now: () => number = () => Date.now(),
+  customer: () => Promise<unknown> = customerSurface(fetchImpl),
+): SetupPort {
   const http = staffHttp(config, fetchImpl);
   const { send, rows, all, create, update, remove, desk: deskPath } = http;
   const data = (v: unknown): Row => record(record(v)["data"]);
@@ -544,11 +556,21 @@ export function staffSetupPort(config: StaffDeskConfig, fetchImpl: typeof fetch 
       return settingsOf(Object.keys(v).length === 0 ? row : { ...row, ...(await update("desk_settings", String(row["id"]), v)) });
     },
     async worn(): Promise<WornPackage> {
-      const doc = record(await surface());
-      const skin = record(doc["skin"]);
-      const name = text(skin["name"]) ?? text(skin["package"]);
-      const set = text(skin["set"]);
-      return { state: name === null ? "none" : set === "server" ? "server" : "worn", name, manage: list(record(doc["permissions"])["granted"]).includes("manifests.manage") };
+      const skin = record(record(await customer())["skin"]);
+      if (text(skin["key"]) === null) return { state: "none", name: null, manage: false };
+      // The staff config doesn't say who may manage skins: the banner names the place in words, never a link.
+      return { state: skin["set"] === "server" ? "server" : "worn", name: text(skin["name"]) ?? text(skin["key"]), manage: false };
+    },
+
+    async legalNeeds() {
+      const doc = await send("GET", "/legal/apps/helpdesk").catch((e: unknown) => {
+        // Only a holder of the app's legal right reads them: anybody else sees no card.
+        if (e instanceof DeskError && (e.status === 403 || e.status === 404)) return null;
+        throw e;
+      });
+      if (doc === null) return null;
+      const needs = record(record(record(doc)["data"])["needs"]);
+      return { missing: list(needs["missing"]).map(String), identityMissing: needs["identityMissing"] === true, importFailed: needs["importFailed"] === true };
     },
 
     async report(from, to) {

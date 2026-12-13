@@ -1,10 +1,11 @@
 /**
  * The desk's sections, grouped as the comp's sidebar groups them, each shown
  * only to a person whose role reaches it: Work (the queue, customers) for
- * those who work tickets, the help centre's parts, Setup for a desk admin,
+ * those who work tickets, the help centre's parts, Setup for a desk admin
+ * (only its held mail for a holder of the release right),
  * Insight for a role with the reports right.
  */
-import { BookOpen, ChartColumn, Clock, Inbox, Mail, MessageSquareText, Users } from "lucide-react";
+import { BookOpen, ChartColumn, Clock, Inbox, Mail, MailWarning, MessageSquareText, Users } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { useDeskI18n } from "./i18n.tsx";
@@ -44,6 +45,8 @@ export function useNavGroups(): NavGroup[] {
         { section: "targets", label: t("navTargets"), icon: <Clock size={16} aria-hidden /> },
       ],
     });
+  // A team lead releases held mail without the rest of the setup: the section opens on it, its only tab.
+  else if (me?.rights.release === true) groups.push({ label: t("navSetup"), items: [{ section: "inboxes", label: t("tabHeld"), icon: <MailWarning size={16} aria-hidden /> }] });
   if (me?.rights.reports === true) groups.push({ label: t("navInsight"), items: [{ section: "reports", label: t("navReports"), icon: <ChartColumn size={16} aria-hidden /> }] });
   return groups;
 }
