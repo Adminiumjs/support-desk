@@ -7,11 +7,8 @@
  * reads them (`desk/figures.ts`, `desk/queue.ts`) and worked out with the
  * vendored core, so the numbers a fresh install shows are those figures.
  *
- * ONE RULE MOVES THEM, AND THE TEST SAYS BY HOW MUCH. A guest's request still
- * waiting for its sender to confirm their address is in no figure and in no
- * view but "Waiting to confirm" (the desk's rule for unconfirmed requests).
- * The generator counts it. Hearth has one, HH-3535 (Technical, unassigned,
- * new, made on Tue 17 Nov 09:22), so every count it is in is one lower here.
+ * One rule of the desk's moves a few of them by one: a guest's request
+ * still waiting to be confirmed is in no figure (`expected-figures.ts`).
  */
 import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
@@ -22,6 +19,7 @@ import { describe, expect, it } from "vitest";
 
 import * as desk from "../desk-core/index.ts";
 import { hearthCalendar } from "./clocks.ts";
+import { FIRST_AT_RISK, LIVE, QUEUES, REPORTS, TEAMS_90, TOPICS_90, UNCONFIRMED } from "./expected-figures.ts";
 import { WORLD, instantOf, sampleBundle } from "./hearth.ts";
 
 type Row = Record<string, unknown>;
@@ -122,19 +120,9 @@ describe("the clocks are written as the door keeps them", () => {
 });
 
 describe("Reports, as figures.md states them", () => {
-  // created · solved · first reply median, met, of · next met, of · resolution median, met, of · all met, of · rating answers, shown share
-  const FIGURES = {
-    7: { created: 60, solved: 43, first: [71, 48, 54], next: [85, 88], resolution: [480, 41, 42], all: [175, 185], rating: [2, null] },
-    30: { created: 160, solved: 131, first: [75, 139, 151], next: [256, 267], resolution: [526, 122, 129], all: [519, 549], rating: [13, 77] },
-    90: { created: 419, solved: 374, first: [80, 364, 408], next: [714, 759], resolution: [462, 346, 368], all: [1430, 1541], rating: [41, 80] },
-  } as const;
-  /** HH-3535 came in on 17 Nov, inside every window, and is in no figure. */
-  const UNCONFIRMED_IN_WINDOW = 1;
-
   for (const days of [7, 30, 90] as const) {
     it(`gives the ${String(days)} days' figures, without the request waiting to be confirmed`, () => {
       const part = desk.reportPart(facts, window(days));
-      const f = FIGURES[days];
       expect({
         created: part.created,
         solved: part.solved,
@@ -143,7 +131,7 @@ describe("Reports, as figures.md states them", () => {
         resolution: [part.resolution.medianMinutes, part.resolution.met, part.resolution.count],
         all: [part.targetsMet.met, part.targetsMet.of],
         rating: [part.rating.answers, part.rating.pct],
-      }).toEqual({ ...f, created: f.created - UNCONFIRMED_IN_WINDOW });
+      }).toEqual(REPORTS[days]);
     });
   }
 
@@ -151,19 +139,17 @@ describe("Reports, as figures.md states them", () => {
     const members = WORLD["TEAM_MEMBERS"] as Row[];
     const teams = (WORLD["TEAMS"] as Row[]).map((t) => ({ id: String(t["id"]), name: String(t["name"]), active: members.filter((m) => m["team"] === t["id"]).length }));
     const split = desk.byTeam(facts, teams, window(90)).map((t) => [t.name, t.created, t.solved, t.firstReply.metPct, t.resolution.metPct, t.rating.pct, t.rating.answers]);
-    // figures.md: Customer care 169 · 154 · 89% · 93% · 72% of 18; Technical 250 · 220 · 90% · 95% · 87% of 23 (HH-3535 is Technical's).
-    expect(split).toEqual([
-      ["Customer care", 169, 154, 89, 93, 72, 18],
-      ["Technical", 250 - 1, 220, 90, 95, 87, 23],
-    ]);
+    expect(split).toEqual(TEAMS_90);
   });
 
   it("lists the top topics of 90 days", () => {
     const names = new Map((WORLD["TOPICS"] as Row[]).map((t) => [String(t["id"]), String(t["name"])]));
-    const top = desk.byTopic(facts.tickets, window(90), (id) => names.get(id) ?? id).slice(0, 5).map((t) => `${names.get(t.topic)!} ${String(t.count)}`);
-    // figures.md: Device trouble 116 · Connectivity 81 · Setup 56 · Order 37 · Warranty 36. HH-3535 is a device trouble.
-    expect(byCode.get("HH-3535")!.topic).toBe("device");
-    expect(top).toEqual([`Device trouble ${String(116 - 1)}`, "Connectivity 81", "Setup 56", "Order 37", "Warranty 36"]);
+    const top = desk.byTopic(facts.tickets, window(90), (id) => names.get(id) ?? id).slice(0, 5).map((t) => [names.get(t.topic)!, t.count]);
+    expect(top).toEqual(TOPICS_90);
+  });
+
+  it("leaves out exactly the one request waiting to be confirmed", () => {
+    expect(tickets.filter((t) => t.unconfirmed).map((t) => [t.code, t.team, t.topic])).toEqual([[UNCONFIRMED.code, UNCONFIRMED.team, UNCONFIRMED.topic]]);
   });
 });
 
@@ -180,42 +166,29 @@ describe("the queue, as the server reads it", () => {
       .sort((a, b) => BAND[band(a)] - BAND[band(b)] || (a.stamps.dueAt ?? Infinity) - (b.stamps.dueAt ?? Infinity) || a.priorityRank - b.priorityRank || a.createdAt - b.createdAt || (a.code < b.code ? -1 : 1));
   };
 
-  it("bands the live clocks as figures.md does: ok 13 · at risk 5 · missed 9 · paused 18, one of them waiting to be confirmed", () => {
+  it("bands the live clocks, the request waiting to be confirmed in none of them", () => {
     const all = tickets.filter(open);
     const count = (name: keyof typeof BAND) => all.filter((t) => !t.unconfirmed && band(t) === name).length;
-    expect([count("ok"), count("at_risk"), count("missed"), count("paused"), all.filter((t) => t.unconfirmed).length]).toEqual([13, 5, 9, 17, 1]);
+    expect({ ok: count("ok"), at_risk: count("at_risk"), missed: count("missed"), paused: count("paused"), unconfirmed: all.filter((t) => t.unconfirmed).length }).toEqual(LIVE);
   });
 
   it("counts each person's views, the request waiting to be confirmed only under its own view", () => {
-    // figures.md (all · mine · unassigned · at risk · missed), which counts HH-3535 for the Technical team's people.
-    const FIGURES: Record<string, [number, number, number, number, number]> = {
-      maya: [15, 8, 0, 3, 3],
-      ingrid: [15, 7, 0, 3, 3],
-      tunde: [45, 1, 3, 5, 9],
-      rafael: [30, 19, 3, 2, 6],
-      mei: [30, 7, 3, 2, 6],
-      farah: [0, 0, 0, 0, 0],
-      niamh: [45, 0, 3, 5, 9],
-    };
-    for (const [person, [all, mine, unassigned, atRisk, missed]] of Object.entries(FIGURES)) {
+    for (const [person, figures] of Object.entries(QUEUES)) {
       const rows = queue(person);
       const listed = rows.filter((t) => !t.unconfirmed);
-      const waiting = rows.length - listed.length;
       expect(
-        [listed.length, listed.filter((t) => t.assignee === person).length, listed.filter((t) => t.assignee === null).length, listed.filter((t) => band(t) === "at_risk").length, listed.filter((t) => band(t) === "missed").length, waiting],
+        [listed.length, listed.filter((t) => t.assignee === person).length, listed.filter((t) => t.assignee === null).length, listed.filter((t) => band(t) === "at_risk").length, listed.filter((t) => band(t) === "missed").length, rows.length - listed.length],
         person,
-      ).toEqual([all - waiting, mine, unassigned - waiting, atRisk, missed, waiting]);
+      ).toEqual(figures);
     }
-    expect(queue("rafael").filter((t) => t.unconfirmed).map((t) => t.code)).toEqual(["HH-3535"]);
-    expect(queue("maya").filter((t) => t.unconfirmed)).toEqual([]);
   });
 
   it("puts the missed first and HH-3537, about to miss its first reply at 10:46, first of those at risk", () => {
     const rows = queue("niamh").filter((t) => !t.unconfirmed);
     const bands = rows.map((t) => BAND[band(t)]);
     expect(bands).toEqual([...bands].sort((a, b) => a - b));
-    expect(rows.filter((t) => band(t) === "at_risk")[0]!.code).toBe("HH-3537");
-    expect(new Date(byCode.get("HH-3537")!.stamps.dueAt!).toISOString()).toBe("2026-11-17T10:46:00.000Z");
+    const first = rows.find((t) => band(t) === "at_risk")!;
+    expect([first.code, new Date(first.stamps.dueAt!).toISOString()]).toEqual([FIRST_AT_RISK.code, FIRST_AT_RISK.dueAt]);
     expect(band(byCode.get("HH-3527")!)).toBe("missed");
   });
 });
