@@ -60,11 +60,11 @@
   --note: #7a5a00;
   --note-soft: #fdf6dc;
   --note-border: #ecdca0;
-  /* The app's own (P2a-F37): the scrim and shadows. */
+  /* The app's own: the scrim and shadows. */
   --scrim: rgba(10, 10, 15, 0.5);
   --shadow: 0 1px 2px rgba(20, 20, 35, 0.04), 0 1px 3px rgba(20, 20, 35, 0.05);
   --shadow-float: 0 12px 34px rgba(20, 20, 35, 0.13);
-  /* A focus ring at least 3:1 on every surface it sits on (P2a-F31). */
+  /* A focus ring at least 3:1 on every surface it sits on. */
   --focus: var(--accent);
   --mono: "JetBrains Mono", ui-monospace, monospace;
   --text: "Manrope", system-ui, sans-serif;
@@ -255,7 +255,7 @@ html[lang^="ar"] body { font-family: system-ui, "Segoe UI", Tahoma, sans-serif; 
 .q-live-new button { min-height: 32px; padding: 0 12px; border: none; border-radius: 99px; background: var(--accent); color: var(--accent-fg); font-weight: 700; }
 .q-live-back { display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 99px; background: var(--pos-soft); color: var(--pos); font-weight: 700; box-shadow: var(--shadow-float); }
 
-/* The list is a table to assistive tech (P2a-F32): a row, its cells, headed columns. */
+/* The list is a table to assistive tech: a row, its cells, headed columns. */
 .q-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .q-table caption { text-align: start; }
 .q-table th { padding-block: 8px; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--fg-subtle); text-align: start; border-block-end: 1px solid var(--border); }
