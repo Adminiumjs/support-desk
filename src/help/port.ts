@@ -241,10 +241,12 @@ export interface LegalTexts {
   publishedAt: string | null;
   /** Each text the owner wrote, by kind (an empty one is not there). */
   texts: Partial<Record<LegalKind, string>>;
+  /** The language each text is written in, a language tag (`de-DE`); absent from servers before Adminium 0.4.0-rc.4. */
+  languages: Partial<Record<LegalKind, string>>;
   identity: LegalIdentity | null;
 }
 
-export const NO_LEGAL: LegalTexts = { version: null, publishedAt: null, texts: {}, identity: null };
+export const NO_LEGAL: LegalTexts = { version: null, publishedAt: null, texts: {}, languages: {}, identity: null };
 
 export interface HelpPort {
   /** `sample` draws Hearth's made-up rows; `public` is a real help centre. */

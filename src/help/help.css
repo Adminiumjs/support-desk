@@ -413,7 +413,12 @@ html:not([data-motion="reduce"]) .skel { animation: hc-pulse 1.4s ease-in-out in
 .legal-meta .mono { font-family: var(--font-mono); font-weight: 500; color: var(--fg-muted); }
 .legal-doc { display: flex; flex-direction: column; gap: 12px; padding: clamp(18px, 3cqi, 26px); }
 .legal-doc h2, .legal-doc h3, .legal-doc h4 { margin: 8px 0 0; font-family: var(--font-heading); font-size: 1.125rem; font-weight: 800; letter-spacing: -0.02em; color: var(--fg); }
-.legal-doc > h2:first-child { margin-top: 0; }
+.legal-doc > h2:first-child, .legal-lang-chip + h2 { margin-top: 0; }
+/* A text in another language than the reader's: the note before it, the chip in its corner (in the reader's words). */
+.legal-lang-note { margin: 0; display: flex; align-items: flex-start; gap: 10px; padding: 13px 15px; border-radius: var(--radius-control); border: 1px solid var(--border); background: var(--surface-2); color: var(--fg); font-size: 0.875rem; font-weight: 600; line-height: 1.6; }
+.legal-lang-note > svg { flex-shrink: 0; margin-top: 3px; color: var(--info); }
+.legal-lang-chip { align-self: flex-end; display: inline-flex; align-items: center; gap: 6px; padding: 2px 9px; border-radius: var(--radius-pill); border: 1px solid var(--border-strong); background: var(--surface); color: var(--info); font-size: 0.75rem; font-weight: 800; }
+.legal-lang-chip .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--info); }
 .legal-doc p, .legal-doc li { margin: 0; font-size: 0.9688rem; line-height: 1.7; color: var(--fg-muted); text-wrap: pretty; }
 .legal-doc ul, .legal-doc ol { margin: 0; padding-inline-start: 22px; display: flex; flex-direction: column; gap: 4px; }
 .legal-doc a { color: var(--accent); text-underline-offset: 3px; }

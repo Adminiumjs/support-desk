@@ -316,11 +316,15 @@ export function publicHelpPort({ client, linkClient, tables }: PublicPortOptions
       try {
         const read = await client.legal();
         const texts: LegalTexts["texts"] = {};
+        const languages: LegalTexts["languages"] = {};
         for (const kind of LEGAL_KINDS) {
-          const body = read.texts[kind]?.body ?? "";
-          if (body.trim() !== "") texts[kind] = body;
+          const text = read.texts[kind] as { body?: string; language?: unknown } | undefined;
+          const body = text?.body ?? "";
+          if (body.trim() === "") continue;
+          texts[kind] = body;
+          if (typeof text?.language === "string" && text.language !== "") languages[kind] = text.language;
         }
-        return { version: read.version, publishedAt: read.publishedAt, texts, identity: read.identity };
+        return { version: read.version, publishedAt: read.publishedAt, texts, languages, identity: read.identity };
       } catch {
         // An install on an older Adminium, or one that keeps no texts: no band, no page.
         return NO_LEGAL;

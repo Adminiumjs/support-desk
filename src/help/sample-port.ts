@@ -28,7 +28,7 @@ import {
   type ThreadMessage,
 } from "./port.ts";
 import type { HelpSample } from "./sample-data.ts";
-import { SAMPLE_ACCESSIBILITY, SAMPLE_ANNOUNCEMENT, SAMPLE_LEGAL } from "./sample-legal.ts";
+import { SAMPLE_ACCESSIBILITY, SAMPLE_ANNOUNCEMENT, SAMPLE_LEGAL, SAMPLE_LEGAL_GERMAN } from "./sample-legal.ts";
 
 const DATA = SAMPLE as HelpSample;
 const DAY = 86_400_000;
@@ -52,6 +52,8 @@ export interface SampleOptions {
   look?: string | null;
   /** The owner's texts as a fresh install has them: none written. */
   noLegal?: boolean;
+  /** The legal notice written in German (`?legal=de` in the demo). */
+  germanNotice?: boolean;
   emptyAccessibility?: boolean;
 }
 
@@ -101,7 +103,7 @@ export function sampleHelpPort(options: SampleOptions = {}): HelpPort {
       announcement: SAMPLE_ANNOUNCEMENT,
       accessibility: options.emptyAccessibility === true ? null : SAMPLE_ACCESSIBILITY,
     }),
-    legal: async () => (options.noLegal === true ? NO_LEGAL : SAMPLE_LEGAL),
+    legal: async () => (options.noLegal === true ? NO_LEGAL : options.germanNotice === true ? SAMPLE_LEGAL_GERMAN : SAMPLE_LEGAL),
     topics: async () => DATA.topics,
     products: async () => DATA.products,
     categories: async () => DATA.categories,

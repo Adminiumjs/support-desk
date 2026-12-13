@@ -11,12 +11,12 @@
  * These pages are rules screens: a skin package draws only the announcement, header and footer round them.
  */
 import { parse, type Block, type Inline } from "@adminiumjs/legal-kit";
-import { ArrowLeft, Eye, Scale } from "lucide-react";
+import { ArrowLeft, Eye, Languages, Scale } from "lucide-react";
 import { Fragment, type ReactNode } from "react";
 
 import { useHelpData } from "../data.tsx";
 import { useHelpI18n } from "../i18n.tsx";
-import { bandPages, KIND_OF, serverPageName, written, type LegalPage as Page } from "../legal.ts";
+import { bandPages, KIND_OF, otherLanguage, serverPageName, written, type LegalPage as Page } from "../legal.ts";
 import type { LegalIdentity } from "../port.ts";
 import { useHelp, usePort } from "../store.ts";
 import { Go, useFocusHeading } from "../ui.tsx";
@@ -132,7 +132,7 @@ function Business({ identity }: { identity: LegalIdentity | null }) {
 }
 
 export function LegalPage({ page }: { page: Page }) {
-  const { t, longDate } = useHelpI18n();
+  const { t, longDate, locale, dir } = useHelpI18n();
   const data = useHelpData();
   const preview = usePort().kind === "sample";
   const name = usePageName();
@@ -167,6 +167,10 @@ export function LegalPage({ page }: { page: Page }) {
   const body = page === "accessibility" ? (data.settings.accessibility?.body ?? "") : (data.legal.texts[KIND_OF[page]] ?? "");
   const version = page === "accessibility" || data.legal.version === null ? null : { n: String(data.legal.version), date: longDate(data.legal.publishedAt) };
   const updated = page === "accessibility" ? (data.settings.accessibility?.updatedAt ?? null) : null;
+  // The language the owner wrote the text in (Studio's "Written in"): the text is marked up as it, and a reader in
+  // another language is told, before the text, that it shows as the business wrote it.
+  const textLanguage = page === "accessibility" ? undefined : data.legal.languages[KIND_OF[page]];
+  const other = otherLanguage(textLanguage, locale);
   return (
     <div className="page w780 legal">
       {back}
@@ -186,7 +190,20 @@ export function LegalPage({ page }: { page: Page }) {
         )}
         {updated === null ? null : <p className="legal-meta">{t("a11yUpdated", { date: longDate(updated) })}</p>}
       </div>
-      <article className="card legal-doc" dir="auto" data-legal={page === "accessibility" ? "accessibility" : KIND_OF[page]}>
+      {other === null ? null : (
+        <p className="legal-lang-note" data-legal="language-note">
+          <Languages size={16} aria-hidden="true" />
+          <span>{t("textLanguage", { language: other.theirs })}</span>
+        </p>
+      )}
+      <article className="card legal-doc" dir="auto" {...(textLanguage === undefined ? {} : { lang: textLanguage })} data-legal={page === "accessibility" ? "accessibility" : KIND_OF[page]}>
+        {other === null ? null : (
+          // The chip is the reader's words: their language and direction, inside the text's.
+          <span className="legal-lang-chip" lang={locale} dir={dir} data-legal="language">
+            <span className="dot" aria-hidden="true" />
+            {`${other.own} · ${other.theirs}`}
+          </span>
+        )}
         <LegalBlocks blocks={parse(body)} />
       </article>
       {page === "legal-notice" ? <Business identity={data.legal.identity} /> : null}

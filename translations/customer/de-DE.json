@@ -257,6 +257,7 @@
   "bandA11y": "Barrierefreiheit",
   "a11yTitle": "Erklärung zur Barrierefreiheit",
   "versionLabel": "Version",
+  "textLanguage": "Das Unternehmen hat diesen Text auf {language} verfasst. Er steht hier so, wie er geschrieben wurde.",
   "a11yUpdated": "Aktualisiert am {date}",
   "a11yEmptyTitle": "Verborgen, bis Sie sie schreiben",
   "a11yEmptyLead": "Kunden sehen diese Seite nicht, und die Fußzeile verlinkt sie nicht, bis Sie Ihre Erklärung zur Barrierefreiheit schreiben.",

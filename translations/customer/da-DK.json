@@ -257,6 +257,7 @@
   "bandA11y": "Tilgængelighed",
   "a11yTitle": "Tilgængelighedserklæring",
   "versionLabel": "Version",
+  "textLanguage": "Virksomheden har skrevet denne tekst på {language}, og den vises her, som den er skrevet.",
   "a11yUpdated": "Opdateret {date}",
   "a11yEmptyTitle": "Skjult, indtil du skriver den",
   "a11yEmptyLead": "Kunder ser ikke denne side, og sidefoden linker ikke til den, før du skriver din tilgængelighedserklæring.",

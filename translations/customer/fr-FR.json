@@ -257,6 +257,7 @@
   "bandA11y": "Accessibilité",
   "a11yTitle": "Déclaration d’accessibilité",
   "versionLabel": "Version",
+  "textLanguage": "L’entreprise a rédigé ce texte en {language} ; il s’affiche ici tel qu’il a été écrit.",
   "a11yUpdated": "Mise à jour le {date}",
   "a11yEmptyTitle": "Masquée tant que vous ne l’avez pas rédigée",
   "a11yEmptyLead": "Les clients ne voient pas cette page, et le pied de page n’y renvoie pas, tant que vous n’avez pas rédigé votre déclaration d’accessibilité.",

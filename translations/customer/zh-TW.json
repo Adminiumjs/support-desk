@@ -257,6 +257,7 @@
   "bandA11y": "無障礙",
   "a11yTitle": "無障礙聲明",
   "versionLabel": "版本",
+  "textLanguage": "商家以{language}撰寫此文字，此處按原文顯示。",
   "a11yUpdated": "更新於 {date}",
   "a11yEmptyTitle": "撰寫完成前不會顯示",
   "a11yEmptyLead": "在您寫好無障礙聲明之前，客戶看不到此頁面，頁尾也不會連結到它。",

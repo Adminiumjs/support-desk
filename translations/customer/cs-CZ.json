@@ -257,6 +257,7 @@
   "bandA11y": "Přístupnost",
   "a11yTitle": "Prohlášení o přístupnosti",
   "versionLabel": "Verze",
+  "textLanguage": "Jazyk textu: {language}. Firma ho napsala takto a zobrazuje se zde beze změn.",
   "a11yUpdated": "Aktualizováno {date}",
   "a11yEmptyTitle": "Skryto, dokud ho nenapíšete",
   "a11yEmptyLead": "Zákazníci tuto stránku neuvidí a zápatí na ni neodkazuje, dokud nenapíšete své prohlášení o přístupnosti.",

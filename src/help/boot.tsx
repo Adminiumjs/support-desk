@@ -62,7 +62,7 @@ export async function bootHelp(mode: { hosted: boolean; demo: boolean }): Promis
     // An open tab asks the config again when it is shown: a skin taken away drops at once.
     if (config.skin !== null) await bootSkin(config.skin, async () => (await resolveHelpConfig({ hosted: mode.hosted }))?.skin ?? null);
   }
-  if (mode.demo) setPort(sampleHelpPort({ look: demoLook() }));
+  if (mode.demo) setPort(sampleHelpPort({ look: demoLook(), germanNotice: new URLSearchParams(window.location.search).get("legal") === "de" }));
   else if (config === null) setPort(unreachablePort());
   else {
     const client = createPublicClient({ baseUrl: config.baseUrl, publishableKey: config.publishableKey });

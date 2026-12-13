@@ -14,7 +14,19 @@ export const SAMPLE_LEGAL: LegalTexts = {
     legal_notice: "## Who runs this help centre\n\nHearth Devices Ltd, 9 Ember Lane, Bristol BS3 9ZZ, United Kingdom.\n\nRegistered in England and Wales, company number [company number]. VAT number [VAT number].\n\n## Contact\n\nPhone +44 117 496 0100. E-mail help@hearth.example.\n\n## Responsible for this content\n\nNiamh Brennan, director, at the address above.",
     privacy: "## Who we are\n\nHearth Devices Ltd runs this help centre. You can reach us at help@hearth.example or at 9 Ember Lane, Bristol BS3 9ZZ.\n\n## What we keep\n\nWhen you send a request we keep your name, your e-mail address, what you write and any files you attach, so we can answer you and see the history of your request.\n\n## Why we keep it\n\nWe use it to answer your request and the replies that follow. We don't sell it and we don't use it for advertising.\n\n## How long we keep it\n\n[How long the business keeps requests, and when they are removed.]\n\n## Your rights\n\nYou can ask for a copy of your data, ask us to correct it, or ask us to erase it. Send a request with the topic Data protection.",
   },
+  // A business in Bristol writes in British English: a reader in another language is told so on the page.
+  languages: { legal_notice: "en-GB", privacy: "en-GB" },
   identity: null,
+};
+
+/** The demo's `?legal=de`: the legal notice as a German Impressum, the case a reader in another language is told of. */
+export const SAMPLE_LEGAL_GERMAN: LegalTexts = {
+  ...SAMPLE_LEGAL,
+  texts: {
+    ...SAMPLE_LEGAL.texts,
+    legal_notice: "## Impressum\n\nHearth Devices Ltd, 9 Ember Lane, Bristol BS3 9ZZ, Vereinigtes Königreich\n\nVertreten durch: Niamh Brennan (Geschäftsführerin)\n\nKontakt: Telefon +44 117 496 0100 · E-Mail help@hearth.example\n\nRegistereintrag: Companies House, England und Wales, Nummer [Registernummer]\n\nUmsatzsteuer-ID: [USt-IdNr.]\n\nVerantwortlich für den Inhalt: Niamh Brennan, Anschrift wie oben",
+  },
+  languages: { ...SAMPLE_LEGAL.languages, legal_notice: "de-DE" },
 };
 
 export const SAMPLE_ANNOUNCEMENT: Announcement = { text: "Our support team is closed on Fri 25 Dec and Mon 28 Dec. You can still send a request.", link: null };

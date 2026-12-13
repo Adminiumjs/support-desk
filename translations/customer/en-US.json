@@ -257,6 +257,7 @@
   "bandA11y": "Accessibility",
   "a11yTitle": "Accessibility statement",
   "versionLabel": "Version",
+  "textLanguage": "The business wrote this text in {language}, and it shows here as written.",
   "a11yUpdated": "Updated {date}",
   "a11yEmptyTitle": "Hidden until you write it",
   "a11yEmptyLead": "Customers don't see this page, and the footer doesn't link to it, until you write your accessibility statement.",

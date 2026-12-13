@@ -10,6 +10,8 @@
  *   - An unwritten page is "not found" to a customer; the empty accessibility statement says why it is hidden, in
  *     Preview only.
  *   - A privacy line links Privacy only while it is written.
+ *   - A text is marked up in the language the owner wrote it in; a reader in another language (by language, not by
+ *     region) is told so before it, and the chip names it in its own words and theirs.
  */
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -17,7 +19,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { HelpDataContext, type HelpData } from "./data.tsx";
 import { HelpI18nProvider } from "./i18n.tsx";
-import { bandPages, serverPageName, written } from "./legal.ts";
+import { bandPages, otherLanguage, serverPageName, spokenOf, written } from "./legal.ts";
 import { NO_LEGAL, type HelpPort, type LegalTexts } from "./port.ts";
 import { SAMPLE_LEGAL } from "./sample-legal.ts";
 import { sampleHelpPort } from "./sample-port.ts";
@@ -88,6 +90,33 @@ describe("the legal band and pages, drawn", () => {
     const out = draw(hostile, <LegalPage page="legal-notice" />);
     expect(out).not.toContain("<script>");
     expect(out).not.toContain('href="javascript:');
+  });
+
+  it("marks a text up in its own language, and tells a reader in another language which it is", async () => {
+    const data = await dataOf(port);
+    // A British text to an American reader: the same language, no note; the text still carries its tag.
+    const en = draw(data, <LegalPage page="legal-notice" />);
+    expect(en).toContain('lang="en-GB"');
+    expect(en).not.toContain("language-note");
+    // The comp's case: a German Impressum read in Arabic.
+    const german = { ...data, legal: { ...data.legal, languages: { legal_notice: "de-DE" } } };
+    const ar = draw(german, <LegalPage page="legal-notice" />, "ar-EG");
+    expect(ar).toContain("كتب صاحب العمل هذا النص بالألمانية، ويظهر هنا كما كتبه.");
+    expect(ar).toMatch(/<article class="card legal-doc" dir="auto" lang="de-DE"/);
+    expect(ar).toMatch(/<span class="legal-lang-chip" lang="ar-EG" dir="rtl" data-legal="language"><span class="dot" aria-hidden="true"><\/span>Deutsch · الألمانية<\/span>/);
+    // The note comes before the text, outside it; the accessibility statement is the app's own and carries none.
+    expect(ar.indexOf("language-note")).toBeLessThan(ar.indexOf("legal-doc"));
+    expect(draw(german, <LegalPage page="legal-notice" />, "de-DE")).not.toContain("language-note");
+    // An older Adminium names no language: nothing is said and no tag is guessed.
+    const none = draw({ ...data, legal: { ...data.legal, languages: {} } }, <LegalPage page="legal-notice" />, "ar-EG");
+    expect(none).not.toContain("language-note");
+    expect(none).not.toMatch(/legal-doc"[^>]*lang=/);
+    // By language, not by region; Chinese by its script.
+    expect(otherLanguage("en-GB", "en-US")).toBeNull();
+    expect(otherLanguage("zh-TW", "zh-CN")).toMatchObject({ own: "繁體中文" });
+    expect(otherLanguage("zh-Hans-SG", "zh-CN")).toBeNull();
+    expect(spokenOf("not a tag!")).toBe("not a tag!");
+    expect(otherLanguage("pl-PL", "en-US")).toEqual({ tag: "pl-PL", theirs: "Polish", own: "polski" });
   });
 
   it("writes the version date in the reader's language: Arabic months in words, Western digits", async () => {

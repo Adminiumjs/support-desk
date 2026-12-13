@@ -45,3 +45,35 @@ export function usePrivacyWritten(): boolean {
   const data = useHelpData();
   return written("privacy", data.legal, data.settings);
 }
+
+/** A tag as a language is named, without its region: `de-DE` → `de`; Chinese by its script (`zh-TW` → `zh-Hant`). */
+export function spokenOf(tag: string): string {
+  try {
+    const parsed = new Intl.Locale(tag);
+    if (parsed.language === "zh") return parsed.script !== undefined ? `zh-${parsed.script}` : ["TW", "HK", "MO"].includes(parsed.region ?? "") ? "zh-Hant" : "zh-Hans";
+    return parsed.script === undefined ? parsed.language : `${parsed.language}-${parsed.script}`;
+  } catch {
+    return tag;
+  }
+}
+
+/** A language's name as `as` names it: `de` in Arabic is "الألمانية"; the tag itself when Intl has no name. */
+function languageNamed(spoken: string, as: string): string {
+  try {
+    return new Intl.DisplayNames([as], { type: "language", fallback: "code" }).of(spoken) ?? spoken;
+  } catch {
+    return spoken;
+  }
+}
+
+/**
+ * What the page says of a text written in another language than the reader's: the language in the reader's words
+ * (for the note) and in its own beside them (the chip, "Deutsch · الألمانية"). Null when it is the reader's language,
+ * by language and not by region (a British text to an American reader), or when the server named none.
+ */
+export function otherLanguage(text: string | undefined, reader: LocaleTag): { tag: string; theirs: string; own: string } | null {
+  if (text === undefined) return null;
+  const spoken = spokenOf(text);
+  if (spoken === spokenOf(reader)) return null;
+  return { tag: text, theirs: languageNamed(spoken, reader), own: languageNamed(spoken, spoken) };
+}
