@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import { DESK_SETUP_FILE, deskSetupText } from "../../scripts/write-sample.ts";
+import { REPORTS, TEAMS_90 } from "../sample/expected-figures.ts";
 import { explainDays, pausedSpans } from "./clock-explain.ts";
 import { DeskError } from "./port.ts";
 import { sampleSetupPort, windowOf } from "./setup-sample.ts";
@@ -16,16 +17,17 @@ describe("the sample's setup", () => {
     expect(readFileSync(DESK_SETUP_FILE, "utf8")).toBe(deskSetupText());
   });
 
+  // The comp's figures, less the one request still waiting to be confirmed, which the server counts in none.
   it("counts the reports as the server does, to the comp's figures", async () => {
     const port = sampleSetupPort({ viewer: "niamh" });
     const month = windowOf(NOW, 30);
     const r = await port.report(month.from, month.to);
-    expect([r.figures.created, r.figures.solved]).toEqual([160, 131]);
+    expect([r.figures.created, r.figures.solved]).toEqual([REPORTS[30].created, REPORTS[30].solved]);
     expect(r.figures.firstReply).toEqual({ count: 151, met: 139, metPct: 92, medianMinutes: 75 });
     expect(r.figures.resolution).toEqual({ count: 129, met: 122, metPct: 95, medianMinutes: 526 });
     expect(r.figures.rating).toEqual({ answers: 13, shown: true, pct: 77 });
     expect(r.byTopic.slice(0, 5).map((x) => [x.name, x.count])).toEqual([
-      ["Device trouble", 44],
+      ["Device trouble", 43],
       ["Connectivity", 34],
       ["Setup", 22],
       ["Order", 16],
@@ -36,14 +38,11 @@ describe("the sample's setup", () => {
     expect(r.weeks.at(-1)?.to).toBe(month.to);
     const week = windowOf(NOW, 7);
     const w = await port.report(week.from, week.to);
-    expect([w.figures.created, w.figures.solved, w.figures.firstReply.medianMinutes, w.figures.rating.shown, w.figures.rating.answers]).toEqual([60, 43, 71, false, 2]);
+    expect([w.figures.created, w.figures.solved, w.figures.firstReply.medianMinutes, w.figures.rating.shown, w.figures.rating.answers]).toEqual([REPORTS[7].created, 43, 71, false, 2]);
     const quarter = windowOf(NOW, 90);
     const q = await port.report(quarter.from, quarter.to);
-    expect([q.figures.created, q.figures.solved]).toEqual([419, 374]);
-    expect(q.byTeam.map((b) => [b.name, b.created, b.solved])).toEqual([
-      ["Customer care", 169, 154],
-      ["Technical", 250, 220],
-    ]);
+    expect([q.figures.created, q.figures.solved]).toEqual([REPORTS[90].created, REPORTS[90].solved]);
+    expect(q.byTeam.map((b) => [b.name, b.created, b.solved])).toEqual(TEAMS_90.map(([name, created, solved]) => [name, created, solved]));
     // Off by default: no person's count until the desk admin turns it on.
     expect(r.workload).toBeNull();
   });

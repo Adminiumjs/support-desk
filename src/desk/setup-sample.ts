@@ -361,7 +361,8 @@ export function sampleSetupPort(options: SetupSampleOptions = {}): SetupPort {
       const d = await data();
       const from = Date.parse(fromIso);
       const to = Date.parse(toIso);
-      const tickets = sample.tickets.filter((t) => t.mergedInto === null).map((t) => ({ id: t.code, team: t.teamId, topic: t.topicId, createdAt: Date.parse(t.createdAt) }));
+      // As the server counts: a request still waiting to be confirmed is in no figure.
+      const tickets = sample.tickets.filter((t) => t.mergedInto === null && (t.unconfirmedUntil ?? null) === null).map((t) => ({ id: t.code, team: t.teamId, topic: t.topicId, createdAt: Date.parse(t.createdAt) }));
       const rounds = d.rounds.map((r) => ({ ticket: r[0], team: r[1], name: r[2], basis: r[3], target: r[4], used: r[5], stoppedAt: r[7] === null ? null : Date.parse(r[7]), outcome: (r[9] ?? "running") as "running" | "met" | "missed" | "void" }));
       const ratings = d.ratings.map((r) => ({ ticket: r[0], score: r[1], at: Date.parse(r[2]) }));
       const facts = { tickets, rounds, ratings };
