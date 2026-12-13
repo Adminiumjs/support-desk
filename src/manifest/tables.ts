@@ -600,6 +600,8 @@ const deskSettings: Table = {
     text("business_email", 254, "Business e-mail", { ...opt, rules: { validation: { format: "email" } } }),
     // The switch that lets the desk's own figures show one person's workload. Off: every figure is the team's.
     bool("per_person", "Show each person's workload", false),
+    // The desk's own name for a state, for staff: { "on_hold": "Parked" }. A state with none keeps its own; customers see their own words.
+    json("state_names", "State names", opt),
     int("close_after_days", "Close a solved request after, days", { default: 7, rules: { validation: { min: 1, max: 30 } } }),
     int("reopen_days", "A reply reopens it within, days", { default: 7, rules: { validation: { min: 1, max: 30 } } }),
     int("unconfirmed_days", "Close a request nobody confirms after, days", { default: 14, rules: { validation: { min: 1, max: 30 } } }),
@@ -625,6 +627,8 @@ const deskSettings: Table = {
     text("announcement", 200, "Announcement", opt),
     text("announcement_link", 500, "Announcement link", opt),
     text("announcement_link_label", 60, "Announcement link words", opt),
+    // The same line in the other languages the help centre shows: { "de-DE": { text, link, linkLabel } }. A language with none shows the line above.
+    json("announcements", "Announcement in other languages", opt),
     // The accessibility statement, the app's own page: small Markdown, hidden and not linked while empty.
     prose("accessibility", "Accessibility statement", opt),
     at("accessibility_at", "Accessibility statement updated", opt),

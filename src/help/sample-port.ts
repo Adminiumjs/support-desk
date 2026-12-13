@@ -33,7 +33,7 @@ import {
   type UploadOutcome,
 } from "./port.ts";
 import type { HelpSample } from "./sample-data.ts";
-import { SAMPLE_ACCESSIBILITY, SAMPLE_ANNOUNCEMENT, SAMPLE_LEGAL, SAMPLE_LEGAL_GERMAN } from "./sample-legal.ts";
+import { SAMPLE_ACCESSIBILITY, SAMPLE_ANNOUNCEMENT, SAMPLE_ANNOUNCEMENTS, SAMPLE_LEGAL, SAMPLE_LEGAL_GERMAN } from "./sample-legal.ts";
 
 const DATA = SAMPLE as HelpSample;
 const DAY = 86_400_000;
@@ -126,6 +126,7 @@ export function sampleHelpPort(options: SampleOptions = {}): HelpPort {
       hours: hoursLines(DATA.hours),
       look: { ...NO_OWNER_LOOK, look: options.look ?? null },
       announcement: SAMPLE_ANNOUNCEMENT,
+      announcements: SAMPLE_ANNOUNCEMENTS,
       accessibility: options.emptyAccessibility === true ? null : SAMPLE_ACCESSIBILITY,
     }),
     legal: async () => (options.noLegal === true ? NO_LEGAL : options.germanNotice === true ? SAMPLE_LEGAL_GERMAN : SAMPLE_LEGAL),

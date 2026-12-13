@@ -34,8 +34,9 @@ export function useFooterInput(): SlotInput<"footer"> {
   return { hours: settings.hours === null ? null : hoursText(settings.hours, weekday, t, locale) };
 }
 
-/** The owner's one line, or null while it is empty (nothing is drawn). */
+/** The owner's one line in the reader's language, else the desk's own; null while it is empty (nothing is drawn). */
 export function useAnnouncementInput(): SlotInput<"announcement"> | null {
   const { settings } = useHelpData();
-  return settings.announcement;
+  const { locale } = useHelpI18n();
+  return settings.announcements[locale] ?? settings.announcement;
 }

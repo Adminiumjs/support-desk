@@ -39,8 +39,10 @@ export interface DeskSettings {
   hours: HoursLine[] | null;
   /** How the owner set the help centre's look (each null: the look's own). */
   look: OwnerLook;
-  /** The owner's one line above the header; null while it is empty. */
+  /** The owner's one line above the header, in the desk's own language; null while it is empty. */
   announcement: Announcement | null;
+  /** The same line written for other languages, by tag: a reader in one of them sees it instead. */
+  announcements: Partial<Record<string, Announcement>>;
   /** The accessibility statement, the app's own page; null while it is empty (not linked, not shown). */
   accessibility: { body: string; updatedAt: string | null } | null;
 }

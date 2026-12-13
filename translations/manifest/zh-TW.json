@@ -395,5 +395,7 @@
   "Ticket number": "工單編號",
   "Sender not proved": "寄件者未驗證",
   "Too large to read": "太大，無法讀取",
-  "Phone": "電話"
+  "Phone": "電話",
+  "State names": "狀態名稱",
+  "Announcement in other languages": "其他語言的公告"
 }

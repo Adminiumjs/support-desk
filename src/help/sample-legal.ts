@@ -31,4 +31,10 @@ export const SAMPLE_LEGAL_GERMAN: LegalTexts = {
 
 export const SAMPLE_ANNOUNCEMENT: Announcement = { text: "Our support team is closed on Fri 25 Dec and Mon 28 Dec. You can still send a request.", link: null };
 
+/** The same line as the owner wrote it for two more languages, with the same facts: the others see the line above. */
+export const SAMPLE_ANNOUNCEMENTS: Partial<Record<string, Announcement>> = {
+  "de-DE": { text: "Unser Support-Team ist am Fr. 25. Dez. und Mo. 28. Dez. geschlossen. Sie können trotzdem eine Anfrage senden.", link: null },
+  "ar-EG": { text: "فريق الدعم مغلق يوم الجمعة 25 ديسمبر ويوم الاثنين 28 ديسمبر. يمكنك مع ذلك إرسال طلب.", link: null },
+};
+
 export const SAMPLE_ACCESSIBILITY = { body: "We want everyone who owns a Hearth device to be able to use this help centre: to search the guides, send us a request and follow it.\n\n## How accessible this help centre is\n\nWe aim for WCAG 2.2 at level AA. You can use every page with a keyboard or a screen reader, make the text larger, and turn motion off under Preferences.\n\n## What we know is not right yet\n\nSome older articles have pictures without a written description. We are adding them.\n\n## Tell us about a problem\n\nIf something here doesn't work for you, send us a request, e-mail help@hearth.example or call +44 117 496 0100. Tell us the page and what happened.", updatedAt: "2026-11-02T09:00:00.000Z" };

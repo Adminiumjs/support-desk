@@ -395,5 +395,7 @@
   "Ticket number": "Ticketnummer",
   "Sender not proved": "Afsender ikke bekræftet",
   "Too large to read": "For stor til at blive læst",
-  "Phone": "Telefon"
+  "Phone": "Telefon",
+  "State names": "Statusnavne",
+  "Announcement in other languages": "Meddelelse på andre sprog"
 }

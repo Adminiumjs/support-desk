@@ -2223,6 +2223,21 @@
             }
           },
           {
+            "ref": "state_names",
+            "type": "json",
+            "label": {
+              "en-US": "State names",
+              "de-DE": "Statusnamen",
+              "fr-FR": "Noms des états",
+              "da-DK": "Statusnavne",
+              "cs-CZ": "Názvy stavů",
+              "ar-EG": "أسماء الحالات",
+              "zh-CN": "状态名称",
+              "zh-TW": "狀態名稱"
+            },
+            "nullable": true
+          },
+          {
             "ref": "close_after_days",
             "type": "int",
             "label": {
@@ -2620,6 +2635,21 @@
               "ar-EG": "نص رابط الإعلان",
               "zh-CN": "公告链接文字",
               "zh-TW": "公告連結文字"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "announcements",
+            "type": "json",
+            "label": {
+              "en-US": "Announcement in other languages",
+              "de-DE": "Ankündigung in anderen Sprachen",
+              "fr-FR": "Annonce dans d’autres langues",
+              "da-DK": "Meddelelse på andre sprog",
+              "cs-CZ": "Oznámení v dalších jazycích",
+              "ar-EG": "الإعلان بلغات أخرى",
+              "zh-CN": "其他语言的公告",
+              "zh-TW": "其他語言的公告"
             },
             "nullable": true
           },
@@ -10938,6 +10968,7 @@
         "announcement",
         "announcement_link",
         "announcement_link_label",
+        "announcements",
         "accessibility",
         "accessibility_at"
       ]

@@ -72,6 +72,7 @@ export const PUBLIC_ACCESS = [
       "announcement",
       "announcement_link",
       "announcement_link_label",
+      "announcements",
       "accessibility",
       "accessibility_at",
     ],

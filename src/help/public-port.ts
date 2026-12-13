@@ -155,14 +155,40 @@ const request = (w: WireRequest): RequestLine => ({
   replyFollowsUp: w.replyFollowsUp,
 });
 
-/** The owner's one line, or null while it is empty. Its link is kept only as a route or a checked https: or mailto: address. */
-export function announcementOf(row: Row | undefined): Announcement | null {
-  const text = (str(row?.["announcement"]) ?? "").trim();
+/** One owner's line from its words and link, or null while it is empty. Its link is kept only as a route or a checked https: or mailto: address. */
+function lineOf(textIn: unknown, toIn: unknown, labelIn: unknown): Announcement | null {
+  const text = (str(textIn) ?? "").trim();
   if (text === "") return null;
-  const to = (str(row?.["announcement_link"]) ?? "").trim();
-  const label = (str(row?.["announcement_link_label"]) ?? "").trim();
+  const to = (str(toIn) ?? "").trim();
+  const label = (str(labelIn) ?? "").trim();
   const safe = /^(https:\/\/|mailto:)/i.test(to) || /^[a-z][a-z-]{0,40}$/.test(to);
   return { text, link: to === "" || label === "" || !safe ? null : { label, to } };
+}
+
+/** The owner's one line, or null while it is empty. */
+export function announcementOf(row: Row | undefined): Announcement | null {
+  return lineOf(row?.["announcement"], row?.["announcement_link"], row?.["announcement_link_label"]);
+}
+
+/** The owner's line in other languages, by tag (`desk_settings.announcements`): an empty one is left out, and so is a tag that isn't one. */
+export function announcementsOf(row: Row | undefined): Partial<Record<string, Announcement>> {
+  let doc: unknown = row?.["announcements"];
+  if (typeof doc === "string") {
+    try {
+      doc = JSON.parse(doc);
+    } catch {
+      return {};
+    }
+  }
+  const out: Partial<Record<string, Announcement>> = {};
+  if (doc === null || typeof doc !== "object" || Array.isArray(doc)) return out;
+  for (const [tag, value] of Object.entries(doc as Record<string, unknown>)) {
+    if (!/^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/.test(tag) || value === null || typeof value !== "object") continue;
+    const one = value as Record<string, unknown>;
+    const line = lineOf(one["text"], one["link"], one["linkLabel"]);
+    if (line !== null) out[tag] = line;
+  }
+  return out;
 }
 
 const VISITOR_KEY = "helpdesk-visitor";
@@ -295,6 +321,7 @@ export function publicHelpPort({ client, linkClient, tables }: PublicPortOptions
           textFace: str(row?.["text_face"]),
         },
         announcement: announcementOf(row),
+        announcements: announcementsOf(row),
         accessibility: (str(row?.["accessibility"]) ?? "").trim() === "" ? null : { body: String(row?.["accessibility"]), updatedAt: str(row?.["accessibility_at"]) },
       };
     },

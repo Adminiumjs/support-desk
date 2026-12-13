@@ -395,5 +395,7 @@
   "Ticket number": "رقم التذكرة",
   "Sender not proved": "المرسل غير موثّق",
   "Too large to read": "أكبر من أن تُقرأ",
-  "Phone": "الهاتف"
+  "Phone": "الهاتف",
+  "State names": "أسماء الحالات",
+  "Announcement in other languages": "الإعلان بلغات أخرى"
 }

@@ -13,7 +13,7 @@ import { helpSampleText, HELP_SAMPLE_FILE } from "../../scripts/write-sample.ts"
 import { configBase } from "./config.ts";
 import { articleBlocks, readMinutes, snippetOf, wordCount } from "./markdown.ts";
 import { RequestRefused } from "./port.ts";
-import { deskOf, hoursLines, publicHelpPort, sortBy, uploadRefusalOf } from "./public-port.ts";
+import { announcementOf, announcementsOf, deskOf, hoursLines, publicHelpPort, sortBy, uploadRefusalOf } from "./public-port.ts";
 import { baseOf, parseRoute, pathOf, type Route } from "./route.ts";
 import { SAMPLE_CODE, SAMPLE_TOKEN, sampleHelpPort } from "./sample-port.ts";
 
@@ -303,5 +303,21 @@ describe("the help centre's words", () => {
     expect(makeT("fr-FR")("resultsCount", {}, 2)).toBe("2 résultats");
     expect(makeT("de-DE")("resultsCount", {}, 3)).toMatch(/^3 /);
     expect(makeT("ar-EG")("resultsCount", {}, 2)).not.toBe(makeT("ar-EG")("resultsCount", {}, 11));
+  });
+});
+
+describe("the owner's line", () => {
+  it("is the desk's own, and the same line written for other languages, with a safe link only", () => {
+    const row = {
+      announcement: "Closed on Fri 25 Dec.",
+      announcement_link: "status",
+      announcement_link_label: "Status",
+      announcements: JSON.stringify({ "de-DE": { text: "Am Fr. 25. Dez. geschlossen.", link: "javascript:alert(1)", linkLabel: "Mehr" }, "fr-FR": { text: "  " }, "not a tag": { text: "x" } }),
+    };
+    expect(announcementOf(row)).toEqual({ text: "Closed on Fri 25 Dec.", link: { label: "Status", to: "status" } });
+    expect(announcementsOf(row)).toEqual({ "de-DE": { text: "Am Fr. 25. Dez. geschlossen.", link: null } });
+    expect(announcementsOf({ announcements: { "ar-EG": { text: "مغلق", link: "https://hearth.example", linkLabel: "المزيد" } } })).toEqual({ "ar-EG": { text: "مغلق", link: { label: "المزيد", to: "https://hearth.example" } } });
+    expect(announcementsOf({ announcements: "{broken" })).toEqual({});
+    expect(announcementsOf(undefined)).toEqual({});
   });
 });
