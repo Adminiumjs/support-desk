@@ -57,6 +57,12 @@ describe("the help centre's skin contract", () => {
     });
   });
 
+  it("is the contract the help centre's frontend declares, on every install", () => {
+    const customer = (buildManifest()["frontends"] as { side: string; skin?: { contract: string }; instances?: boolean }[]).find((f) => f.side === "customer")!;
+    expect(customer.skin).toEqual({ contract: contract.contract });
+    expect(customer.instances).toBe(true);
+  });
+
   it("names only routes the help centre's frontend has", () => {
     const customer = (buildManifest()["frontends"] as { side: string; routes: Record<string, string> }[]).find((f) => f.side === "customer")!;
     expect(contract.routes).toEqual(Object.keys(customer.routes));

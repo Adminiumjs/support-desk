@@ -8,6 +8,7 @@
  * once. The file itself is checked in, and `manifest-drift.test.ts` fails when
  * it and the modules disagree (`npm run manifest` re-writes it).
  */
+import SKIN_CONTRACT from "../../public/skin-contract.json";
 import { SAMPLE_PEOPLE } from "../sample/hearth.ts";
 import { ADD_ONS } from "./add-ons.ts";
 import { untranslated } from "./labels.ts";
@@ -95,6 +96,10 @@ export function buildManifest(): Record<string, unknown> {
         kind: "spa",
         entry: "index.html",
         env: ENV,
+        // Each install's help centre is its own (`/apps/helpdesk/<slug>/customer/`), and a business's own skin package
+        // written for this contract's major can dress it (the build carries the contract beside its index).
+        instances: true,
+        skin: { contract: SKIN_CONTRACT.contract },
         routes: {
           home: "/",
           help: "/help",
