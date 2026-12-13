@@ -24,6 +24,9 @@ import { SEEDS } from "../manifest/seeds.ts";
 import { loadStaffDeskConfig, staffDeskPort } from "../desk/staff-port.ts";
 import type { ReplyInput } from "../desk/records-port.ts";
 import { staffRecordsPort } from "../desk/records-staff.ts";
+import { sampleRecordsPort } from "../desk/records-sample.ts";
+import { sampleSetupPort, windowOf } from "../desk/setup-sample.ts";
+import { staffSetupPort } from "../desk/setup-staff.ts";
 import { DESK_TABLES, TABLES, TEAM_REACH_TABLES } from "../manifest/tables.ts";
 import { ADMINIUM_REPO, Caller, ENGINES, missing, ok, PORTS_PER_ENGINE, type Engine } from "./harness.ts";
 import { ADMIN, CLOCK, PORT_BASE, PREFIX, standUp, type Row, type Stand } from "./stand.ts";
@@ -322,6 +325,95 @@ describe.skipIf(why !== null)(`Hearth's desk${why === null ? "" : ` — skipped:
           ok(await stand.staff.send("DELETE", `${stand.data("agents")}/${String(row["id"])}?confirm=true`));
         }
       }, 180_000);
+
+      it("runs a desk admin's setup through the setup port, as the sample works it out", async () => {
+        const roles = ok(await stand.staff.get<{ roles: { id: string; name: string; key?: string }[] }>("/api/v1/roles")).roles;
+        const admin = roles.find((r) => r.key === "helpdesk:admin" || /^desk admin$/i.test(r.name));
+        if (admin === undefined) throw new Error(`no desk admin role in ${JSON.stringify(roles.map((r) => [r.key, r.name]))}`);
+        await stand.server.setClock(CLOCK + 600_000);
+        const email = `admin.setup.${engine}@hearth-staff.dev`;
+        const invited = ok(await stand.staff.post<{ user?: { id: string }; id?: string; invite: { token: string } }>("/api/v1/users", { email, name: "Setup admin", roleIds: [admin.id] }), 201);
+        const userId = invited.user?.id ?? invited.id!;
+        const secret = password();
+        ok(await new Caller(stand.server.base, { origin: stand.server.base }).post("/api/v1/auth/password/reset", { token: invited.invite.token, newPassword: secret }));
+        const agent = ok(await stand.staff.post<{ data: Row }>(stand.data("agents"), { values: { user_id: userId, name: "Setup admin", active: true } }), 201).data;
+        await stand.server.setClock(CLOCK + 661_000);
+        const caller = new Caller(stand.server.base, { origin: stand.server.base });
+        await caller.signInToScreens(email, secret, "helpdesk");
+        const fetchAs = caller.fetchAs();
+        const surface = () => fetchAs("/apps/helpdesk/staff/surface-config.json").then((r) => r.json() as Promise<unknown>);
+        const config = await loadStaffDeskConfig((input, init) => fetchAs(String(input).endsWith("surface-config.json") ? "/apps/helpdesk/staff/surface-config.json" : input, init), "/");
+        // The story's moment, so the clocks and the report read as the sample's do.
+        await stand.server.setClock(CLOCK, true);
+        try {
+          const port = staffSetupPort(config!, fetchAs, surface, () => CLOCK);
+          const sample = sampleSetupPort({ viewer: "niamh" });
+
+          // Inboxes: the install's Support beside the sample's Returns; the held mail and its count.
+          expect((await port.inboxes()).map((i) => i.name).sort()).toEqual((await sample.inboxes()).map((i) => i.name).sort());
+          const held = await port.held();
+          expect(held.count).toBe((await sample.held()).count);
+
+          // A rule test reads as the sample's: the same team and the same rules, by name.
+          const [rules, sampleRules, teams, sampleTeams] = await Promise.all([port.rules(), sample.rules(), port.people(), sample.people()]);
+          const ruleNames = (ids: string[], list: { id: string; name: string }[]) => ids.map((id) => list.find((r) => r.id === id)?.name);
+          const teamName = (id: string | null, list: { id: string; name: string }[]) => list.find((t) => t.id === id)?.name ?? null;
+          const tested = await port.testRules("HH-3537");
+          const expected = await sample.testRules("HH-3537");
+          expect(teamName(tested?.team ?? null, teams.teams)).toBe(teamName(expected?.team ?? null, sampleTeams.teams));
+          expect(ruleNames(tested?.matched ?? [], rules)).toEqual(ruleNames(expected?.matched ?? [], sampleRules));
+          expect(await port.testRules("HH-9999")).toBeNull();
+
+          // A clock's working-out: the same days and minutes as the sample's.
+          const clock = await port.explainClock("HH-3459", "first");
+          const sampleClock = await sample.explainClock("HH-3459", "first");
+          expect(clock?.days.map((d) => [d.day, d.minutes])).toEqual(sampleClock?.days.map((d) => [d.day, d.minutes]));
+          expect([clock?.used, clock?.outcome]).toEqual([440, "met"]);
+
+          // The report, over the same 30 days.
+          const { from, to } = windowOf(CLOCK, 30);
+          const report = await port.report(from, to);
+          const sampleReport = await sample.report(from, to);
+          expect([report.figures.created, report.figures.solved, report.figures.firstReply.met, report.figures.firstReply.count, report.figures.rating.answers]).toEqual([
+            sampleReport.figures.created,
+            sampleReport.figures.solved,
+            sampleReport.figures.firstReply.met,
+            sampleReport.figures.firstReply.count,
+            sampleReport.figures.rating.answers,
+          ]);
+          expect(report.workload).toBeNull();
+
+          // Workload is the admin's switch; on, the report carries it.
+          expect((await port.saveSettings({ perPerson: true })).perPerson).toBe(true);
+          expect((await port.report(from, to)).workload).not.toBeNull();
+          expect((await port.saveSettings({ perPerson: false })).perPerson).toBe(false);
+
+          // Hours: a closed day typed and taken back.
+          const [set] = (await port.hoursSets()).filter((h) => h.teams.length > 0);
+          expect(set).toBeDefined();
+          const day = await port.addClosedDay(set!.id, "2027-02-17", "Stocktake");
+          expect((await port.closedDays(set!.id)).lines.map((c) => c.id)).toContain(day.id);
+          await port.removeClosedDay(day.id);
+          expect((await port.closedDays(set!.id)).lines.map((c) => c.id)).not.toContain(day.id);
+
+          // The rest reads: the status page, the look, and no legal card for a role without Adminium's legal right.
+          expect((await port.status()).components.length).toBe((await sample.status()).components.length);
+          expect((await port.settings()).look.look).toBe("hearth");
+          expect(await port.legalNeeds()).toBeNull();
+
+          // The records reads that sort newest first: the help centre's articles and misses, and a customer's requests.
+          const records = staffRecordsPort(config!, fetchAs, surface);
+          const sampleRecords = sampleRecordsPort({ viewer: "niamh" });
+          expect((await records.articles()).map((a) => a.title).sort()).toEqual((await sampleRecords.articles()).map((a) => a.title).sort());
+          expect((await records.misses()).length).toBe((await sampleRecords.misses()).length);
+          const customer = (await stand.rows("customers")).find((c) => c["name"] === "Ibrahim Yılmaz")!;
+          const sampleCustomer = (await sampleRecords.customers("Ibrahim", 0)).lines[0]!;
+          expect((await records.customer(String(customer["id"]))).requests.map((r) => r.code)).toEqual((await sampleRecords.customer(sampleCustomer.id)).requests.map((r) => r.code));
+        } finally {
+          await stand.server.setClock(CLOCK);
+          ok(await stand.staff.send("DELETE", `${stand.data("agents")}/${String(agent["id"])}?confirm=true`));
+        }
+      }, 300_000);
 
       it("takes a guest's request with a file, opens it at the confirm press, and serves its files and the help manual", async () => {
         const before = Object.fromEntries(await Promise.all(TABLES.map(async (t) => [t.ref, (await stand.rows(t.ref)).length] as const)));
