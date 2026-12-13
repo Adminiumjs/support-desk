@@ -87,6 +87,7 @@ import {
 } from "./ticket-store.ts";
 import { chipOf, STATE_TONE, type Chip, type Tone } from "./words.ts";
 
+const PREVIEW_TYPES = new Set(["image/jpeg", "image/png", "image/gif", "image/webp"]);
 const VIA = new Set(["email", "web", "portal", "chat", "staff"]);
 const AFTER: readonly HandState[] = ["open", "waiting", "on_hold", "solved"];
 
@@ -720,7 +721,8 @@ function Files({ m }: { m: TicketMessage }): ReactNode {
   return (
     <div className="tk-files">
       {m.files.map((f) => {
-        const picture = f.scan === "clean" && f.type.startsWith("image/");
+        // The server shows only a picture it read and wrote again (its `servedAs`); anything else is a download.
+        const picture = f.scan === "clean" && PREVIEW_TYPES.has(f.type);
         const href = `/api/v1/files/${encodeURIComponent(f.fileId)}/content`;
         if (picture) {
           return (
