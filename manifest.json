@@ -2377,6 +2377,277 @@
               "zh-CN": "通过网页表单接收请求",
               "zh-TW": "透過網頁表單接收請求"
             }
+          },
+          {
+            "ref": "logo",
+            "type": "text",
+            "maxLength": 500,
+            "label": {
+              "en-US": "Logo",
+              "de-DE": "Logo",
+              "fr-FR": "Logo",
+              "da-DK": "Logo",
+              "cs-CZ": "Logo",
+              "ar-EG": "الشعار",
+              "zh-CN": "标志",
+              "zh-TW": "標誌"
+            },
+            "nullable": true,
+            "semantic": "image"
+          },
+          {
+            "ref": "accent",
+            "type": "text",
+            "maxLength": 7,
+            "label": {
+              "en-US": "Accent colour",
+              "de-DE": "Akzentfarbe",
+              "fr-FR": "Couleur d’accent",
+              "da-DK": "Accentfarve",
+              "cs-CZ": "Barva zvýraznění",
+              "ar-EG": "لون التمييز",
+              "zh-CN": "强调色",
+              "zh-TW": "強調色"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "accent_dark",
+            "type": "text",
+            "maxLength": 7,
+            "label": {
+              "en-US": "Accent colour, dark theme",
+              "de-DE": "Akzentfarbe, dunkles Design",
+              "fr-FR": "Couleur d’accent, thème sombre",
+              "da-DK": "Accentfarve, mørkt tema",
+              "cs-CZ": "Barva zvýraznění, tmavý motiv",
+              "ar-EG": "لون التمييز، المظهر الداكن",
+              "zh-CN": "强调色（深色主题）",
+              "zh-TW": "強調色（深色主題）"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "look",
+            "type": "enum",
+            "enum": [
+              "hearth",
+              "editorial",
+              "lantern"
+            ],
+            "label": {
+              "en-US": "Look",
+              "de-DE": "Aussehen",
+              "fr-FR": "Apparence",
+              "da-DK": "Udseende",
+              "cs-CZ": "Vzhled",
+              "ar-EG": "المظهر",
+              "zh-CN": "外观",
+              "zh-TW": "外觀"
+            },
+            "nullable": true,
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "hearth": {
+                    "en-US": "Front Desk",
+                    "de-DE": "Front Desk",
+                    "fr-FR": "Front Desk",
+                    "da-DK": "Front Desk",
+                    "cs-CZ": "Front Desk",
+                    "ar-EG": "Front Desk",
+                    "zh-CN": "Front Desk",
+                    "zh-TW": "Front Desk"
+                  },
+                  "editorial": {
+                    "en-US": "Editorial",
+                    "de-DE": "Editorial",
+                    "fr-FR": "Editorial",
+                    "da-DK": "Editorial",
+                    "cs-CZ": "Editorial",
+                    "ar-EG": "Editorial",
+                    "zh-CN": "Editorial",
+                    "zh-TW": "Editorial"
+                  },
+                  "lantern": {
+                    "en-US": "Lantern",
+                    "de-DE": "Lantern",
+                    "fr-FR": "Lantern",
+                    "da-DK": "Lantern",
+                    "cs-CZ": "Lantern",
+                    "ar-EG": "Lantern",
+                    "zh-CN": "Lantern",
+                    "zh-TW": "Lantern"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "ref": "shape",
+            "type": "enum",
+            "enum": [
+              "square",
+              "soft",
+              "round"
+            ],
+            "label": {
+              "en-US": "Corners",
+              "de-DE": "Ecken",
+              "fr-FR": "Coins",
+              "da-DK": "Hjørner",
+              "cs-CZ": "Rohy",
+              "ar-EG": "الزوايا",
+              "zh-CN": "圆角",
+              "zh-TW": "圓角"
+            },
+            "nullable": true,
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "square": {
+                    "en-US": "Square",
+                    "de-DE": "Eckig",
+                    "fr-FR": "Carrés",
+                    "da-DK": "Kantede",
+                    "cs-CZ": "Hranaté",
+                    "ar-EG": "حادة",
+                    "zh-CN": "直角",
+                    "zh-TW": "直角"
+                  },
+                  "soft": {
+                    "en-US": "Soft",
+                    "de-DE": "Weich",
+                    "fr-FR": "Doux",
+                    "da-DK": "Bløde",
+                    "cs-CZ": "Jemné",
+                    "ar-EG": "ناعمة",
+                    "zh-CN": "柔和",
+                    "zh-TW": "柔和"
+                  },
+                  "round": {
+                    "en-US": "Round",
+                    "de-DE": "Runde",
+                    "fr-FR": "Tour",
+                    "da-DK": "Runde",
+                    "cs-CZ": "Kolo",
+                    "ar-EG": "الجولة",
+                    "zh-CN": "轮次",
+                    "zh-TW": "輪次"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "ref": "heading_face",
+            "type": "text",
+            "maxLength": 60,
+            "label": {
+              "en-US": "Heading face",
+              "de-DE": "Schrift für Überschriften",
+              "fr-FR": "Police des titres",
+              "da-DK": "Skrift til overskrifter",
+              "cs-CZ": "Písmo nadpisů",
+              "ar-EG": "خط العناوين",
+              "zh-CN": "标题字体",
+              "zh-TW": "標題字型"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "text_face",
+            "type": "text",
+            "maxLength": 60,
+            "label": {
+              "en-US": "Text face",
+              "de-DE": "Schrift für Text",
+              "fr-FR": "Police du texte",
+              "da-DK": "Skrift til tekst",
+              "cs-CZ": "Písmo textu",
+              "ar-EG": "خط النص",
+              "zh-CN": "正文字体",
+              "zh-TW": "內文字型"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "announcement",
+            "type": "text",
+            "maxLength": 200,
+            "label": {
+              "en-US": "Announcement",
+              "de-DE": "Hinweis",
+              "fr-FR": "Annonce",
+              "da-DK": "Meddelelse",
+              "cs-CZ": "Oznámení",
+              "ar-EG": "إعلان",
+              "zh-CN": "公告",
+              "zh-TW": "公告"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "announcement_link",
+            "type": "text",
+            "maxLength": 500,
+            "label": {
+              "en-US": "Announcement link",
+              "de-DE": "Link im Hinweis",
+              "fr-FR": "Lien de l’annonce",
+              "da-DK": "Link i meddelelsen",
+              "cs-CZ": "Odkaz v oznámení",
+              "ar-EG": "رابط الإعلان",
+              "zh-CN": "公告链接",
+              "zh-TW": "公告連結"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "announcement_link_label",
+            "type": "text",
+            "maxLength": 60,
+            "label": {
+              "en-US": "Announcement link words",
+              "de-DE": "Linktext im Hinweis",
+              "fr-FR": "Texte du lien de l’annonce",
+              "da-DK": "Linktekst i meddelelsen",
+              "cs-CZ": "Text odkazu v oznámení",
+              "ar-EG": "نص رابط الإعلان",
+              "zh-CN": "公告链接文字",
+              "zh-TW": "公告連結文字"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "accessibility",
+            "type": "text",
+            "label": {
+              "en-US": "Accessibility statement",
+              "de-DE": "Erklärung zur Barrierefreiheit",
+              "fr-FR": "Déclaration d’accessibilité",
+              "da-DK": "Tilgængelighedserklæring",
+              "cs-CZ": "Prohlášení o přístupnosti",
+              "ar-EG": "بيان إمكانية الوصول",
+              "zh-CN": "无障碍声明",
+              "zh-TW": "無障礙聲明"
+            },
+            "nullable": true
+          },
+          {
+            "ref": "accessibility_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Accessibility statement updated",
+              "de-DE": "Erklärung zur Barrierefreiheit aktualisiert",
+              "fr-FR": "Déclaration d’accessibilité mise à jour",
+              "da-DK": "Tilgængelighedserklæring opdateret",
+              "cs-CZ": "Prohlášení o přístupnosti aktualizováno",
+              "ar-EG": "تاريخ تحديث بيان إمكانية الوصول",
+              "zh-CN": "无障碍声明更新时间",
+              "zh-TW": "無障礙聲明更新時間"
+            },
+            "nullable": true
           }
         ]
       },
@@ -10329,7 +10600,19 @@
         "status_on",
         "web_form_on",
         "ratings_on",
-        "reopen_days"
+        "reopen_days",
+        "logo",
+        "accent",
+        "accent_dark",
+        "look",
+        "shape",
+        "heading_face",
+        "text_face",
+        "announcement",
+        "announcement_link",
+        "announcement_link_label",
+        "accessibility",
+        "accessibility_at"
       ]
     },
     {

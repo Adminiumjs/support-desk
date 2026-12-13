@@ -600,6 +600,25 @@ const deskSettings: Table = {
     bool("status_on", "Show the service status page", false),
     bool("kb_on", "Show the help centre", true),
     bool("web_form_on", "Take requests from the web form", true),
+    // ── how the help centre looks (tokens only: no look reaches the desk) ──
+    // The business's logo beside its name in the help centre's header.
+    text("logo", 500, "Logo", { ...opt, semantic: "image" }),
+    // The owner's accent, held to AA on every ground by the page: a colour that would not read is moved until it does.
+    text("accent", 7, "Accent colour", opt),
+    text("accent_dark", 7, "Accent colour, dark theme", opt),
+    // The built-in look the help centre wears; empty is Front Desk.
+    choice("look", "Look", { hearth: "Front Desk", editorial: "Editorial", lantern: "Lantern" }, opt),
+    // Corners and faces, from the look's own list; empty keeps the look's.
+    choice("shape", "Corners", { square: "Square", soft: "Soft", round: "Round" }, opt),
+    text("heading_face", 60, "Heading face", opt),
+    text("text_face", 60, "Text face", opt),
+    // The owner's one line above the header: empty draws nothing. Its link goes to a help centre page or a checked https: or mailto: address.
+    text("announcement", 200, "Announcement", opt),
+    text("announcement_link", 500, "Announcement link", opt),
+    text("announcement_link_label", 60, "Announcement link words", opt),
+    // The accessibility statement, the app's own page: small Markdown, hidden and not linked while empty.
+    prose("accessibility", "Accessibility statement", opt),
+    at("accessibility_at", "Accessibility statement updated", opt),
   ],
 };
 
