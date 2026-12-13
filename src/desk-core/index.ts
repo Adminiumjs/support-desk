@@ -15,3 +15,4 @@ export * from './clock.ts';
 export * from './report.ts';
 export * from './mail.ts';
 export * from './route.ts';
+export * from './staff.ts';
