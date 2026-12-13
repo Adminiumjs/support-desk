@@ -65,6 +65,8 @@ describe.skipIf(why !== null)(`Hearth's desk${why === null ? "" : ` — skipped:
       let stand: Stand;
       /** The rows the customer's own requests added, which the sample's removal keeps. */
       const theirs: Record<string, number> = {};
+      /** The guest's opened request and the form's client, for the desk's verbs once the sample is gone. */
+      let live: { guest: DeskClient; code: string; topic: string; port: ReturnType<typeof staffDeskPort> } | null = null;
 
       beforeAll(async () => {
         stand = await standUp(engine as Engine, PORT_BASE + 10 + index * PORTS_PER_ENGINE, "desk");
@@ -326,6 +328,7 @@ describe.skipIf(why !== null)(`Hearth's desk${why === null ? "" : ` — skipped:
         const now = Object.fromEntries(await Promise.all(TABLES.map(async (t) => [t.ref, (await stand.rows(t.ref)).length] as const)));
         for (const t of TABLES) if (now[t.ref]! !== before[t.ref]!) theirs[t.ref] = now[t.ref]! - before[t.ref]!;
         expect(theirs["tickets"]).toBe(1);
+        live = { guest, code: opened!.code, topic: String(topic["id"]), port: staffPort };
       }, 300_000);
 
       it("removes the sample and leaves only the starting rows", async () => {
@@ -334,6 +337,87 @@ describe.skipIf(why !== null)(`Hearth's desk${why === null ? "" : ` — skipped:
         expect(removed.kept).toBe(0);
         const counts = Object.fromEntries(await Promise.all(TABLES.map(async (t) => [t.ref, (await stand.rows(t.ref)).length] as const)));
         expect(counts).toEqual(Object.fromEntries(TABLES.map((t) => [t.ref, seeded(t.ref) + (theirs[t.ref] ?? 0)])));
+      }, 300_000);
+
+      it("works the guest's request live through the desk's port: Cc, spam and not spam, the ask to confirm, merge, split and follow-up", async () => {
+        expect(live, "the guest's request").not.toBeNull();
+        // The admin's port the guest's request was read with: one more sign-in would meet the login limit.
+        const { guest, code, port } = live!;
+        // The rate windows the earlier steps spent, passed: the clock stays stopped, so the ask's ten minutes are exact.
+        await stand.server.setClock(CLOCK + 30 * 60_000, true);
+        const ticket = (await port.ticket(code)).ticket;
+        const id = ticket.id;
+        expect(ticket.spamAt).toBeNull();
+
+        // A Cc, at once; never a malformed address or the ticket's own.
+        await expect(port.cc(id, { add: [{ address: "not an address", name: null }], keep: [], remove: [] })).rejects.toMatchObject({ code: "DESK_CC_ADDRESS" });
+        await expect(port.cc(id, { add: [{ address: "Ruth.Keller@example.net", name: null }], keep: [], remove: [] })).rejects.toMatchObject({ code: "DESK_CC_TICKET_ADDRESS" });
+        const people = await port.cc(id, { add: [{ address: "office@keller.example", name: "Keller office" }], keep: [], remove: [] });
+        expect(people.map((p) => [p.address, p.name, p.state])).toEqual([["office@keller.example", "Keller office", "kept"]]);
+        expect((await port.ticket(code)).people.map((p) => p.address)).toEqual(["office@keller.example"]);
+        expect(await port.cc(id, { add: [], keep: [], remove: [people[0]!.id] })).toEqual([]);
+
+        // Marked as spam: out of the queue, every other verb refused, then let back in with its sender always allowed.
+        await port.spam(id);
+        const marked = await port.ticket(code);
+        expect(marked.ticket.spamAt).not.toBeNull();
+        expect((await port.queue("all", {}, null)).lines.some((l) => l.id === id)).toBe(false);
+        await expect(port.spam(id)).rejects.toMatchObject({ code: "DESK_TICKET_SPAM" });
+        await expect(port.cc(id, { add: [{ address: "office@keller.example", name: null }], keep: [], remove: [] })).rejects.toMatchObject({ code: "DESK_TICKET_SPAM" });
+        await expect(port.split(id, [marked.messages.filter((m) => m.side === "customer").at(-1)!.id], null)).rejects.toMatchObject({ code: "DESK_TICKET_SPAM" });
+        await expect(port.followUp(id)).rejects.toMatchObject({ code: "DESK_TICKET_SPAM" });
+        await port.notSpam(id, true);
+        const back = await port.ticket(code);
+        expect(back.ticket.spamAt).toBeNull();
+        expect(back.events.filter((e) => e.kind === "released").at(-1)?.data).toMatchObject({ reason: "spam", allowed: true });
+        expect((await stand.rows(DESK_TABLES.held)).filter((h) => String(h["ticket_id"]) === id).map((h) => h["state"])).toEqual(["allowed"]);
+        await expect(port.notSpam(id, false)).rejects.toMatchObject({ code: "DESK_TICKET_NOT_SPAM" });
+
+        // The ask to confirm: never a confirmed address; a request still waiting gets the mail, once in ten minutes.
+        await expect(port.confirmAsk(id)).rejects.toMatchObject({ code: "DESK_ADDRESS_CONFIRMED" });
+        const again = await guest.desk.send({ subject: "And the hallway one", body: "The hallway thermostat does the same.", name: "Ruth Keller", email: "ruth.keller@example.net", topicId: live!.topic, retryKey: "contract-guest-form-0002" });
+        expect(again).toMatchObject({ ok: true });
+        const second = (await stand.rows("tickets")).find((t) => t["email"] === "ruth.keller@example.net" && t["code"] !== code)!;
+        expect(second, "the second request").toBeDefined();
+        const secondId = String(second["id"]);
+        const mailsTo = async () => ((await (await fetch(`${stand.server.sink}/messages`)).json()) as { to?: unknown; text?: string; html?: string }[]).filter((m) => JSON.stringify(m.to ?? "").includes("ruth.keller@example.net"));
+        const sentBefore = (await mailsTo()).length;
+        if (second["address_state"] !== "confirmed") {
+          const asked = await port.confirmAsk(secondId);
+          expect(asked.againAt).toBe(CLOCK + 30 * 60_000 + 10 * 60_000);
+          await expect(port.confirmAsk(secondId)).rejects.toMatchObject({ code: "DESK_ASKED_JUST_NOW" });
+          expect((await port.ticket(String(second["code"]))).events.some((e) => e.kind === "link" && e.data["by"] === "confirm-ask")).toBe(true);
+          let token: string | undefined;
+          for (let tries = 0; tries < 60 && token === undefined; tries += 1) {
+            const mine = await mailsTo();
+            if (mine.length > sentBefore) token = [...mine.slice(sentBefore).map((m) => `${m.text ?? ""} ${m.html ?? ""}`).join(" ").matchAll(/\/confirm#([A-Za-z0-9_-]{16,})/g)].at(-1)?.[1];
+            if (token === undefined) await new Promise((r) => setTimeout(r, 500));
+          }
+          expect(token, "the asked-for confirm mail").toBeDefined();
+          expect((await guest.desk.confirmAndOpen(token!))?.request).toMatchObject({ code: second["code"] });
+        }
+
+        // The customer's other request, beside each; then merge the second into the first, and undo it.
+        expect((await port.ticket(String(second["code"]))).past.map((p) => p.code)).toContain(code);
+        const candidates = await port.mergeCandidates(secondId);
+        expect(candidates.map((c) => c.code)).toContain(code);
+        await port.merge(secondId, id);
+        expect((await port.ticket(String(second["code"]))).ticket.mergedInto).toEqual({ id, code });
+        expect((await port.ticket(code)).messages.length).toBeGreaterThan(back.messages.length);
+        await expect(port.followUp(secondId)).rejects.toMatchObject({ code: "DESK_TICKET_MERGED" });
+        await port.unmerge(secondId);
+        expect((await port.ticket(String(second["code"]))).ticket.mergedInto).toBeNull();
+        expect((await port.ticket(code)).messages.length).toBe(back.messages.length);
+
+        // Split the guest's later message off into a ticket of its own; a follow-up waits for the ticket to close.
+        const customer = back.messages.filter((m) => m.side === "customer");
+        expect(customer.length).toBe(2);
+        await expect(port.split(id, customer.map((m) => m.id), null)).rejects.toMatchObject({ code: "DESK_SPLIT_ALL" });
+        const made = await port.split(id, [customer[1]!.id], "The schedule screen");
+        const fresh = await port.ticket(made.code);
+        expect(fresh.ticket.subject).toBe("The schedule screen");
+        expect(fresh.messages.filter((m) => m.side === "customer").map((m) => m.body)).toEqual([customer[1]!.body]);
+        await expect(port.followUp(id)).rejects.toMatchObject({ code: "DESK_NOT_CLOSED" });
       }, 300_000);
     });
   });
