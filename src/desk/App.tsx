@@ -13,7 +13,11 @@ import { Dialogs, Toast } from "./Dialogs.tsx";
 import { useDeskI18n } from "./i18n.tsx";
 import { useNavGroups } from "./nav.tsx";
 import type { Line, SearchHit } from "./port.ts";
+import { CustomersSection } from "./Customers.tsx";
+import { KnowledgeSection } from "./Knowledge.tsx";
 import { Queue } from "./Queue.tsx";
+import { useRecords } from "./records-store.ts";
+import { RepliesSection } from "./Replies.tsx";
 import { TicketScreen, useTicketTitle } from "./Ticket.tsx";
 import { ticketActions } from "./ticket-read.ts";
 import { closeTicketDialog, openTicketDialog, useTicket } from "./ticket-store.ts";
@@ -43,9 +47,12 @@ export function DeskApp(): ReactNode {
   const counted = s.status === "ready" && s.counts !== null;
   const ticketTitle = useTicketTitle();
   const onTicket = s.route.screen === "ticket" && ticketTitle !== null && useTicket.getState().code === s.route.code;
-  const title = s.route.screen === "ticket" ? (onTicket ? ticketTitle.title : s.route.code) : t(SECTION_LABEL[section]);
+  const heading = useRecords();
+  const onRecords = s.route.screen === "section" && heading.title !== null;
+  const title = s.route.screen === "ticket" ? (onTicket ? ticketTitle.title : s.route.code) : onRecords ? heading.title! : t(SECTION_LABEL[section]);
   const sub =
-    s.route.screen === "ticket" ? (onTicket ? ticketTitle.sub : "") : s.route.screen !== "queue" ? "" : counted ? (teams === "" ? t("queueSubAll", {}, s.counts!.all) : t("queueSub", { teams }, s.counts!.all)) : teams;
+    s.route.screen === "ticket" ? (onTicket ? ticketTitle.sub : "") : onRecords ? heading.sub : s.route.screen !== "queue" ? "" : counted ? (teams === "" ? t("queueSubAll", {}, s.counts!.all) : t("queueSub", { teams }, s.counts!.all)) : teams;
+  const routeKey = s.route.screen === "section" ? [s.route.section, ...(s.route.path ?? [])].join("/") : s.route.screen;
 
   if (s.ready && s.me !== null && !s.me.works && section === "queue" && s.route.screen === "queue") return <NoDesk />;
 
@@ -112,10 +119,10 @@ export function DeskApp(): ReactNode {
         </header>
         <div>{phoneSearch && <PhoneSearch />}</div>
 
-        <main id="dk-main" className={s.route.screen === "ticket" ? "screen on-ticket" : "screen"} tabIndex={-1} key={s.route.screen === "section" ? s.route.section : s.route.screen}>
+        <main id="dk-main" className={s.route.screen === "ticket" ? "screen on-ticket" : "screen"} tabIndex={-1} key={routeKey}>
           {s.route.screen === "queue" && <Queue />}
           {s.route.screen === "ticket" && <TicketScreen code={s.route.code} />}
-          {s.route.screen === "section" && <Soon />}
+          {s.route.screen === "section" && <SectionScreen route={s.route} />}
         </main>
 
         <nav className="bottom" aria-label={t("mainNav")}>
@@ -195,7 +202,7 @@ const openHit = (hit: SearchHit): void => {
     const line = useDesk.getState().lines.find((l) => l.id === hit.id);
     if (line !== undefined) openTicket(line);
     else go({ screen: "ticket", code: hit.meta, id: hit.id });
-  } else go({ screen: "section", section: "customers" });
+  } else go({ screen: "section", section: "customers", path: [hit.id] });
 };
 
 function SearchBox(): ReactNode {
@@ -276,6 +283,14 @@ function PhoneSearch(): ReactNode {
       {hits !== null && hits.length === 0 && <span className="search-none">{t("searchNone")}</span>}
     </div>
   );
+}
+
+function SectionScreen({ route }: { route: Extract<Route, { screen: "section" }> }): ReactNode {
+  const path = route.path ?? [];
+  if (route.section === "customers") return <CustomersSection path={path} />;
+  if (route.section === "kb") return <KnowledgeSection path={path} />;
+  if (route.section === "replies") return <RepliesSection path={path} />;
+  return <Soon />;
 }
 
 function Soon(): ReactNode {

@@ -17,6 +17,9 @@ import { isLocaleTag } from "../i18n/locales.ts";
 import { DeskApp } from "./App.tsx";
 import { DeskI18nProvider } from "./i18n.tsx";
 import { LostReply, type DeskPort } from "./port.ts";
+import { sampleRecordsPort } from "./records-sample.ts";
+import { staffRecordsPort } from "./records-staff.ts";
+import { setRecordsPort, unreachableRecords } from "./records-store.ts";
 import { sampleDeskPort } from "./sample-port.ts";
 import { loadStaffDeskConfig, staffDeskPort } from "./staff-port.ts";
 import { bootDeskStore, useDesk, type Route } from "./store.ts";
@@ -56,9 +59,12 @@ function unreachablePort(): DeskPort {
 /** Where the address says the reader is: the queue, a ticket (`tickets/HH-3512`), or a section. */
 export function routeOf(pathname: string, base: string): Route {
   const rest = pathname.startsWith(base) ? pathname.slice(base.length) : pathname.replace(/^\//, "");
-  const [first, second] = rest.split("/").filter((p) => p !== "");
+  const [first, second, ...more] = rest.split("/").filter((p) => p !== "");
   if (first === "tickets" && second !== undefined) return { screen: "ticket", code: decodeURIComponent(second), id: "" };
-  if (first === "customers" || first === "kb" || first === "replies" || first === "inboxes" || first === "targets" || first === "reports") return { screen: "section", section: first };
+  if (first === "customers" || first === "kb" || first === "replies" || first === "inboxes" || first === "targets" || first === "reports") {
+    const path = (second === undefined ? [] : [second, ...more]).map((p) => decodeURIComponent(p));
+    return path.length === 0 ? { screen: "section", section: first } : { screen: "section", section: first, path };
+  }
   return { screen: "queue" };
 }
 
@@ -69,12 +75,14 @@ export async function bootDeskApp(mode: { hosted: boolean; demo: boolean }): Pro
   if (mode.demo) {
     const state = search.get("state");
     port = sampleDeskPort({ viewer: search.get("viewer") ?? "tunde", offline: state === "offline", delay: state === "loading" ? 3_600_000 : 0 });
+    setRecordsPort(sampleRecordsPort({ viewer: search.get("viewer") ?? "tunde", offline: state === "offline" }));
     const theme = search.get("theme");
     if (theme === "dark" || theme === "light") document.documentElement.setAttribute("data-theme", theme);
     locale = search.get("lang");
   } else {
     const config = mode.hosted ? await loadStaffDeskConfig() : null;
     port = config === null ? unreachablePort() : staffDeskPort(config);
+    setRecordsPort(config === null ? unreachableRecords() : staffRecordsPort(config));
     locale = config?.locale ?? null;
   }
   const base = import.meta.env.BASE_URL.endsWith("/") ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;

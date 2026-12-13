@@ -3,87 +3,17 @@
  * with Tip and Heads-up callouts), its downloads, "Was this helpful?" and
  * the related articles. A topic or article that isn't there says so.
  */
-import { ArrowLeft, ChevronRight, Download, FileText, Lightbulb, SearchX, ThumbsDown, ThumbsUp, TriangleAlert } from "lucide-react";
-import { Fragment, useState } from "react";
+import { ArrowLeft, ChevronRight, Download, FileText, SearchX, ThumbsDown, ThumbsUp } from "lucide-react";
+import { useState } from "react";
 
 import { articleRoute, articlesIn, categoryOf, useHelpData } from "../data.tsx";
 import { useHelpI18n } from "../i18n.tsx";
-import { articleBlocks, readMinutes, snippetOf, type Block, type Inline } from "../markdown.ts";
+import { ArticleBlocks } from "../article-blocks.tsx";
+import { articleBlocks, readMinutes, snippetOf } from "../markdown.ts";
 import type { Article as ArticleRow, ArticleFile } from "../port.ts";
 import { emptyDraft, go, useHelp, usePort } from "../store.ts";
 import { Go, Tile, useFocusHeading, useLoad } from "../ui.tsx";
 import { SearchBox } from "./Home.tsx";
-
-function Words({ parts }: { parts: Inline[] }) {
-  return (
-    <>
-      {parts.map((p, i) =>
-        p.kind === "link" ? (
-          <a key={i} href={p.href} rel="noopener noreferrer" target={p.href.startsWith("http") ? "_blank" : undefined}>
-            {p.text}
-          </a>
-        ) : (
-          <Fragment key={i}>{p.text.replace(/\*\*([^*]+)\*\*/g, "$1")}</Fragment>
-        ),
-      )}
-    </>
-  );
-}
-
-function Blocks({ blocks }: { blocks: Block[] }) {
-  const { t } = useHelpI18n();
-  return (
-    <div className="prose">
-      {blocks.map((b, i) => {
-        switch (b.kind) {
-          case "heading":
-            return b.level <= 2 ? <h2 key={i}>{b.text}</h2> : <h3 key={i}>{b.text}</h3>;
-          case "para":
-            return (
-              <p key={i}>
-                <Words parts={b.text} />
-              </p>
-            );
-          case "list":
-            return b.ordered ? (
-              <ol key={i}>
-                {b.items.map((it, n) => (
-                  <li key={n}>
-                    <span className="num" aria-hidden="true">
-                      {n + 1}
-                    </span>
-                    <span className="txt">
-                      <Words parts={it} />
-                    </span>
-                  </li>
-                ))}
-              </ol>
-            ) : (
-              <ul key={i}>
-                {b.items.map((it, n) => (
-                  <li key={n}>
-                    <Words parts={it} />
-                  </li>
-                ))}
-              </ul>
-            );
-          case "callout":
-            return (
-              <div key={i} role="note" className={`callout ${b.tone}`}>
-                <span>{b.tone === "tip" ? <Lightbulb size={19} aria-hidden="true" /> : <TriangleAlert size={19} aria-hidden="true" />}</span>
-                <div>
-                  <span className="label">{b.tone === "tip" ? t("tip") : t("headsUp")}</span>
-                  <span className="txt">
-                    <Words parts={b.text} />
-                  </span>
-                </div>
-              </div>
-            );
-        }
-      })}
-    </div>
-  );
-}
 
 function Gone() {
   const { t } = useHelpI18n();
@@ -285,7 +215,7 @@ export function ArticlePage({ slug }: { slug: string }) {
         {updated === null ? null : <span>{t("updated", { date: date(updated) })}</span>}
         <span>{t("readTime", {}, readMinutes(article.body))}</span>
       </div>
-      <Blocks blocks={articleBlocks(article.body)} />
+      <ArticleBlocks blocks={articleBlocks(article.body)} labels={{ tip: t("tip"), warning: t("headsUp") }} />
       <Downloads article={article} />
       <Helpful key={article.id} article={article} />
       {related.length === 0 ? null : (

@@ -391,5 +391,6 @@
   "Waiting for an agent": "等待客服確認",
   "Ticket number": "工單編號",
   "Sender not proved": "寄件者未驗證",
-  "Too large to read": "太大，無法讀取"
+  "Too large to read": "太大，無法讀取",
+  "Phone": "電話"
 }

@@ -18,7 +18,10 @@
  * ticket changes only through the desk door, and what only some staff may do
  * there is a desk right (`desk:@:<right>`), never a table grant.
  *
- * Export and erase stay with whoever holds Adminium's own privacy rights.
+ * Export and erase stay with Adminium's own privacy right (`privacy:@:people`).
+ * Adminium refuses it on a role that never opens the dashboard, so no desk
+ * role carries it yet: the desk's Export and Erase show only to a person the
+ * desk's own answer says holds it.
  */
 import { titles } from "./labels.ts";
 import { TABLES, TEAM_REACH_TABLES } from "./tables.ts";
@@ -72,16 +75,26 @@ const AGENT_GRANTS = [
   ...grant("saved_views", "read", "create", "update", "delete"),
 ];
 
+/** A person's own saved replies and the shared ones: never another person's personal one. */
+const SHARED_OR_OWN = [{ reach: "own" }, { reach: "all", while: { column: "scope", in: ["shared"] } }];
+const REPLY_FIELDS = ["name", "body", "set_state", "set_priority", "set_assignee_id", "set_team_id", "add_tag_id", "active"];
+
 const agentLimits = {
   ...teamRead,
-  macros: { rows: { read: [{ reach: "own" }, { reach: "all", while: { column: "scope", in: ["shared"] } }], update: OWN, delete: OWN }, creatable: ["name", "body", "scope", "owner_user_id", "set_state", "set_priority", "set_assignee_id", "set_team_id", "add_tag_id", "active"], creatableValues: { scope: ["personal"] }, writable: ["name", "body", "set_state", "set_priority", "set_assignee_id", "set_team_id", "add_tag_id", "active"] },
+  macros: { rows: { read: SHARED_OR_OWN, update: OWN, delete: OWN }, creatable: ["scope", "owner_user_id", ...REPLY_FIELDS], creatableValues: { scope: ["personal"] }, writable: REPLY_FIELDS },
   saved_views: ownRows,
+};
+
+/** A lead also writes the shared ones (the server asks the desk's macros right for each such write). */
+const leadLimits = {
+  ...agentLimits,
+  macros: { rows: { read: SHARED_OR_OWN, update: SHARED_OR_OWN, delete: SHARED_OR_OWN }, creatable: ["scope", "owner_user_id", ...REPLY_FIELDS], writable: ["scope", "owner_user_id", ...REPLY_FIELDS] },
 };
 
 export const ROLES = [
   role("agent", "Agent", AGENT_GRANTS, { limits: agentLimits, tables: CHAT_TABLES }),
   role("lead", "Team lead", [...AGENT_GRANTS, ...desk("assign", "merge", "release", "macros", "reports"), ...reads("held_mail", "ticket_merge_moves")], {
-    limits: { ...agentLimits },
+    limits: leadLimits,
     tables: CHAT_TABLES,
   }),
   role("knowledge", "Knowledge editor", [...edits(...KB), ...reads("products"), ...grant("kb_misses", "read")]),

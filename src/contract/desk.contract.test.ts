@@ -22,6 +22,8 @@ import { FIRST_AT_RISK, QUEUES, REPORTS, TEAMS_90, TOPICS_90 } from "../sample/e
 import { OVERVIEW_LAYOUT } from "../manifest/overview.ts";
 import { SEEDS } from "../manifest/seeds.ts";
 import { loadStaffDeskConfig, staffDeskPort } from "../desk/staff-port.ts";
+import type { ReplyInput } from "../desk/records-port.ts";
+import { staffRecordsPort } from "../desk/records-staff.ts";
 import { DESK_TABLES, TABLES, TEAM_REACH_TABLES } from "../manifest/tables.ts";
 import { ADMINIUM_REPO, Caller, ENGINES, missing, ok, PORTS_PER_ENGINE, type Engine } from "./harness.ts";
 import { CLOCK, PORT_BASE, PREFIX, standUp, type Row, type Stand } from "./stand.ts";
@@ -251,6 +253,72 @@ describe.skipIf(why !== null)(`Hearth's desk${why === null ? "" : ` — skipped:
         // The desk's own rows, not the sample's: taken away again, so the sample's removal is read alone.
         ok(await stand.staff.send("DELETE", `${stand.data("team_members")}/${String(member["id"])}?confirm=true`));
         ok(await stand.staff.send("DELETE", `${stand.data("agents")}/${String(agent["id"])}?confirm=true`));
+      }, 180_000);
+
+      it("lets a lead write the shared saved replies and an agent only their own, through the records port", async () => {
+        const roles = ok(await stand.staff.get<{ roles: { id: string; name: string; key?: string }[] }>("/api/v1/roles")).roles;
+        const NAMES = { agent: /^agent$/i, lead: /^team lead$/i };
+        const roleOf = (slug: "agent" | "lead") => {
+          const found = roles.find((r) => r.key === `helpdesk:${slug}` || NAMES[slug].test(r.name));
+          if (found === undefined) throw new Error(`no ${slug} role in ${JSON.stringify(roles.map((r) => [r.key, r.name]))}`);
+          return found;
+        };
+        const care = (await stand.rows("teams")).find((t) => t["name"] === "Customer care")!;
+        const made: { member: Row; agent: Row }[] = [];
+        /** A desk person with a role, signed in to the screens, and the records port they read with. */
+        const person = async (slug: "agent" | "lead", at: number) => {
+          await stand.server.setClock(CLOCK + at);
+          const email = `${slug}.records.${engine}@hearth-staff.dev`;
+          const invited = ok(await stand.staff.post<{ user?: { id: string }; id?: string; invite: { token: string } }>("/api/v1/users", { email, name: `Records ${slug}`, roleIds: [roleOf(slug).id] }), 201);
+          const userId = invited.user?.id ?? invited.id!;
+          const secret = password();
+          ok(await new Caller(stand.server.base, { origin: stand.server.base }).post("/api/v1/auth/password/reset", { token: invited.invite.token, newPassword: secret }));
+          const agent = ok(await stand.staff.post<{ data: Row }>(stand.data("agents"), { values: { user_id: userId, name: `Records ${slug}`, active: true } }), 201).data;
+          const member = ok(await stand.staff.post<{ data: Row }>(stand.data("team_members"), { values: { team_id: care["id"], agent_id: agent["id"], lead: slug === "lead" } }), 201).data;
+          made.push({ member, agent });
+          await stand.server.setClock(CLOCK + at + 61_000);
+          const caller = new Caller(stand.server.base, { origin: stand.server.base });
+          await caller.signInToScreens(email, secret, "helpdesk");
+          const fetchAs = caller.fetchAs();
+          const surface = () => fetchAs("/apps/helpdesk/staff/surface-config.json").then((r) => r.json() as Promise<unknown>);
+          const config = await loadStaffDeskConfig((input, init) => fetchAs(String(input).endsWith("surface-config.json") ? "/apps/helpdesk/staff/surface-config.json" : input, init), "/");
+          return { userId, agentId: String(agent["id"]), port: staffRecordsPort(config!, fetchAs, surface) };
+        };
+        const reply = (scope: "shared" | "personal", name: string): ReplyInput => ({ name, body: "Thanks {{customer.first_name}}.", scope, active: true, actions: { state: "waiting", priority: null, assignee: null, team: null, tag: null } });
+        const refusal = (p: Promise<unknown>) => p.then(() => 0, (e: unknown) => (e as { status?: number }).status ?? -1);
+
+        const agent = await person("agent", 200_000);
+        const lead = await person("lead", 400_000);
+        // Neither holds the privacy right or writes the help centre.
+        expect(await agent.port.may()).toEqual({ privacy: false, kb: false });
+        expect(await lead.port.may()).toEqual({ privacy: false, kb: false });
+
+        // An agent: their own personal reply, owned by them; a shared one refused.
+        const own = await agent.port.saveReply(null, reply("personal", "Agent's own"));
+        expect(own).toMatchObject({ scope: "personal", ownerAgentId: agent.agentId, actions: { state: "waiting" } });
+        expect([403, 422]).toContain(await refusal(agent.port.saveReply(null, reply("shared", "Agent's shared"))));
+        const shared = (await agent.port.replies()).find((r) => r.scope === "shared")!;
+        expect(shared).toBeDefined();
+        expect([403, 404]).toContain(await refusal(agent.port.saveReply(shared.id, { ...reply("shared", shared.name), body: "Changed" })));
+
+        // A lead: a shared one written, changed, made their own and removed; never the agent's own.
+        const theirs = await lead.port.saveReply(null, reply("shared", "Lead's shared"));
+        expect(theirs).toMatchObject({ scope: "shared" });
+        expect((await agent.port.replies()).map((r) => r.id)).toContain(theirs.id);
+        const changed = await lead.port.saveReply(theirs.id, { ...reply("shared", "Lead's shared"), body: "Changed" });
+        expect(changed.body).toBe("Changed");
+        const kept = await lead.port.saveReply(theirs.id, reply("personal", "Lead's shared"));
+        expect(kept).toMatchObject({ scope: "personal", ownerAgentId: lead.agentId });
+        expect((await agent.port.replies()).map((r) => r.id)).not.toContain(theirs.id);
+        expect((await lead.port.replies()).map((r) => r.id)).not.toContain(own.id);
+        await lead.port.removeReply(theirs.id);
+        await agent.port.removeReply(own.id);
+
+        // The desk's own rows, taken away again.
+        for (const { member, agent: row } of made) {
+          ok(await stand.staff.send("DELETE", `${stand.data("team_members")}/${String(member["id"])}?confirm=true`));
+          ok(await stand.staff.send("DELETE", `${stand.data("agents")}/${String(row["id"])}?confirm=true`));
+        }
       }, 180_000);
 
       it("takes a guest's request with a file, opens it at the confirm press, and serves its files and the help manual", async () => {

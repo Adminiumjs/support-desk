@@ -399,6 +399,8 @@ const customers: Table = {
     { ...mine(text("email", 254, "Sign-in address", opt)), semantic: "email", unique: true },
     // A language tag: the server's languages are open, so it is no fixed list.
     text("language", 35, "Language", { default: "en-US" }),
+    // A number staff may call them on, as they gave it. Never a sign-in, never texted by the desk.
+    mine(text("phone", 40, "Phone", { nullable: true, rules: { validation: { format: "phone" } } })),
     created("Since"),
     // Set when the customer's data is erased: the row stays, so a ticket's history still reads, with nothing of them in it.
     at("erased_at", "Erased", opt),

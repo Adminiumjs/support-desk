@@ -391,5 +391,6 @@
   "Waiting for an agent": "En attente d’un agent",
   "Ticket number": "Numéro de ticket",
   "Sender not proved": "Expéditeur non vérifié",
-  "Too large to read": "Trop volumineux pour être lu"
+  "Too large to read": "Trop volumineux pour être lu",
+  "Phone": "Téléphone"
 }

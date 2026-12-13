@@ -2741,6 +2741,28 @@
             "default": "en-US"
           },
           {
+            "ref": "phone",
+            "type": "text",
+            "maxLength": 40,
+            "label": {
+              "en-US": "Phone",
+              "de-DE": "Telefon",
+              "fr-FR": "Téléphone",
+              "da-DK": "Telefon",
+              "cs-CZ": "Telefon",
+              "ar-EG": "الهاتف",
+              "zh-CN": "电话",
+              "zh-TW": "電話"
+            },
+            "nullable": true,
+            "rules": {
+              "validation": {
+                "format": "phone"
+              },
+              "personal": true
+            }
+          },
+          {
             "ref": "created_at",
             "type": "timestamptz",
             "role": "created_at",
@@ -10304,10 +10326,10 @@
             }
           },
           "creatable": [
-            "name",
-            "body",
             "scope",
             "owner_user_id",
+            "name",
+            "body",
             "set_state",
             "set_priority",
             "set_assignee_id",
@@ -10545,18 +10567,40 @@
                 }
               }
             ],
-            "update": {
-              "reach": "own"
-            },
-            "delete": {
-              "reach": "own"
-            }
+            "update": [
+              {
+                "reach": "own"
+              },
+              {
+                "reach": "all",
+                "while": {
+                  "column": "scope",
+                  "in": [
+                    "shared"
+                  ]
+                }
+              }
+            ],
+            "delete": [
+              {
+                "reach": "own"
+              },
+              {
+                "reach": "all",
+                "while": {
+                  "column": "scope",
+                  "in": [
+                    "shared"
+                  ]
+                }
+              }
+            ]
           },
           "creatable": [
-            "name",
-            "body",
             "scope",
             "owner_user_id",
+            "name",
+            "body",
             "set_state",
             "set_priority",
             "set_assignee_id",
@@ -10564,12 +10608,9 @@
             "add_tag_id",
             "active"
           ],
-          "creatableValues": {
-            "scope": [
-              "personal"
-            ]
-          },
           "writable": [
+            "scope",
+            "owner_user_id",
             "name",
             "body",
             "set_state",

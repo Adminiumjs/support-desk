@@ -29,7 +29,8 @@ import {
 } from "./port.ts";
 
 export type Section = "queue" | "customers" | "kb" | "replies" | "inboxes" | "targets" | "reports";
-export type Route = { screen: "queue" } | { screen: "ticket"; code: string; id: string } | { screen: "section"; section: Exclude<Section, "queue"> };
+/** A section, and where in it: `customers/42/export`, `kb/articles/7`, `replies/new` (the parts after the section). */
+export type Route = { screen: "queue" } | { screen: "ticket"; code: string; id: string } | { screen: "section"; section: Exclude<Section, "queue">; path?: string[] };
 
 export type Dialog =
   | { kind: "assign" }
@@ -341,7 +342,7 @@ export function markSeen(line: Line): void {
 
 export function go(route: Route): void {
   set({ route, dialog: null });
-  const path = route.screen === "queue" ? "" : route.screen === "ticket" ? `tickets/${encodeURIComponent(route.code)}` : route.section;
+  const path = route.screen === "queue" ? "" : route.screen === "ticket" ? `tickets/${encodeURIComponent(route.code)}` : [route.section, ...(route.path ?? []).map(encodeURIComponent)].join("/");
   try {
     const base = import.meta.env.BASE_URL.endsWith("/") ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
     window.history.pushState({ desk: route }, "", `${base}${path}${window.location.search}`);

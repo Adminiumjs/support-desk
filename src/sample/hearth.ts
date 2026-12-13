@@ -217,7 +217,7 @@ export function sampleTables(): SampleTable[] {
       ref: "customers",
       rows: (w["CUSTOMERS"] as Doc[]).map((c) => {
         const primary = (w["CUSTOMER_EMAILS"] as Doc[]).find((e) => e["customer"] === c["id"] && e["primary"] && e["confirmed"]);
-        return { "@label": `customer:${String(c["id"])}`, name: c["name"], email: primary?.["email"] ?? null, language: c["lang"], created_at: moment(c["since"] as string), erased_at: moment(c["erasedAt"] as string | null) };
+        return { "@label": `customer:${String(c["id"])}`, name: c["name"], email: primary?.["email"] ?? null, language: c["lang"], phone: c["erasedAt"] ? null : (c["phone"] ?? null), created_at: moment(c["since"] as string), erased_at: moment(c["erasedAt"] as string | null) };
       }),
     },
     {
