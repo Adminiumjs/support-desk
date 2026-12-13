@@ -217,6 +217,9 @@ const ticketMessages: Table = {
     // An agent's reply: the state the ticket takes once its mail is accepted (never before), as the composer chose it.
     choice("then_state", "Then set the state to", { open: STATE_WORDS.open, waiting: STATE_WORDS.waiting, on_hold: STATE_WORDS.on_hold, solved: STATE_WORDS.solved }, opt),
     choice("sender_trust", "Sender check", { pass: "Passed", unknown: "Unknown", fail: "Failed" }, opt),
+    // Who a mail's words are from, kept from the mail itself: empty for words typed here or on the customer side.
+    mine(text("address", 254, "From", opt)),
+    text("address_key", 64, "Address key", opt),
     at("received_at", "Received", opt),
     created("Written"),
     mergedFrom(),
@@ -228,7 +231,17 @@ const ticketNotes: Table = {
   ...named("Internal note", "Internal notes"),
   belongs: OFF_A_TICKET,
   indexes: [["ticket_id", "created_at"]],
-  columns: [id, ticketLink(), fk("author_id", "agents", "Agent", opt), mine(prose("body", "Note")), created("Written"), mergedFrom()],
+  columns: [
+    id,
+    ticketLink(),
+    fk("author_id", "agents", "Agent", opt),
+    mine(prose("body", "Note")),
+    // A held mail let in as a note keeps its sender; empty for a note a person wrote.
+    mine(text("address", 254, "From", opt)),
+    text("address_key", 64, "Address key", opt),
+    created("Written"),
+    mergedFrom(),
+  ],
 };
 
 const ticketEvents: Table = {

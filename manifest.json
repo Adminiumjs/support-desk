@@ -4726,6 +4726,41 @@
             }
           },
           {
+            "ref": "address",
+            "type": "text",
+            "maxLength": 254,
+            "label": {
+              "en-US": "From",
+              "de-DE": "Von",
+              "fr-FR": "De",
+              "da-DK": "Fra",
+              "cs-CZ": "Od",
+              "ar-EG": "من",
+              "zh-CN": "从",
+              "zh-TW": "從"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": true
+            }
+          },
+          {
+            "ref": "address_key",
+            "type": "text",
+            "maxLength": 64,
+            "label": {
+              "en-US": "Address key",
+              "de-DE": "Adressschlüssel",
+              "fr-FR": "Clé d’adresse",
+              "da-DK": "Adressenøgle",
+              "cs-CZ": "Klíč adresy",
+              "ar-EG": "مفتاح العنوان",
+              "zh-CN": "地址键",
+              "zh-TW": "地址鍵"
+            },
+            "nullable": true
+          },
+          {
             "ref": "received_at",
             "type": "timestamptz",
             "label": {
@@ -4859,6 +4894,41 @@
             "rules": {
               "personal": true
             }
+          },
+          {
+            "ref": "address",
+            "type": "text",
+            "maxLength": 254,
+            "label": {
+              "en-US": "From",
+              "de-DE": "Von",
+              "fr-FR": "De",
+              "da-DK": "Fra",
+              "cs-CZ": "Od",
+              "ar-EG": "من",
+              "zh-CN": "从",
+              "zh-TW": "從"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": true
+            }
+          },
+          {
+            "ref": "address_key",
+            "type": "text",
+            "maxLength": 64,
+            "label": {
+              "en-US": "Address key",
+              "de-DE": "Adressschlüssel",
+              "fr-FR": "Clé d’adresse",
+              "da-DK": "Adressenøgle",
+              "cs-CZ": "Klíč adresy",
+              "ar-EG": "مفتاح العنوان",
+              "zh-CN": "地址键",
+              "zh-TW": "地址鍵"
+            },
+            "nullable": true
           },
           {
             "ref": "created_at",
