@@ -11,7 +11,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
-import { aaPairs, appAaPairs, deriveTheme, type AppAaPair } from "@adminiumjs/skin-kit";
+import { aaPairs, appAaPairs, deriveTheme, HOLD_EDGES, HOLD_GROUNDS, HOLD_TEXTS, RADIUS_TOKENS, tokenValueProblem, type AppAaPair } from "@adminiumjs/skin-kit";
 import { describe, expect, it } from "vitest";
 
 import { brandCss } from "./brand.ts";
@@ -82,13 +82,51 @@ describe("the help centre's built-in looks", () => {
     it(`reads at AA in every pair of ${look}, both themes`, () => {
       const tokens = { light: drawn(look, "light"), dark: drawn(look, "dark") };
       const derived = { light: { ...tokens.light, ...deriveTheme(tokens.light, DERIVED, "light") }, dark: { ...tokens.dark, ...deriveTheme(tokens.dark, DERIVED, "dark") } };
-      // The kit's pairs, less a tone's words on its own soft fill: the help centre draws only an icon there (3:1, above).
-      const kit = aaPairs(derived).filter((p) => !(SOFTS as readonly string[]).some((tone) => p.fg === `--${tone}` && p.on === `--${tone}-soft`));
+      // Every pair the kit measures, a tone's words on its own soft fill too: the help centre draws only an icon there,
+      // but a skin copied from the look (`adminium skin new helpdesk --from <look>`) is held to all of them.
+      const kit = aaPairs(derived);
       expect(kit.length).toBeGreaterThan(30);
       const failures = [...kit, ...appAaPairs(tokens, PAIRS, DERIVED)].filter((p) => p.ratio < p.need);
       expect(failures.map((f) => `${f.theme} ${f.fg} on ${f.on}: ${f.ratio.toFixed(2)} < ${String(f.need)}`)).toEqual([]);
     });
   }
+
+  /*
+   * The figures the comps measured (P8's design check): each look's lowest text pair on its four grounds, and its
+   * lowest control edge. A change that thins one fails here before it nears AA, even while it still passes 4.5 and 3.
+   */
+  const FLOOR = {
+    hearth: { light: { text: 4.55, edge: 3.28 }, dark: { text: 5.55, edge: 4.57 } },
+    editorial: { light: { text: 5.2, edge: 3.02 }, dark: { text: 5.29, edge: 4.06 } },
+    lantern: { light: { text: 5.37, edge: 3.31 }, dark: { text: 6.39, edge: 4.05 } },
+  } as const;
+  for (const look of ALL) {
+    it(`keeps ${look}'s lowest text pair and control edge at the figures the comps measured`, () => {
+      for (const theme of ["light", "dark"] as const) {
+        const pairs = aaPairs({ light: drawn(look, "light"), dark: drawn(look, "dark") }).filter((p) => p.theme === theme && (HOLD_GROUNDS as readonly string[]).includes(p.on));
+        const lowest = (fgs: readonly string[]) => {
+          const measured = pairs.filter((p) => fgs.includes(p.fg)).map((p) => p.ratio);
+          expect(measured.length, `${look} ${theme} pairs of ${fgs.join(" ")}`).toBe(fgs.length * HOLD_GROUNDS.length);
+          return Math.min(...measured);
+        };
+        // Rounded as the comps print them: two places.
+        expect(Math.round(lowest(HOLD_TEXTS) * 100) / 100, `${look} ${theme} text`).toBeGreaterThanOrEqual(FLOOR[look][theme].text);
+        expect(Math.round(lowest(HOLD_EDGES) * 100) / 100, `${look} ${theme} edge`).toBeGreaterThanOrEqual(FLOOR[look][theme].edge);
+      }
+    });
+  }
+
+  it("writes each look's corners and shadow colour in the kit's grammar, so a copy of it takes them", () => {
+    for (const look of ALL) {
+      for (const theme of ["light", "dark"] as const) {
+        const tokens = drawn(look, theme);
+        for (const token of [...RADIUS_TOKENS, "--shadow-color"]) {
+          if (tokens[token] === undefined) continue;
+          expect(tokenValueProblem(token, tokens[token]), `${look} ${theme} ${token}: ${tokens[token]}`).toBeNull();
+        }
+      }
+    }
+  });
 
   it("draws every look's corners and faces, and no literal radius outside the tokens", () => {
     for (const look of LOOK_IDS) {
