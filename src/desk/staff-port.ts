@@ -323,7 +323,7 @@ export function staffDeskPort(
       const one = async (ref: string, value: unknown): Promise<Row | null> =>
         value === null || value === undefined ? null : ((await list(ref, { where: where("id", value), limit: 1 }).catch(() => [] as Row[]))[0] ?? null);
       const customerId = key(row["customer_id"]);
-      const [messages, notes, events, files, noteFiles, people, tags, clocks, customer, emails, past, mergedInto, followUpOf, team, agents] = await Promise.all([
+      const [messages, notes, events, files, noteFiles, people, tags, chatLines, clocks, customer, emails, past, mergedInto, followUpOf, team, agents] = await Promise.all([
         of("ticket_messages"),
         of("ticket_notes"),
         of("ticket_events", "at,id"),
@@ -331,6 +331,7 @@ export function staffDeskPort(
         of("ticket_note_files"),
         of("ticket_people", "added_at,id"),
         of("ticket_tags", "id"),
+        of("ticket_chat_lines", "at,id"),
         of("ticket_clocks", "round,id"),
         one("customers", customerId),
         customerId === null ? Promise.resolve([] as Row[]) : list("customer_emails", { where: where("customer_id", customerId) }).catch(() => [] as Row[]),
@@ -353,7 +354,7 @@ export function staffDeskPort(
         closed: closed.map((d) => String(d["day"]).slice(0, 10)),
       });
       const agentOfUser = new Map(agents.map((a) => [String(a["user_id"]), String(a["id"])]));
-      const fileOf = (f: Row): TicketFile => ({ id: String(f["id"]), fileId: String(f["file_id"] ?? ""), name: text(f["name"]) ?? "", type: text(f["type"]) ?? "", size: Number(f["size"] ?? 0), scanned: f["scanned"] === true || f["scanned"] === 1 });
+      const fileOf = (f: Row): TicketFile => ({ id: String(f["id"]), fileId: String(f["file_id"] ?? ""), name: text(f["name"]) ?? "", type: text(f["type"]) ?? "", size: Number(f["size"] ?? 0), scan: f["scanned"] === "clean" || f["scanned"] === "infected" || f["scanned"] === "failed" ? f["scanned"] : "not_scanned" });
       const codeOf = async (value: unknown): Promise<string | null> => (value === null || value === undefined ? null : (text((await one("tickets", value))?.["code"]) ?? String(value)));
       const fromCodes = new Map<string, string | null>();
       for (const r of [...messages, ...notes]) {
@@ -403,6 +404,7 @@ export function staffDeskPort(
           side: String(m["side"]) as TicketMessage["side"],
           authorId: key(m["author_id"]),
           body: text(m["body"]) ?? "",
+          fullText: text(m["full_text"]),
           source: text(m["source"]),
           delivery: (text(m["delivery"]) as TicketMessage["delivery"]) ?? null,
           thenState: (text(m["then_state"]) as DeskState | null) ?? null,
@@ -426,6 +428,7 @@ export function staffDeskPort(
         }),
         people: people.map((p) => ({ id: String(p["id"]), address: text(p["address"]) ?? "", name: text(p["name"]), state: p["state"] === "pending" ? "pending" : "kept", addedAt: String(p["added_at"]) })),
         tags: tags.map((g) => String(g["tag_id"])),
+        chat: chatLines.map((c) => ({ id: String(c["chat_message_id"] ?? c["id"]), side: c["side"] === "agent" ? "agent" : c["side"] === "system" ? "system" : "visitor", body: text(c["body"]) ?? "", at: String(c["at"]) })),
         clocks: head.mergedInto === null ? readClocks(clockRows, calendar, Date.now() + skew, waitsForAddress(head)) : [],
         customer:
           customer === null
@@ -488,10 +491,6 @@ export function staffDeskPort(
       const doc = record(record(await send("GET", desk(`/tickets/${encodeURIComponent(ticket)}/macros/${encodeURIComponent(reply)}`)))["data"]);
       const words = (v: unknown) => (Array.isArray(v) ? v.map(String) : []);
       return { text: text(doc["text"]) ?? "", missing: words(doc["missing"]), unknown: words(doc["unknown"]) };
-    },
-    async applyReply(ticket, reply, input) {
-      const doc = record(record(await send("POST", desk(`/tickets/${encodeURIComponent(ticket)}/macros/${encodeURIComponent(reply)}`), { reply: input === null ? null : { version: input.version, retryKey: input.retryKey, body: input.body, files: input.files } }))["data"]);
-      return { steps: (Array.isArray(doc["steps"]) ? doc["steps"] : []).map((one) => { const st = record(one); return { step: String(st["step"]), outcome: String(st["outcome"]), ...(text(st["code"]) === null ? {} : { code: text(st["code"])! }) }; }) };
     },
     async upload(file) {
       const search = new URLSearchParams({ filename: file.name, connectionId: config.connectionId, table: real("ticket_files") });

@@ -118,6 +118,9 @@ describe("a sample ticket", () => {
     expect(after.ticket.state).toBe("waiting");
     expect(after.messages.at(-1)).toMatchObject({ side: "agent", body: "On our way.", thenState: "waiting" });
     expect(after.events.at(-1)).toMatchObject({ kind: "state", from: "new", to: "waiting", byAgentId: "tunde" });
+    // The reply met the first-reply round that was running; resolution still runs.
+    expect(after.clocks.find((c) => c.name === "first")?.state).toBe("met");
+    expect(after.clocks.find((c) => c.name === "resolution")?.state).toBe("ok");
   });
 
   it("fills a saved reply with the server's words, naming what it can't fill", async () => {
@@ -152,7 +155,9 @@ describe("a sample ticket", () => {
     expect((await port.ticket(target.code)).messages.length).toBe(before + view.messages.length);
     await expect(port.reply(view.ticket.id, { body: "x", version: merged.ticket.threadVersion, then: null, files: [], retryKey: "k-00000002" })).rejects.toMatchObject({ code: "DESK_TICKET_MERGED" });
     await port.unmerge(view.ticket.id);
-    expect((await port.ticket("HH-3536")).messages.length).toBe(view.messages.length);
+    const back = await port.ticket("HH-3536");
+    expect(back.messages.length).toBe(view.messages.length);
+    expect(back.clocks.map((c) => c.name)).toEqual(view.clocks.map((c) => c.name));
     expect((await port.ticket(target.code)).messages.length).toBe(before);
   });
 

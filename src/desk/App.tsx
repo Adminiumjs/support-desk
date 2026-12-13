@@ -3,7 +3,8 @@
  * tile, the sticky top bar (title, search, shortcuts, New ticket), the screen,
  * and on a phone the bar of four at the foot. Keys: `/` searches, `j`/`k`
  * walk the lines the filters left, `x` picks one, Enter opens it, `?` lists
- * them all; single letters can be switched off.
+ * them all; single letters can be switched off. On a ticket `j`/`k` open the
+ * next and previous one, `a` assigns, `e` solves, `r` and `n` write.
  */
 import { ArrowLeft, BookOpen, House, Inbox, Menu, Plus, Search, Users } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -11,8 +12,11 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Dialogs, Toast } from "./Dialogs.tsx";
 import { useDeskI18n } from "./i18n.tsx";
 import { useNavGroups } from "./nav.tsx";
-import type { SearchHit } from "./port.ts";
+import type { Line, SearchHit } from "./port.ts";
 import { Queue } from "./Queue.tsx";
+import { TicketScreen, useTicketTitle } from "./Ticket.tsx";
+import { ticketActions } from "./ticket-read.ts";
+import { closeTicketDialog, openTicketDialog, useTicket } from "./ticket-store.ts";
 import { closeDialog, closeFilters, getPort, go, moveCursor, openDialog, openTicket, showToast, toggleSelect, useDesk, type Route, type Section } from "./store.ts";
 
 const SECTION_LABEL: Record<Section, "navQueue" | "navCustomers" | "navKb" | "navReplies" | "navInboxes" | "navTargets" | "navReports"> = {
@@ -37,9 +41,11 @@ export function DeskApp(): ReactNode {
 
   const teams = (s.me?.teams ?? []).map((id) => s.setup?.teams.find((team) => team.id === id)?.name ?? id).join(", ");
   const counted = s.status === "ready" && s.counts !== null;
-  const title = s.route.screen === "ticket" ? s.route.code : t(SECTION_LABEL[section]);
+  const ticketTitle = useTicketTitle();
+  const onTicket = s.route.screen === "ticket" && ticketTitle !== null && useTicket.getState().code === s.route.code;
+  const title = s.route.screen === "ticket" ? (onTicket ? ticketTitle.title : s.route.code) : t(SECTION_LABEL[section]);
   const sub =
-    s.route.screen !== "queue" ? "" : counted ? (teams === "" ? t("queueSubAll", {}, s.counts!.all) : t("queueSub", { teams }, s.counts!.all)) : teams;
+    s.route.screen === "ticket" ? (onTicket ? ticketTitle.sub : "") : s.route.screen !== "queue" ? "" : counted ? (teams === "" ? t("queueSubAll", {}, s.counts!.all) : t("queueSub", { teams }, s.counts!.all)) : teams;
 
   if (s.ready && s.me !== null && !s.me.works && section === "queue" && s.route.screen === "queue") return <NoDesk />;
 
@@ -106,9 +112,9 @@ export function DeskApp(): ReactNode {
         </header>
         <div>{phoneSearch && <PhoneSearch />}</div>
 
-        <main id="dk-main" className="screen" tabIndex={-1} key={s.route.screen === "section" ? s.route.section : s.route.screen}>
+        <main id="dk-main" className={s.route.screen === "ticket" ? "screen on-ticket" : "screen"} tabIndex={-1} key={s.route.screen === "section" ? s.route.section : s.route.screen}>
           {s.route.screen === "queue" && <Queue />}
-          {s.route.screen === "ticket" && <Soon />}
+          {s.route.screen === "ticket" && <TicketScreen code={s.route.code} />}
           {s.route.screen === "section" && <Soon />}
         </main>
 
@@ -298,6 +304,46 @@ function NoDesk(): ReactNode {
   );
 }
 
+/** On a ticket: j and k open the next and previous ticket of the queue, a assigns, e solves, ? lists the keys. */
+function ticketKey(e: KeyboardEvent, lines: Line[], code: string): void {
+  const view = useTicket.getState().view;
+  const me = useDesk.getState().me;
+  const at = lines.findIndex((l) => l.code === code);
+  const actions = view === null ? [] : ticketActions(view, me);
+  switch (e.key) {
+    case "?":
+      e.preventDefault();
+      openDialog({ kind: "shortcuts" });
+      return;
+    case "/":
+      e.preventDefault();
+      document.getElementById("dk-search")?.focus();
+      return;
+    case "j":
+    case "k": {
+      const next = lines[at === -1 ? 0 : at + (e.key === "j" ? 1 : -1)];
+      if (next === undefined) return;
+      e.preventDefault();
+      go({ screen: "ticket", code: next.code, id: next.id });
+      return;
+    }
+    case "a":
+      if (actions.includes("assign")) {
+        e.preventDefault();
+        openTicketDialog({ kind: "assign" });
+      }
+      return;
+    case "e":
+      if (actions.includes("solve")) {
+        e.preventDefault();
+        document.querySelector<HTMLButtonElement>(".tk-act[data-act='solve']")?.click();
+      }
+      return;
+    default:
+      return;
+  }
+}
+
 /** The desk's keys: nothing fires while a field has the focus, single letters only while they are on. */
 function useKeys(): void {
   useEffect(() => {
@@ -306,12 +352,19 @@ function useKeys(): void {
       const s = useDesk.getState();
       const target = e.target as HTMLElement | null;
       const typing = target !== null && (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));
+      const tk = useTicket.getState();
       if (e.key === "Escape") {
         if (s.dialog !== null) closeDialog();
+        else if (tk.dialog !== null) closeTicketDialog();
         else if (s.filtersOpen) closeFilters();
         return;
       }
-      if (typing || s.dialog !== null || !s.keysOn || s.route.screen !== "queue") return;
+      if (typing || s.dialog !== null || tk.dialog !== null || !s.keysOn) return;
+      if (s.route.screen === "ticket") {
+        ticketKey(e, s.lines, s.route.code);
+        return;
+      }
+      if (s.route.screen !== "queue") return;
       const line = s.lines[s.cursor];
       const focusRow = (at: number) => document.getElementById(`row-${String(at)}`)?.focus();
       switch (e.key) {

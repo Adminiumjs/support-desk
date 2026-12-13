@@ -75,7 +75,7 @@ export function ticketActions(view: TicketView, me: Me | null): TicketAction[] {
   else if (open && me.agentId !== null && t.assigneeId !== me.agentId) actions.push("take");
   if (open && t.addressState !== "pending") actions.push("solve");
   if (open && right("merge") && t.addressState !== "pending") actions.push("merge");
-  if (open && right("merge") && view.messages.filter((m) => m.side === "customer").length > 1) actions.push("split");
+  if (open && right("merge") && view.messages.filter((m) => m.side !== "system").length > 1 && view.messages.some((m) => m.side === "customer")) actions.push("split");
   if (t.state === "closed") actions.push("followUp");
   return actions;
 }

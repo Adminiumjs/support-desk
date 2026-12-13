@@ -14,7 +14,7 @@ import { HAND_STATES, type BulkAction } from "./port.ts";
 import { closeDialog, go, openDialog, runBulk, saveView, setKeysOn, showToast, useDesk, type Dialog } from "./store.ts";
 import { refusedWhy } from "./words.ts";
 
-function Frame({ title, children, label }: { title: string; children: ReactNode; label?: string }): ReactNode {
+export function Frame({ title, children, label, onClose = closeDialog, wide = false }: { title: string; children: ReactNode; label?: string; onClose?: () => void; wide?: boolean }): ReactNode {
   const box = useRef<HTMLDivElement>(null);
   const opener = useRef<Element | null>(null);
   useEffect(() => {
@@ -28,7 +28,7 @@ function Frame({ title, children, label }: { title: string; children: ReactNode;
   const onKey = (e: React.KeyboardEvent) => {
     if (e.key === "Escape") {
       e.stopPropagation();
-      closeDialog();
+      onClose();
       return;
     }
     if (e.key !== "Tab" || box.current === null) return;
@@ -44,8 +44,8 @@ function Frame({ title, children, label }: { title: string; children: ReactNode;
     }
   };
   return (
-    <div className="scrim dk-layer" onMouseDown={(e) => e.target === e.currentTarget && closeDialog()}>
-      <div ref={box} className="dialog" role="dialog" aria-modal="true" aria-label={label ?? title} onKeyDown={onKey}>
+    <div className="scrim dk-layer" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div ref={box} className={wide ? "dialog wide" : "dialog"} role="dialog" aria-modal="true" aria-label={label ?? title} onKeyDown={onKey}>
         <h2>{title}</h2>
         {children}
       </div>

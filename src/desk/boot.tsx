@@ -43,7 +43,6 @@ function unreachablePort(): DeskPort {
     resend: no,
     savedReplies: no,
     fillReply: no,
-    applyReply: no,
     upload: no,
     mergeCandidates: no,
     merge: no,

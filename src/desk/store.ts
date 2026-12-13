@@ -16,6 +16,7 @@ import {
   LostReply,
   type BulkAction,
   type BulkOutcome,
+  type Change,
   type DeskPort,
   type FilterKey,
   type Filters,
@@ -142,6 +143,15 @@ let quiet: ReturnType<typeof setTimeout> | undefined;
 let retrying: ReturnType<typeof setTimeout> | undefined;
 let stopListening: (() => void) | null = null;
 let toasts = 0;
+const hearers = new Set<(change: Change | null) => void>();
+
+/** Hear what the stream says, beside the queue: a change, or null when the stream came back after a drop. */
+export function hearChanges(on: (change: Change | null) => void): () => void {
+  hearers.add(on);
+  return () => {
+    hearers.delete(on);
+  };
+}
 
 export function showToast(text: string): void {
   toasts += 1;
@@ -214,12 +224,14 @@ export async function bootDeskStore(p: DeskPort): Promise<void> {
   stopListening?.();
   stopListening = p.listen(
     (change) => {
+      for (const on of hearers) on(change);
       if (change.kind === "created") set((s) => ({ liveNew: s.liveNew + 1 }));
       // A change to a ticket on screen is read again quietly, a moment after the last one.
       clearTimeout(quiet);
       if (change.kind === "updated") quiet = setTimeout(() => void readQueue(true), 400);
     },
     () => {
+      for (const on of hearers) on(null);
       void readQueue(true);
       set({ liveBack: true });
       clearTimeout(backTimer);

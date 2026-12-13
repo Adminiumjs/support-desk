@@ -18,9 +18,9 @@ import {
   DeskError,
   LostReply,
   type Band,
+  type ClockRead,
   type BulkAction,
   type DeskState,
-  type Priority,
   type TicketChange,
   type TicketEvent,
   type TicketView,
@@ -80,7 +80,7 @@ export function sampleDeskPort(options: SampleOptions = {}): DeskPort & { data: 
   const now = Date.parse(data.now);
   const views: SavedView[] = [{ id: "view:doorbell", name: "Doorbell tickets", filters: { product: "doorbell" } }];
   const listeners = new Set<(change: Change) => void>();
-  const mergedMoves = new Map<string, { into: string; messages: string[]; notes: string[] }>();
+  const mergedMoves = new Map<string, { into: string; messages: string[]; notes: string[]; clocks: ClockRead[]; clock: SampleTicket["clock"] }>();
   let made = 0;
 
   const later = <T>(value: () => T): Promise<T> =>
@@ -254,7 +254,7 @@ export function sampleDeskPort(options: SampleOptions = {}): DeskPort & { data: 
     const at = new Date(now).toISOString();
     const t: SampleTicket = { ...from, id: code, code, subject, state, createdAt: at, updatedAt: at, mergedInto: null, band: "paused", clock: null, tags: [], unconfirmedUntil: null };
     const head = { ...view.ticket, id: code, code, subject, state, threadVersion: 0, mergedInto: null, followUpOf: null, createdAt: at };
-    const fresh: TicketView = { ...structuredClone(view), ticket: head, messages: [], notes: [], events: [], people: [], tags: [], clocks: view.clocks.map((c) => ({ ...c, state: "not_running", left: null, dueAt: null })), past: [] };
+    const fresh: TicketView = { ...structuredClone(view), ticket: head, messages: [], notes: [], events: [], people: [], tags: [], chat: [], clocks: view.clocks.map((c) => ({ ...c, state: "not_running", left: null, dueAt: null })), past: [] };
     data.tickets.push(t);
     threads!.tickets[code] = fresh;
     tell({ kind: "created", id: code });
@@ -348,7 +348,15 @@ export function sampleDeskPort(options: SampleOptions = {}): DeskPort & { data: 
       return later(() => {
         made += 1;
         const message = `sent-${String(made)}`;
-        view.messages.push({ id: message, side: "agent", authorId: agent.id, body: input.body, source: "email", delivery: "accepted", thenState: input.then, createdAt: new Date(now).toISOString(), mergedFrom: null, files: [] });
+        view.messages.push({ id: message, side: "agent", authorId: agent.id, body: input.body, fullText: null, source: "email", delivery: "accepted", thenState: input.then, createdAt: new Date(now).toISOString(), mergedFrom: null, files: [] });
+        // A reply meets the reply round that was running; a missed one stays missed.
+        for (const c of view.clocks) {
+          if ((c.name === "first" || c.name === "next") && (c.state === "ok" || c.state === "at_risk")) Object.assign(c, { state: "met", dueAt: null });
+        }
+        if (t.clock !== null && (t.clock.name === "first" || t.clock.name === "next") && t.clock.band !== "missed") {
+          const resolution = view.clocks.find((c) => c.name === "resolution" && (c.state === "ok" || c.state === "at_risk" || c.state === "missed"));
+          t.clock = resolution === undefined || resolution.target === null ? null : { name: "resolution", basis: resolution.basis, band: resolution.state as "ok", target: resolution.target, left: resolution.left ?? 0, dueAt: resolution.dueAt, noHours: resolution.noHours };
+        }
         if (input.then !== null && input.then !== t.state && (STAFF_MOVES[t.state] ?? []).includes(input.then)) {
           event(t, "state", { from: t.state, to: input.then });
           t.state = input.then;
@@ -397,25 +405,6 @@ export function sampleDeskPort(options: SampleOptions = {}): DeskPort & { data: 
       const { text, missing, unknown } = fillPlaceholders(r.body, values);
       return later(() => ({ text, missing, unknown }));
     },
-    applyReply: async (id, reply, send) => {
-      const r = data.savedReplies.find((one) => one.id === reply);
-      if (r === undefined) throw new DeskError(404, "NOT_FOUND");
-      const steps: { step: string; outcome: string; code?: string }[] = [];
-      const step = (name: string, change: TicketChange) => {
-        const out = act(id, change);
-        steps.push(out.outcome === "done" ? { step: name, outcome: "done" } : { step: name, outcome: "refused", code: out.code ?? "REFUSED" });
-      };
-      await loadThreads();
-      if (r.actions.priority !== null) step("priority", { kind: "priority", priority: r.actions.priority as Priority });
-      if (r.actions.team !== null) step("team", { kind: "team", team: r.actions.team });
-      if (r.actions.assignee !== null) step("assign", { kind: "assign", assignee: r.actions.assignee });
-      if (r.actions.tag !== null) step("tag", { kind: "tags", add: [r.actions.tag], remove: [] });
-      if (send !== null) {
-        await port.reply(id, { ...send, then: send.then ?? (r.actions.state as DeskState | null) });
-        steps.push({ step: "reply", outcome: "done" });
-      } else if (r.actions.state !== null) step("state", { kind: "state", state: r.actions.state as DeskState });
-      return { steps };
-    },
     upload: (file) =>
       later(() => {
         made += 1;
@@ -448,9 +437,11 @@ export function sampleDeskPort(options: SampleOptions = {}): DeskPort & { data: 
         to.notes.push(...from.notes.map((n) => ({ ...n, mergedFrom: n.mergedFrom ?? t.code })));
         from.messages = [];
         from.notes = [];
-        mergedMoves.set(t.code, { into: target.code, messages: moved.map((m) => m.id), notes: [] });
+        mergedMoves.set(t.code, { into: target.code, messages: moved.map((m) => m.id), notes: [], clocks: from.clocks, clock: t.clock });
         from.ticket.mergedInto = { id: target.id, code: target.code };
+        // The merged ticket's rounds stop void; the undo starts each again with the minutes it had.
         from.clocks = [];
+        t.clock = null;
         t.mergedInto = target.id;
         from.ticket.threadVersion += 1;
         to.ticket.threadVersion += 1;
@@ -478,6 +469,10 @@ export function sampleDeskPort(options: SampleOptions = {}): DeskPort & { data: 
         const stayed = to.messages.filter((m) => m.createdAt > (all.tickets[t.code]!.events.find((e) => e.kind === "merged")?.at ?? "")).length;
         from.ticket.mergedInto = null;
         t.mergedInto = null;
+        if (moves !== undefined) {
+          from.clocks = moves.clocks;
+          t.clock = moves.clock;
+        }
         mergedMoves.delete(t.code);
         event(t, "unmerged", { data: { from: into.code, to: null } });
         event(into, "unmerged", { data: { from: null, to: t.code } });

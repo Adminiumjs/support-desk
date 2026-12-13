@@ -271,6 +271,7 @@ export function deskThreadsOf(bundle: Bundle): DeskThreads {
   const clocks = group("ticket_clocks");
   const people = group("ticket_people");
   const tags = group("ticket_tags");
+  const chat = group("ticket_chat_lines");
   const customers = new Map(rows("customers").map((c) => [idOf(c["@label"]), c]));
   const emails = new Map<string, Doc[]>();
   for (const e of rows("customer_emails")) {
@@ -331,6 +332,7 @@ export function deskThreadsOf(bundle: Bundle): DeskThreads {
         side: m["side"] as TicketView["messages"][number]["side"],
         authorId: refId(m["author_id"]),
         body: String(m["body"] ?? ""),
+        fullText: text(m["full_text"]),
         source: text(m["source"]),
         delivery: (text(m["delivery"]) as TicketView["messages"][number]["delivery"]) ?? null,
         thenState: (text(m["then_state"]) as DeskState | null) ?? null,
@@ -355,6 +357,7 @@ export function deskThreadsOf(bundle: Bundle): DeskThreads {
       }),
       people: (people.get(id) ?? []).map((p, index) => ({ id: `${id}-p${String(index + 1)}`, address: String(p["address"]), name: text(p["name"]), state: p["state"] === "pending" ? "pending" : "kept", addedAt: String(p["added_at"]) })),
       tags: (tags.get(id) ?? []).map((g) => refId(g["tag_id"])!),
+      chat: (chat.get(id) ?? []).map((c) => ({ id: String(c["chat_message_id"]), side: c["side"] === "agent" ? "agent" : c["side"] === "system" ? "system" : "visitor", body: String(c["body"] ?? ""), at: String(c["at"]) })),
       clocks: head.mergedInto === null ? readClocks(clockRows, calendar, now, waitsForAddress(head)) : [],
       customer:
         customer === undefined || customerId === null

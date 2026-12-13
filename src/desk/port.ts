@@ -169,8 +169,8 @@ export interface TicketFile {
   name: string;
   type: string;
   size: number;
-  /** True scanned clean, false found nothing to scan or not yet: download only. */
-  scanned: boolean;
+  /** Only a file scanned clean draws as a picture; an infected one is never offered. */
+  scan: "clean" | "not_scanned" | "infected" | "failed";
 }
 
 export type MessageSide = "customer" | "agent" | "system";
@@ -182,6 +182,8 @@ export interface TicketMessage {
   /** An agent's message: who wrote it (an agent id). */
   authorId: string | null;
   body: string;
+  /** The untrimmed plain text of a mail, quotes and all: "Show full original". */
+  fullText: string | null;
   source: string | null;
   delivery: Delivery | null;
   thenState: DeskState | null;
@@ -229,6 +231,14 @@ export interface ClockRead {
   left: number | null;
   dueAt: string | null;
   noHours: boolean;
+}
+
+/** One line of the chat a ticket was made from or had added, copied from Live chat. */
+export interface ChatLine {
+  id: string;
+  side: "visitor" | "agent" | "system";
+  body: string;
+  at: string;
 }
 
 export interface TicketCustomer {
@@ -280,6 +290,7 @@ export interface TicketView {
   events: TicketEvent[];
   people: TicketPerson[];
   tags: string[];
+  chat: ChatLine[];
   clocks: ClockRead[];
   customer: TicketCustomer | null;
   past: PastTicket[];
@@ -347,8 +358,6 @@ export interface DeskPort {
   resend(ticket: string, message: string): Promise<void>;
   savedReplies(): Promise<SavedReply[]>;
   fillReply(ticket: string, reply: string): Promise<FilledReply>;
-  /** Run a saved reply's steps, and send the reply with them when one is given. */
-  applyReply(ticket: string, reply: string, send: ReplyInput | null): Promise<{ steps: { step: string; outcome: string; code?: string }[] }>;
   upload(file: File): Promise<Uploaded>;
   /** The customer's other open tickets the reader reaches: what a merge may go into. */
   mergeCandidates(ticket: string): Promise<PastTicket[]>;

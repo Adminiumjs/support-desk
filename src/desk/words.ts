@@ -20,9 +20,9 @@ export interface Chip {
 export const STATE_TONE: Record<DeskState, Tone> = { new: "info", open: "accent", waiting: "warn", on_hold: "neutral", solved: "pos", closed: "neutral" };
 
 /** A chat's ticket nobody has asked to confirm their address: no clock runs yet. */
-export const notAsked = (line: Line): boolean => line.source === "chat" && line.addressState === "unverified";
+export const notAsked = (line: Pick<Line, "source" | "addressState">): boolean => line.source === "chat" && line.addressState === "unverified";
 
-export function chipOf(line: Line, i18n: DeskI18n): Chip {
+export function chipOf(line: Pick<Line, "clock" | "source" | "addressState">, i18n: DeskI18n): Chip {
   const { t, minutes } = i18n;
   const clock = line.clock;
   if (clock === null) {
