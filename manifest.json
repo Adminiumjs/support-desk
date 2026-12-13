@@ -8741,212 +8741,186 @@
           },
           "items": [
             {
-              "i": "new",
+              "i": "open",
               "widget": "kpi-stat-card",
               "x": 0,
               "y": 0,
               "w": 3,
               "h": 3,
               "config": {
-                "title": "New",
+                "title": "Open tickets",
                 "titles": {
-                  "en-US": "New",
-                  "de-DE": "Neu",
-                  "fr-FR": "Nouveau",
-                  "da-DK": "Ny",
-                  "cs-CZ": "Nový",
-                  "ar-EG": "جديد",
-                  "zh-CN": "新建",
-                  "zh-TW": "新建"
+                  "en-US": "Open tickets",
+                  "de-DE": "Offene Tickets",
+                  "fr-FR": "Tickets ouverts",
+                  "da-DK": "Åbne sager",
+                  "cs-CZ": "Otevřené tikety",
+                  "ar-EG": "تذاكر مفتوحة",
+                  "zh-CN": "未关闭工单",
+                  "zh-TW": "未結案工單"
                 },
-                "subtitle": "Nobody has answered yet",
+                "subtitle": "Not solved yet",
                 "subtitles": {
-                  "de-DE": "Noch hat niemand geantwortet",
-                  "fr-FR": "Personne n’a encore répondu",
-                  "da-DK": "Ingen har svaret endnu",
-                  "cs-CZ": "Zatím nikdo neodpověděl",
-                  "ar-EG": "لم يرد أحد بعد",
-                  "zh-CN": "尚无人回复",
-                  "zh-TW": "尚無人回覆"
+                  "de-DE": "Noch nicht gelöst",
+                  "fr-FR": "Pas encore résolus",
+                  "da-DK": "Ikke løst endnu",
+                  "cs-CZ": "Zatím nevyřešené",
+                  "ar-EG": "لم تُحَل بعد",
+                  "zh-CN": "尚未解决",
+                  "zh-TW": "尚未解決"
                 },
                 "metricFormat": "plain",
                 "deltaMode": "none",
                 "showSparkline": false,
-                "iconName": "inbox",
+                "iconName": "ticket",
+                "iconTone": "accent",
                 "href": "@staff",
                 "binding": {
-                  "kind": "table-query",
+                  "kind": "desk-figures",
                   "source": {
                     "name": "tickets",
                     "type": "table"
                   },
                   "shape": "single-metric",
-                  "aggregations": [
-                    {
-                      "fn": "count",
-                      "alias": "tickets"
-                    }
-                  ],
-                  "filters": [
-                    {
-                      "column": "state",
-                      "op": "eq",
-                      "value": "new"
-                    },
-                    {
-                      "column": "unconfirmed_until",
-                      "op": "is_null"
-                    }
-                  ]
-                },
-                "iconTone": "accent"
+                  "desk": {
+                    "figure": "tiles",
+                    "metric": "open"
+                  }
+                }
               }
             },
             {
-              "i": "open",
+              "i": "at-risk",
               "widget": "kpi-stat-card",
               "x": 3,
               "y": 0,
               "w": 3,
               "h": 3,
               "config": {
-                "title": "Open",
+                "title": "At risk",
                 "titles": {
-                  "en-US": "Open",
-                  "de-DE": "Offen",
-                  "fr-FR": "Ouvert",
-                  "da-DK": "Åben",
-                  "cs-CZ": "Otevřeno",
-                  "ar-EG": "مفتوح",
-                  "zh-CN": "已开启",
-                  "zh-TW": "已開啟"
+                  "en-US": "At risk",
+                  "de-DE": "Gefährdet",
+                  "fr-FR": "À risque",
+                  "da-DK": "I risiko",
+                  "cs-CZ": "Ohrožené",
+                  "ar-EG": "معرَّضة للتأخر",
+                  "zh-CN": "有超时风险",
+                  "zh-TW": "有逾時風險"
+                },
+                "subtitle": "In the last quarter of a target",
+                "subtitles": {
+                  "de-DE": "Im letzten Viertel einer Zielzeit",
+                  "fr-FR": "Dans le dernier quart d’un objectif",
+                  "da-DK": "I den sidste fjerdedel af et mål",
+                  "cs-CZ": "V poslední čtvrtině lhůty",
+                  "ar-EG": "في الربع الأخير من المهلة",
+                  "zh-CN": "处于时限的最后四分之一",
+                  "zh-TW": "處於時限的最後四分之一"
                 },
                 "metricFormat": "plain",
                 "deltaMode": "none",
                 "showSparkline": false,
-                "iconName": "messages-square",
+                "iconName": "clock-alert",
+                "iconTone": "warn",
                 "href": "@staff",
                 "binding": {
-                  "kind": "table-query",
+                  "kind": "desk-figures",
                   "source": {
                     "name": "tickets",
                     "type": "table"
                   },
                   "shape": "single-metric",
-                  "aggregations": [
-                    {
-                      "fn": "count",
-                      "alias": "tickets"
-                    }
-                  ],
-                  "filters": [
-                    {
-                      "column": "state",
-                      "op": "eq",
-                      "value": "open"
-                    },
-                    {
-                      "column": "unconfirmed_until",
-                      "op": "is_null"
-                    }
-                  ]
+                  "desk": {
+                    "figure": "tiles",
+                    "metric": "atRisk"
+                  }
                 }
               }
             },
             {
-              "i": "waiting",
+              "i": "missed",
               "widget": "kpi-stat-card",
               "x": 6,
               "y": 0,
               "w": 3,
               "h": 3,
               "config": {
-                "title": "Waiting on customer",
+                "title": "Missed target",
                 "titles": {
-                  "en-US": "Waiting on customer",
-                  "de-DE": "Wartet auf Kunden",
-                  "fr-FR": "En attente du client",
-                  "da-DK": "Venter på kunden",
-                  "cs-CZ": "Čeká na zákazníka",
-                  "ar-EG": "بانتظار العميل",
-                  "zh-CN": "等待客户回复",
-                  "zh-TW": "等待客戶回覆"
+                  "en-US": "Missed target",
+                  "de-DE": "Ziel verfehlt",
+                  "fr-FR": "Objectif manqué",
+                  "da-DK": "Mål overskredet",
+                  "cs-CZ": "Nesplněná lhůta",
+                  "ar-EG": "مهلة فائتة",
+                  "zh-CN": "未达时限",
+                  "zh-TW": "未達時限"
                 },
-                "subtitle": "Their clock is paused",
+                "subtitle": "Past a reply or resolution target",
                 "subtitles": {
-                  "de-DE": "Ihre Zeitmessung ist angehalten",
-                  "fr-FR": "Leur chrono est en pause",
-                  "da-DK": "Deres ur er sat på pause",
-                  "cs-CZ": "Jejich měření je pozastaveno",
-                  "ar-EG": "المؤقّت متوقف مؤقتًا",
-                  "zh-CN": "计时已暂停",
-                  "zh-TW": "計時已暫停"
+                  "de-DE": "Über einer Antwort- oder Lösungszeit",
+                  "fr-FR": "Au-delà d’un délai de réponse ou de résolution",
+                  "da-DK": "Over en svar- eller løsningstid",
+                  "cs-CZ": "Po lhůtě pro odpověď nebo vyřešení",
+                  "ar-EG": "تجاوزت مهلة الرد أو الحل",
+                  "zh-CN": "超过回复或解决时限",
+                  "zh-TW": "超過回覆或解決時限"
                 },
                 "metricFormat": "plain",
                 "deltaMode": "none",
                 "showSparkline": false,
-                "iconName": "hourglass",
+                "iconName": "message-square-warning",
+                "iconTone": "danger",
                 "href": "@staff",
                 "binding": {
-                  "kind": "table-query",
+                  "kind": "desk-figures",
                   "source": {
                     "name": "tickets",
                     "type": "table"
                   },
                   "shape": "single-metric",
-                  "aggregations": [
-                    {
-                      "fn": "count",
-                      "alias": "tickets"
-                    }
-                  ],
-                  "filters": [
-                    {
-                      "column": "state",
-                      "op": "eq",
-                      "value": "waiting"
-                    },
-                    {
-                      "column": "unconfirmed_until",
-                      "op": "is_null"
-                    }
-                  ]
+                  "desk": {
+                    "figure": "tiles",
+                    "metric": "missed"
+                  }
                 }
               }
             },
             {
-              "i": "on-hold",
+              "i": "unassigned",
               "widget": "kpi-stat-card",
               "x": 9,
               "y": 0,
               "w": 3,
               "h": 3,
               "config": {
-                "title": "On hold",
+                "title": "Unassigned",
                 "titles": {
-                  "en-US": "On hold",
-                  "de-DE": "Zurückgestellt",
-                  "fr-FR": "En pause",
-                  "da-DK": "På hold",
-                  "cs-CZ": "Pozastaveno",
-                  "ar-EG": "معلّق",
-                  "zh-CN": "暂停",
-                  "zh-TW": "暫停"
+                  "en-US": "Unassigned",
+                  "de-DE": "Nicht zugewiesen",
+                  "fr-FR": "Non attribués",
+                  "da-DK": "Ikke tildelt",
+                  "cs-CZ": "Nepřiřazené",
+                  "ar-EG": "غير مُسنَدة",
+                  "zh-CN": "未分配",
+                  "zh-TW": "未指派"
                 },
-                "subtitle": "The customer is still waiting",
+                "subtitle": "No one assigned yet",
                 "subtitles": {
-                  "de-DE": "Der Kunde wartet noch",
-                  "fr-FR": "Le client attend toujours",
-                  "da-DK": "Kunden venter stadig",
-                  "cs-CZ": "Zákazník stále čeká",
-                  "ar-EG": "العميل لا يزال ينتظر",
-                  "zh-CN": "客户仍在等待",
-                  "zh-TW": "客戶仍在等待"
+                  "de-DE": "Noch niemandem zugewiesen",
+                  "fr-FR": "Encore attribué à personne",
+                  "da-DK": "Endnu ikke tildelt nogen",
+                  "cs-CZ": "Zatím nikomu nepřiřazené",
+                  "ar-EG": "لم تُسنَد لأحد بعد",
+                  "zh-CN": "尚未分配给任何人",
+                  "zh-TW": "尚未指派給任何人"
                 },
                 "metricFormat": "plain",
                 "deltaMode": "none",
                 "showSparkline": false,
-                "iconName": "pause-circle",
+                "iconName": "inbox",
+                "iconTone": "info",
                 "href": "@staff",
                 "binding": {
                   "kind": "table-query",
@@ -8963,9 +8937,18 @@
                   ],
                   "filters": [
                     {
+                      "column": "assignee_id",
+                      "op": "is_null"
+                    },
+                    {
                       "column": "state",
-                      "op": "eq",
-                      "value": "on_hold"
+                      "op": "in",
+                      "value": [
+                        "new",
+                        "open",
+                        "waiting",
+                        "on_hold"
+                      ]
                     },
                     {
                       "column": "unconfirmed_until",
@@ -8976,106 +8959,88 @@
               }
             },
             {
-              "i": "held",
-              "widget": "kpi-stat-card",
+              "i": "needs-you",
+              "widget": "mini-table",
               "x": 0,
               "y": 3,
-              "w": 3,
-              "h": 3,
-              "config": {
-                "title": "Held mail",
-                "titles": {
-                  "en-US": "Held mail",
-                  "de-DE": "Zurückgehaltene E-Mails",
-                  "fr-FR": "E-mails retenus",
-                  "da-DK": "Tilbageholdt post",
-                  "cs-CZ": "Zadržená pošta",
-                  "ar-EG": "البريد المحتجز",
-                  "zh-CN": "暂扣邮件",
-                  "zh-TW": "暫扣郵件"
-                },
-                "subtitle": "Waiting for a person to decide",
-                "subtitles": {
-                  "de-DE": "Wartet auf die Entscheidung einer Person",
-                  "fr-FR": "En attente de la décision d’une personne",
-                  "da-DK": "Venter på, at en person beslutter",
-                  "cs-CZ": "Čeká na rozhodnutí člověka",
-                  "ar-EG": "بانتظار قرار من شخص",
-                  "zh-CN": "等待人工决定",
-                  "zh-TW": "等待人工決定"
-                },
-                "metricFormat": "plain",
-                "deltaMode": "none",
-                "showSparkline": false,
-                "iconName": "shield-alert",
-                "iconTone": "warn",
-                "href": "@staff/held",
-                "binding": {
-                  "kind": "table-query",
-                  "source": {
-                    "name": "held_mail",
-                    "type": "table"
-                  },
-                  "shape": "single-metric",
-                  "aggregations": [
-                    {
-                      "fn": "count",
-                      "alias": "held"
-                    }
-                  ],
-                  "filters": [
-                    {
-                      "column": "state",
-                      "op": "eq",
-                      "value": "held"
-                    }
-                  ]
-                }
-              }
-            },
-            {
-              "i": "unassigned",
-              "widget": "mini-table",
-              "x": 3,
-              "y": 3,
-              "w": 9,
+              "w": 6,
               "h": 6,
               "config": {
-                "title": "Nobody has taken these",
+                "title": "Needs you",
                 "titles": {
-                  "en-US": "Nobody has taken these",
-                  "de-DE": "Diese hat noch niemand übernommen",
-                  "fr-FR": "Personne ne s’en est encore chargé",
-                  "da-DK": "Ingen har taget disse",
-                  "cs-CZ": "Tyto si zatím nikdo nevzal",
-                  "ar-EG": "لم يتولَّها أحد",
-                  "zh-CN": "无人认领",
-                  "zh-TW": "無人認領"
+                  "en-US": "Needs you",
+                  "de-DE": "Braucht Sie",
+                  "fr-FR": "Vous attend",
+                  "da-DK": "Venter på dig",
+                  "cs-CZ": "Čeká na vás",
+                  "ar-EG": "بانتظارك",
+                  "zh-CN": "需要您处理",
+                  "zh-TW": "需要您處理"
                 },
-                "subtitle": "The most urgent first",
+                "subtitle": "What is due first, then what has stopped",
                 "subtitles": {
-                  "de-DE": "Die dringendsten zuerst",
-                  "fr-FR": "Les plus urgentes d’abord",
-                  "da-DK": "De mest hastende først",
-                  "cs-CZ": "Nejnaléhavější nahoře",
-                  "ar-EG": "الأكثر إلحاحًا أولًا",
-                  "zh-CN": "最紧急的排在前面",
-                  "zh-TW": "最緊急的排在前面"
+                  "de-DE": "Was zuerst fällig ist, dann was stillsteht",
+                  "fr-FR": "Ce qui est dû d’abord, puis ce qui est à l’arrêt",
+                  "da-DK": "Det, der forfalder først, og så det, der står stille",
+                  "cs-CZ": "Nejdřív co je splatné, potom co se zastavilo",
+                  "ar-EG": "المستحق أولًا، ثم ما توقّف",
+                  "zh-CN": "先列出到期事项，再列出已停止的事项",
+                  "zh-TW": "先列出到期事項，再列出已停止的事項"
                 },
                 "emptyState": {
-                  "titleKey": "Every request has someone on it",
+                  "titleKey": "Nothing needs you right now",
                   "titles": {
-                    "de-DE": "Um jede Anfrage kümmert sich jemand",
-                    "fr-FR": "Chaque demande est prise en charge",
-                    "da-DK": "Alle henvendelser har en ansvarlig",
-                    "cs-CZ": "Každý požadavek má řešitele",
-                    "ar-EG": "لكل طلب من يتولّاه",
-                    "zh-CN": "每个请求都有人负责",
-                    "zh-TW": "每個請求都有人負責"
+                    "de-DE": "Gerade braucht Sie nichts",
+                    "fr-FR": "Rien ne vous attend pour l’instant",
+                    "da-DK": "Intet venter på dig lige nu",
+                    "cs-CZ": "Teď na vás nic nečeká",
+                    "ar-EG": "لا شيء بانتظارك الآن",
+                    "zh-CN": "目前没有需要您处理的事项",
+                    "zh-TW": "目前沒有需要您處理的事項"
                   }
                 },
                 "limit": 6,
                 "columns": [
+                  {
+                    "name": "kind",
+                    "label": "What",
+                    "labels": {
+                      "de-DE": "Was",
+                      "fr-FR": "Quoi",
+                      "da-DK": "Hvad",
+                      "cs-CZ": "Co",
+                      "ar-EG": "ماذا",
+                      "zh-CN": "内容",
+                      "zh-TW": "內容"
+                    }
+                  },
+                  {
+                    "name": "address",
+                    "label": "Mailbox",
+                    "labels": {
+                      "de-DE": "Postfach",
+                      "fr-FR": "Boîte mail",
+                      "da-DK": "Postkasse",
+                      "cs-CZ": "Schránka",
+                      "ar-EG": "صندوق البريد",
+                      "zh-CN": "邮箱",
+                      "zh-TW": "信箱"
+                    }
+                  },
+                  {
+                    "name": "count",
+                    "label": "Held mails",
+                    "labels": {
+                      "de-DE": "Zurückgehaltene E-Mails",
+                      "fr-FR": "E-mails retenus",
+                      "da-DK": "Tilbageholdte mails",
+                      "cs-CZ": "Zadržené e-maily",
+                      "ar-EG": "رسائل محتجزة",
+                      "zh-CN": "暂扣邮件",
+                      "zh-TW": "暫扣郵件"
+                    },
+                    "logicalType": "integer"
+                  },
                   {
                     "name": "code",
                     "label": "Ticket",
@@ -9103,85 +9068,455 @@
                     }
                   },
                   {
-                    "name": "priority",
-                    "label": "Priority",
+                    "name": "dueAt",
+                    "label": "Due",
                     "labels": {
-                      "de-DE": "Priorität",
-                      "fr-FR": "Priorité",
-                      "da-DK": "Prioritet",
-                      "cs-CZ": "Priorita",
-                      "ar-EG": "الأولوية",
-                      "zh-CN": "优先级",
-                      "zh-TW": "優先等級"
+                      "de-DE": "Fällig",
+                      "fr-FR": "Échéance",
+                      "da-DK": "Frist",
+                      "cs-CZ": "Termín",
+                      "ar-EG": "موعد الاستحقاق",
+                      "zh-CN": "截止时间",
+                      "zh-TW": "截止時間"
                     },
-                    "logicalType": "enum",
-                    "enumValues": [
-                      "urgent",
-                      "high",
-                      "normal",
-                      "low"
-                    ]
-                  },
-                  {
-                    "name": "created_at",
-                    "label": "Opened",
-                    "labels": {
-                      "de-DE": "Eröffnet",
-                      "fr-FR": "Ouvert le",
-                      "da-DK": "Åbnet",
-                      "cs-CZ": "Založeno",
-                      "ar-EG": "تاريخ الفتح",
-                      "zh-CN": "开启时间",
-                      "zh-TW": "開啟時間"
-                    },
-                    "logicalType": "datetime"
+                    "logicalType": "timestamptz"
                   }
+                ],
+                "secondary": [
+                  "address",
+                  "count"
                 ],
                 "viewAllHref": "@staff",
                 "binding": {
-                  "kind": "table-query",
+                  "kind": "desk-figures",
                   "source": {
                     "name": "tickets",
                     "type": "table"
                   },
                   "shape": "record-list",
+                  "desk": {
+                    "figure": "needs-you"
+                  }
+                }
+              }
+            },
+            {
+              "i": "weeks",
+              "widget": "chart-multiline",
+              "x": 6,
+              "y": 3,
+              "w": 6,
+              "h": 6,
+              "config": {
+                "title": "Tickets by week",
+                "titles": {
+                  "en-US": "Tickets by week",
+                  "de-DE": "Tickets pro Woche",
+                  "fr-FR": "Tickets par semaine",
+                  "da-DK": "Sager pr. uge",
+                  "cs-CZ": "Tikety po týdnech",
+                  "ar-EG": "التذاكر حسب الأسبوع",
+                  "zh-CN": "每周工单",
+                  "zh-TW": "每週工單"
+                },
+                "subtitle": "Made and solved, the last eight weeks",
+                "subtitles": {
+                  "de-DE": "Eingegangen und gelöst, die letzten acht Wochen",
+                  "fr-FR": "Reçus et résolus, les huit dernières semaines",
+                  "da-DK": "Modtaget og løst, de seneste otte uger",
+                  "cs-CZ": "Přijaté a vyřešené, posledních osm týdnů",
+                  "ar-EG": "الواردة والمحلولة، آخر ثمانية أسابيع",
+                  "zh-CN": "新建与已解决，最近八周",
+                  "zh-TW": "新建與已解決，最近八週"
+                },
+                "binding": {
+                  "kind": "desk-figures",
+                  "source": {
+                    "name": "tickets",
+                    "type": "table"
+                  },
+                  "shape": "multi-timeseries",
+                  "desk": {
+                    "figure": "weeks"
+                  }
+                }
+              }
+            },
+            {
+              "i": "rating",
+              "widget": "kpi-stat-card",
+              "x": 0,
+              "y": 9,
+              "w": 3,
+              "h": 3,
+              "config": {
+                "title": "Did we help?",
+                "titles": {
+                  "en-US": "Did we help?",
+                  "de-DE": "Konnten wir helfen?",
+                  "fr-FR": "Avons-nous pu vous aider ?",
+                  "da-DK": "Kunne vi hjælpe?",
+                  "cs-CZ": "Pomohli jsme?",
+                  "ar-EG": "هل ساعدناكم؟",
+                  "zh-CN": "我们帮到您了吗？",
+                  "zh-TW": "我們有幫到您嗎？"
+                },
+                "subtitle": "Per cent who said yes, last 30 days. Shown from 10 answers",
+                "subtitles": {
+                  "de-DE": "Prozent mit Ja, letzte 30 Tage. Ab 10 Antworten gezeigt",
+                  "fr-FR": "Part de oui, 30 derniers jours. Affiché à partir de 10 réponses",
+                  "da-DK": "Procent der svarede ja, seneste 30 dage. Vises fra 10 svar",
+                  "cs-CZ": "Podíl odpovědí ano, posledních 30 dní. Zobrazeno od 10 odpovědí",
+                  "ar-EG": "نسبة من أجابوا بنعم، آخر 30 يومًا. تظهر من 10 إجابات",
+                  "zh-CN": "回答“是”的比例，最近 30 天。满 10 个回答后显示",
+                  "zh-TW": "回答「是」的比例，最近 30 天。滿 10 個回答後顯示"
+                },
+                "metricFormat": "plain",
+                "deltaMode": "none",
+                "showSparkline": false,
+                "iconName": "star",
+                "iconTone": "pos",
+                "href": "@staff",
+                "binding": {
+                  "kind": "desk-figures",
+                  "source": {
+                    "name": "tickets",
+                    "type": "table"
+                  },
+                  "shape": "single-metric",
+                  "desk": {
+                    "figure": "tiles",
+                    "metric": "rating",
+                    "days": 30
+                  }
+                }
+              }
+            },
+            {
+              "i": "topics",
+              "widget": "chart-ranking-bars",
+              "x": 3,
+              "y": 9,
+              "w": 5,
+              "h": 6,
+              "config": {
+                "title": "By topic",
+                "titles": {
+                  "en-US": "By topic",
+                  "de-DE": "Nach Thema",
+                  "fr-FR": "Par sujet",
+                  "da-DK": "Efter emneområde",
+                  "cs-CZ": "Podle tématu",
+                  "ar-EG": "حسب نوع الطلب",
+                  "zh-CN": "按问题类型",
+                  "zh-TW": "依問題類型"
+                },
+                "subtitle": "Tickets made in the last 30 days",
+                "subtitles": {
+                  "de-DE": "Tickets der letzten 30 Tage",
+                  "fr-FR": "Tickets créés ces 30 derniers jours",
+                  "da-DK": "Sager oprettet de seneste 30 dage",
+                  "cs-CZ": "Tikety za posledních 30 dní",
+                  "ar-EG": "التذاكر الواردة في آخر 30 يومًا",
+                  "zh-CN": "最近 30 天新建的工单",
+                  "zh-TW": "最近 30 天新建的工單"
+                },
+                "n": 6,
+                "metricFormat": "plain",
+                "binding": {
+                  "kind": "desk-figures",
+                  "source": {
+                    "name": "tickets",
+                    "type": "table"
+                  },
+                  "shape": "categorical",
+                  "desk": {
+                    "figure": "topics",
+                    "days": 30
+                  }
+                }
+              }
+            },
+            {
+              "i": "incidents",
+              "widget": "mini-table",
+              "x": 8,
+              "y": 9,
+              "w": 4,
+              "h": 6,
+              "config": {
+                "title": "Active incidents",
+                "titles": {
+                  "en-US": "Active incidents",
+                  "de-DE": "Aktive Störungen",
+                  "fr-FR": "Incidents en cours",
+                  "da-DK": "Aktive driftsforstyrrelser",
+                  "cs-CZ": "Probíhající výpadky",
+                  "ar-EG": "أعطال جارية",
+                  "zh-CN": "进行中的故障",
+                  "zh-TW": "進行中的故障"
+                },
+                "subtitle": "On the status page now",
+                "subtitles": {
+                  "de-DE": "Jetzt auf der Statusseite",
+                  "fr-FR": "Sur la page d’état en ce moment",
+                  "da-DK": "På statussiden nu",
+                  "cs-CZ": "Teď na stavové stránce",
+                  "ar-EG": "على صفحة الحالة الآن",
+                  "zh-CN": "当前在状态页面上",
+                  "zh-TW": "目前在狀態頁面上"
+                },
+                "emptyState": {
+                  "titleKey": "No incident is open",
+                  "titles": {
+                    "de-DE": "Keine Störung offen",
+                    "fr-FR": "Aucun incident en cours",
+                    "da-DK": "Ingen åbne driftsforstyrrelser",
+                    "cs-CZ": "Žádný výpadek neprobíhá",
+                    "ar-EG": "لا يوجد عطل جارٍ",
+                    "zh-CN": "没有进行中的故障",
+                    "zh-TW": "沒有進行中的故障"
+                  }
+                },
+                "limit": 4,
+                "columns": [
+                  {
+                    "name": "title",
+                    "label": "Incident",
+                    "labels": {
+                      "de-DE": "Störung",
+                      "fr-FR": "Incident",
+                      "da-DK": "Driftsforstyrrelse",
+                      "cs-CZ": "Výpadek",
+                      "ar-EG": "عطل",
+                      "zh-CN": "故障",
+                      "zh-TW": "故障"
+                    }
+                  },
+                  {
+                    "name": "impact",
+                    "label": "Impact",
+                    "labels": {
+                      "de-DE": "Auswirkung",
+                      "fr-FR": "Impact",
+                      "da-DK": "Påvirkning",
+                      "cs-CZ": "Dopad",
+                      "ar-EG": "التأثير",
+                      "zh-CN": "影响",
+                      "zh-TW": "影響"
+                    },
+                    "logicalType": "enum",
+                    "enumValues": [
+                      "degraded",
+                      "outage",
+                      "maintenance"
+                    ]
+                  },
+                  {
+                    "name": "started_at",
+                    "label": "Started",
+                    "labels": {
+                      "de-DE": "Begonnen",
+                      "fr-FR": "Commencé le",
+                      "da-DK": "Startet",
+                      "cs-CZ": "Zahájeno",
+                      "ar-EG": "وقت البدء",
+                      "zh-CN": "开始时间",
+                      "zh-TW": "開始時間"
+                    },
+                    "logicalType": "timestamptz"
+                  }
+                ],
+                "binding": {
+                  "kind": "table-query",
+                  "source": {
+                    "name": "incidents",
+                    "type": "table"
+                  },
+                  "shape": "record-list",
                   "select": [
                     "id",
-                    "code",
-                    "subject",
-                    "priority",
-                    "created_at"
+                    "title",
+                    "impact",
+                    "started_at"
                   ],
                   "filters": [
-                    {
-                      "column": "assignee_id",
-                      "op": "is_null"
-                    },
                     {
                       "column": "state",
                       "op": "in",
                       "value": [
-                        "new",
-                        "open",
-                        "on_hold"
+                        "investigating",
+                        "identified",
+                        "monitoring"
                       ]
                     },
                     {
-                      "column": "unconfirmed_until",
-                      "op": "is_null"
+                      "column": "published",
+                      "op": "eq",
+                      "value": true
                     }
                   ],
                   "orderBy": [
                     {
-                      "column": "priority_rank",
-                      "dir": "asc"
-                    },
-                    {
-                      "column": "created_at",
-                      "dir": "asc"
+                      "column": "started_at",
+                      "dir": "desc"
                     }
                   ],
-                  "limit": 6
+                  "limit": 4
+                }
+              }
+            },
+            {
+              "i": "searches",
+              "widget": "mini-table",
+              "x": 0,
+              "y": 12,
+              "w": 3,
+              "h": 6,
+              "config": {
+                "title": "Searches with no result",
+                "titles": {
+                  "en-US": "Searches with no result",
+                  "de-DE": "Suchen ohne Treffer",
+                  "fr-FR": "Recherches sans résultat",
+                  "da-DK": "Søgninger uden resultat",
+                  "cs-CZ": "Hledání bez výsledku",
+                  "ar-EG": "عمليات بحث بلا نتيجة",
+                  "zh-CN": "无结果的搜索",
+                  "zh-TW": "無結果的搜尋"
+                },
+                "subtitle": "In the help centre",
+                "subtitles": {
+                  "de-DE": "Im Hilfecenter",
+                  "fr-FR": "Dans le centre d’aide",
+                  "da-DK": "I hjælpecentret",
+                  "cs-CZ": "V centru nápovědy",
+                  "ar-EG": "في مركز المساعدة",
+                  "zh-CN": "在帮助中心",
+                  "zh-TW": "在說明中心"
+                },
+                "emptyState": {
+                  "titleKey": "Every search found something",
+                  "titles": {
+                    "de-DE": "Jede Suche hat etwas gefunden",
+                    "fr-FR": "Chaque recherche a trouvé quelque chose",
+                    "da-DK": "Alle søgninger fandt noget",
+                    "cs-CZ": "Každé hledání něco našlo",
+                    "ar-EG": "كل بحث وجد شيئًا",
+                    "zh-CN": "每次搜索都有结果",
+                    "zh-TW": "每次搜尋都有結果"
+                  }
+                },
+                "limit": 5,
+                "columns": [
+                  {
+                    "name": "query",
+                    "label": "Searched for",
+                    "labels": {
+                      "de-DE": "Gesucht nach",
+                      "fr-FR": "Recherché",
+                      "da-DK": "Søgt efter",
+                      "cs-CZ": "Hledaný výraz",
+                      "ar-EG": "عبارة البحث",
+                      "zh-CN": "搜索词",
+                      "zh-TW": "搜尋字詞"
+                    }
+                  },
+                  {
+                    "name": "count",
+                    "label": "Times",
+                    "labels": {
+                      "de-DE": "Anzahl",
+                      "fr-FR": "Nombre de fois",
+                      "da-DK": "Antal gange",
+                      "cs-CZ": "Počet",
+                      "ar-EG": "عدد المرات",
+                      "zh-CN": "次数",
+                      "zh-TW": "次數"
+                    },
+                    "logicalType": "integer"
+                  }
+                ],
+                "binding": {
+                  "kind": "table-query",
+                  "source": {
+                    "name": "kb_misses",
+                    "type": "table"
+                  },
+                  "shape": "record-list",
+                  "select": [
+                    "id",
+                    "query",
+                    "count"
+                  ],
+                  "orderBy": [
+                    {
+                      "column": "count",
+                      "dir": "desc"
+                    },
+                    {
+                      "column": "last_at",
+                      "dir": "desc"
+                    }
+                  ],
+                  "limit": 5
+                }
+              }
+            },
+            {
+              "i": "articles",
+              "widget": "kpi-stat-card",
+              "x": 3,
+              "y": 15,
+              "w": 3,
+              "h": 3,
+              "config": {
+                "title": "Help centre",
+                "titles": {
+                  "en-US": "Help centre",
+                  "de-DE": "Hilfecenter",
+                  "fr-FR": "Centre d’aide",
+                  "da-DK": "Hjælpecenter",
+                  "cs-CZ": "Centrum nápovědy",
+                  "ar-EG": "مركز المساعدة",
+                  "zh-CN": "帮助中心",
+                  "zh-TW": "說明中心"
+                },
+                "subtitle": "Public articles",
+                "subtitles": {
+                  "de-DE": "Öffentliche Artikel",
+                  "fr-FR": "Articles publics",
+                  "da-DK": "Offentlige artikler",
+                  "cs-CZ": "Veřejné články",
+                  "ar-EG": "مقالات عامة",
+                  "zh-CN": "公开文章",
+                  "zh-TW": "公開文章"
+                },
+                "metricFormat": "plain",
+                "deltaMode": "none",
+                "showSparkline": false,
+                "iconName": "circle-check",
+                "iconTone": "pos",
+                "binding": {
+                  "kind": "table-query",
+                  "source": {
+                    "name": "kb_articles",
+                    "type": "table"
+                  },
+                  "shape": "single-metric",
+                  "aggregations": [
+                    {
+                      "fn": "count",
+                      "alias": "articles"
+                    }
+                  ],
+                  "filters": [
+                    {
+                      "column": "visibility",
+                      "op": "eq",
+                      "value": "public"
+                    }
+                  ]
                 }
               }
             }
