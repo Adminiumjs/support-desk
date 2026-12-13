@@ -5,6 +5,7 @@
  * every `@ref` a label the sample or the install's starting rows give, every
  * `@person` one of the sample's people, and nothing secret written in.
  */
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -13,6 +14,7 @@ import { describe, expect, it } from "vitest";
 import { SEEDS } from "../manifest/seeds.ts";
 import { TABLES } from "../manifest/tables.ts";
 import { londonToUtc, SAMPLE_PEOPLE, sampleBundle, WORLD } from "./hearth.ts";
+import { MANUAL_FILE, manualPdf } from "./manual.ts";
 
 const FILE = join(__dirname, "..", "..", "seeds", "helpdesk.sample.json");
 const bundle = sampleBundle();
@@ -28,6 +30,15 @@ const NEVER_WRITTEN = ["link_code", "link_expires_at", "address_key", "message_k
 describe("the sample file is what src/sample/ writes", () => {
   it("is byte for byte the module's output: run `npm run sample` after changing it", () => {
     expect(readFileSync(FILE, "utf8") === `${JSON.stringify(bundle)}\n`).toBe(true);
+  });
+
+  it("ships the thermostat's manual as `manual.ts` draws it, under the sha256 the bundle names", () => {
+    const shipped = readFileSync(join(__dirname, "..", "..", MANUAL_FILE));
+    expect(shipped.equals(manualPdf())).toBe(true);
+    expect(bundle.assets).toEqual({ "manual:thermostat": { file: MANUAL_FILE, sha256: createHash("sha256").update(shipped).digest("hex") } });
+    // A PDF by its first bytes, as the add checks it, and every page's text in the fonts every reader has.
+    expect(shipped.subarray(0, 5).toString("latin1")).toBe("%PDF-");
+    expect(shipped.toString("latin1")).toMatch(/\/BaseFont \/Helvetica /);
   });
 });
 

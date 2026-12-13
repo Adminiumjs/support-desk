@@ -13,6 +13,7 @@ import { randomBytes } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { sampleBundle } from "../sample/hearth.ts";
+import { manualPdf } from "../sample/manual.ts";
 import { FIRST_AT_RISK, QUEUES, REPORTS, TEAMS_90, TOPICS_90 } from "../sample/expected-figures.ts";
 import { OVERVIEW_LAYOUT } from "../manifest/overview.ts";
 import { SEEDS } from "../manifest/seeds.ts";
@@ -57,6 +58,16 @@ describe.skipIf(why !== null)(`Hearth's desk${why === null ? "" : ` — skipped:
         const counts = Object.fromEntries(await Promise.all(TABLES.map(async (t) => [t.ref, (await stand.rows(t.ref)).length] as const)));
         expect(counts).toEqual(Object.fromEntries(TABLES.map((t) => [t.ref, seeded(t.ref) + inSample(t.ref)])));
       }, 300_000);
+
+      it("keeps the thermostat's manual as the PDF the sample ships, a download of its article", async () => {
+        const [row, ...more] = await stand.rows("kb_article_files");
+        expect(more).toEqual([]);
+        const reply = await stand.staff.fetchAs()(`/api/v1/files/${encodeURIComponent(String(row!["file"]))}/content`);
+        expect(reply.status).toBe(200);
+        expect(reply.headers.get("content-type")).toMatch(/^application\/pdf/);
+        expect(reply.headers.get("content-disposition")).toMatch(/^attachment; filename="hearth-thermostat-manual\.pdf"/);
+        expect(Buffer.from(await reply.arrayBuffer()).equals(manualPdf())).toBe(true);
+      }, 120_000);
 
       it("keeps the moments the sample's tickets were stamped with", async () => {
         const tickets = await stand.rows("tickets");

@@ -19,7 +19,9 @@
  *  - The target clocks as the door would have counted them (`clocks.ts`):
  *    each round with the minutes it counted, and the ticket's stamps from its
  *    live rounds, so the queue and Reports read the story as told.
- *  - No attachment rows: a sample has no stored files to point them at.
+ *  - No attachment rows on tickets: a sample has no stored files to point
+ *    them at. The one file it ships is the thermostat's manual, on the
+ *    pairing article (`manual.ts`), which the add keeps in the Files library.
  *  - The starting rows stay the install's: the seeded inbox is Hearth's
  *    "Support" inbox and the seeded reply targets are Hearth's targets, so
  *    removing the sample never takes them away.
@@ -28,6 +30,7 @@ import { readFileSync } from "node:fs";
 
 import { sampleClocks } from "./clocks.ts";
 import { withDeskExtras } from "./desk-extras.ts";
+import { MANUAL_FILE, manualPdf, manualSha256 } from "./manual.ts";
 
 type Doc = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 type Row = Record<string, unknown>;
@@ -359,6 +362,10 @@ export function sampleTables(): SampleTable[] {
         updated_at: moment(a["updated"] as string),
       })),
     },
+    {
+      ref: "kb_article_files",
+      rows: [{ article_id: ref(`article:${String(MANUAL_ARTICLE)}`), file: { "@asset": MANUAL_ASSET }, name: "hearth-thermostat-manual.pdf", type: "application/pdf", size: manualPdf().length, position: 1 }],
+    },
     { ref: "kb_votes", rows: (w["KB_VOTES"] as Doc[]).map((v) => ({ article_id: ref(`article:${String(v["article"])}`), visitor_key: v["visitor"], helpful: v["helpful"] === 1 })) },
     { ref: "kb_misses", rows: (w["KB_MISSES"] as Doc[]).map((m) => ({ query: m["query"], language: m["language"], count: m["count"], last_at: moment(m["lastAt"] as string) })) },
     {
@@ -382,6 +389,10 @@ export function sampleTables(): SampleTable[] {
   ];
 }
 
-export function sampleBundle(): { format: string; app: string; tables: SampleTable[] } {
-  return { format: "adminium.sample/1", app: "helpdesk", tables: sampleTables().filter((table) => table.rows.length > 0) };
+/** The help centre's article the manual is offered on: "Pairing the thermostat with the app". */
+const MANUAL_ARTICLE = 2;
+const MANUAL_ASSET = "manual:thermostat";
+
+export function sampleBundle(): { format: string; app: string; assets: Record<string, { file: string; sha256: string }>; tables: SampleTable[] } {
+  return { format: "adminium.sample/1", app: "helpdesk", assets: { [MANUAL_ASSET]: { file: MANUAL_FILE, sha256: manualSha256() } }, tables: sampleTables().filter((table) => table.rows.length > 0) };
 }
