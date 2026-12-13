@@ -14,7 +14,8 @@
   "partial": [],
   "parts": [
     "manifest",
-    "customer"
+    "customer",
+    "staff"
   ],
   "plural": "pipe",
   "locked": [
