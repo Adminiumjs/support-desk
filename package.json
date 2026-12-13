@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.2.0",
   "type": "module",
-  "description": "Support Desk \u2014 an open-source customer-support help-desk example app for Adminium.",
+  "description": "Support Desk — an open-source customer-support help-desk example app for Adminium.",
   "license": "AGPL-3.0-only",
   "scripts": {
     "dev": "vite",
@@ -27,6 +27,7 @@
   },
   "dependencies": {
     "@adminiumjs/public-client": "^0.2.2",
+    "@adminiumjs/skin-kit": "^0.3.99",
     "lucide-react": "^0.462.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",

@@ -71,8 +71,15 @@
       },
       "routes": {
         "home": "/",
+        "help": "/help",
+        "new": "/new",
         "requests": "/requests",
-        "status": "/status"
+        "status": "/status",
+        "signin": "/sign-in",
+        "confirm": "/confirm",
+        "legal-notice": "/legal-notice",
+        "privacy": "/privacy",
+        "accessibility": "/accessibility"
       }
     }
   ],
@@ -2792,6 +2799,9 @@
               "ar-EG": "الموضوع",
               "zh-CN": "主题",
               "zh-TW": "主旨"
+            },
+            "rules": {
+              "personal": true
             }
           },
           {

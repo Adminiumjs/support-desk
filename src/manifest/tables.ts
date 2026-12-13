@@ -113,7 +113,8 @@ const tickets: Table = {
   columns: [
     id,
     once(text("code", 24, "Code")),
-    text("subject", 200, "Subject"),
+    // A customer often writes who they are into the subject, so the erase step clears it too.
+    mine(text("subject", 200, "Subject")),
     // What a chat or a web form hands in: the first words, the name and the address typed. No customer entry selects them.
     mine(prose("body", "First message", opt)),
     mine(text("name", 120, "Name given", opt)),

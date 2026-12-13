@@ -1,0 +1,21 @@
+/*
+ * The desk's own tokens, built from the kit's. A look sets the kit's tokens
+ * and nothing here: the frosted header and the scrim are drawn from the
+ * surface and the text colour, which a kit derivation cannot make
+ * transparent, and the internal note's yellow is the desk's own, never set
+ * per look (a look never reaches the desk).
+ */
+:root {
+  --surface-header: color-mix(in srgb, var(--surface) 82%, transparent);
+  --scrim: rgba(10, 10, 15, 0.55);
+  --note: #7a5a00;
+  --note-soft: #fdf6dc;
+  --note-border: #ecdca0;
+}
+
+:root[data-theme="dark"] {
+  --surface-header: color-mix(in srgb, var(--surface) 82%, transparent);
+  --note: #f0d68a;
+  --note-soft: rgba(240, 214, 138, 0.11);
+  --note-border: rgba(240, 214, 138, 0.28);
+}

@@ -89,7 +89,25 @@ export function buildManifest(): Record<string, unknown> {
     capabilities: ["email-delivery", "file-storage", "realtime"],
     frontends: [
       { side: "staff", kind: "spa", entry: "index.html", env: ENV, placement: "internal", routes: { queue: "/", held: "/held" } },
-      { side: "customer", kind: "spa", entry: "index.html", env: ENV, routes: { home: "/", requests: "/requests", status: "/status" } },
+      // The help centre's routes, the ones its skin contract (`public/skin-contract.json`) lets a skin link to.
+      {
+        side: "customer",
+        kind: "spa",
+        entry: "index.html",
+        env: ENV,
+        routes: {
+          home: "/",
+          help: "/help",
+          new: "/new",
+          requests: "/requests",
+          status: "/status",
+          signin: "/sign-in",
+          confirm: "/confirm",
+          "legal-notice": "/legal-notice",
+          privacy: "/privacy",
+          accessibility: "/accessibility",
+        },
+      },
     ],
     navGroups: NAV_GROUPS,
     addOns: ADD_ONS,
