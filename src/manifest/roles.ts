@@ -3,7 +3,8 @@
  *
  *   agent             their teams' tickets and any handed to them: reply,
  *                     note, take (through the desk door), their own saved
- *                     replies, the customers and the help centre, read.
+ *                     replies, the customers and the help centre, read; and
+ *                     the website's chats, when Live chat is added.
  *   lead              also: hand tickets to anyone, merge, release held mail,
  *                     the shared saved replies, their teams' reports.
  *   knowledge         the help centre's articles and categories, nothing else.
@@ -39,6 +40,20 @@ const STATUS = ["status_components", "incidents", "incident_updates"];
 /** The ticket tables beside the team-reached ones: the customer record and the history a merge leaves. */
 const CUSTOMER = ["customers", "customer_emails"];
 
+/**
+ * The website's chats, answered from the same role (when Live chat is added):
+ * its page, the conversations to read and answer, and what a chat is made
+ * of to read. Making a ticket from a chat needs no write on the ticket: the
+ * desk makes it for an active agent of the desk.
+ */
+const CHAT_PAGE = "page:@live-chat:view";
+const CHAT_TABLES = [
+  { addOn: "live-chat", table: "conversations", actions: ["read", "update"] },
+  { addOn: "live-chat", table: "messages", actions: ["read"] },
+  { addOn: "live-chat", table: "answers", actions: ["read"] },
+  { addOn: "live-chat", table: "chat_settings", actions: ["read"] },
+];
+
 const OWN = { reach: "own" } as const;
 /** A ticket table, read only where the person reaches the ticket: their team's, or one handed to them. */
 const teamRead = Object.fromEntries(TEAM_REACH_TABLES.map((table) => [table, { rows: { read: OWN } }]));
@@ -64,9 +79,10 @@ const agentLimits = {
 };
 
 export const ROLES = [
-  role("agent", "Agent", AGENT_GRANTS, { limits: agentLimits }),
-  role("lead", "Team lead", [...AGENT_GRANTS, ...desk("assign", "merge", "release", "macros", "reports"), ...reads("held_mail", "ticket_merge_moves")], {
+  role("agent", "Agent", [...AGENT_GRANTS, CHAT_PAGE], { limits: agentLimits, tables: CHAT_TABLES }),
+  role("lead", "Team lead", [...AGENT_GRANTS, CHAT_PAGE, ...desk("assign", "merge", "release", "macros", "reports"), ...reads("held_mail", "ticket_merge_moves")], {
     limits: { ...agentLimits },
+    tables: CHAT_TABLES,
   }),
   role("knowledge", "Knowledge editor", [...edits(...KB), ...reads("products"), ...grant("kb_misses", "read")]),
   role(
@@ -79,11 +95,12 @@ export const ROLES = [
       ...grant("saved_views", "read", "create", "update", "delete"),
       ...desk("assign", "merge", "release", "macros", "reports", "settings"),
       ...pageGrants("hd-overview", "hd-products"),
+      CHAT_PAGE,
     ],
     {
       limits: { saved_views: ownRows },
       // Copying a country's public holidays into the desk's closed days reads them from Holiday calendars.
-      tables: [{ addOn: "holiday-calendars", table: "holidays", actions: ["read"] }],
+      tables: [{ addOn: "holiday-calendars", table: "holidays", actions: ["read"] }, ...CHAT_TABLES],
     },
   ),
 ];

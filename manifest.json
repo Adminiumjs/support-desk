@@ -4442,6 +4442,73 @@
             "unique": true
           },
           {
+            "ref": "then_state",
+            "type": "enum",
+            "enum": [
+              "open",
+              "waiting",
+              "on_hold",
+              "solved"
+            ],
+            "label": {
+              "en-US": "State once sent",
+              "de-DE": "Status nach dem Senden",
+              "fr-FR": "État une fois envoyé",
+              "da-DK": "Status når den er sendt",
+              "cs-CZ": "Stav po odeslání",
+              "ar-EG": "الحالة بعد الإرسال",
+              "zh-CN": "发送后的状态",
+              "zh-TW": "傳送後的狀態"
+            },
+            "nullable": true,
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "open": {
+                    "en-US": "Open",
+                    "de-DE": "Offen",
+                    "fr-FR": "Ouvert",
+                    "da-DK": "Åben",
+                    "cs-CZ": "Otevřeno",
+                    "ar-EG": "مفتوح",
+                    "zh-CN": "已开启",
+                    "zh-TW": "已開啟"
+                  },
+                  "waiting": {
+                    "en-US": "Waiting on customer",
+                    "de-DE": "Wartet auf Kunden",
+                    "fr-FR": "En attente du client",
+                    "da-DK": "Venter på kunden",
+                    "cs-CZ": "Čeká na zákazníka",
+                    "ar-EG": "بانتظار العميل",
+                    "zh-CN": "等待客户回复",
+                    "zh-TW": "等待客戶回覆"
+                  },
+                  "on_hold": {
+                    "en-US": "On hold",
+                    "de-DE": "Zurückgestellt",
+                    "fr-FR": "En pause",
+                    "da-DK": "På hold",
+                    "cs-CZ": "Pozastaveno",
+                    "ar-EG": "معلّق",
+                    "zh-CN": "暂停",
+                    "zh-TW": "暫停"
+                  },
+                  "solved": {
+                    "en-US": "Solved",
+                    "de-DE": "Gelöst",
+                    "fr-FR": "Résolu",
+                    "da-DK": "Løst",
+                    "cs-CZ": "Vyřešeno",
+                    "ar-EG": "تم الحل",
+                    "zh-CN": "已解决",
+                    "zh-TW": "已解決"
+                  }
+                }
+              }
+            }
+          },
+          {
             "ref": "delivery",
             "type": "enum",
             "enum": [
@@ -10031,7 +10098,8 @@
         "table:@saved_views:read",
         "table:@saved_views:create",
         "table:@saved_views:update",
-        "table:@saved_views:delete"
+        "table:@saved_views:delete",
+        "page:@live-chat:view"
       ],
       "limits": {
         "tickets": {
@@ -10175,7 +10243,38 @@
             }
           }
         }
-      }
+      },
+      "tables": [
+        {
+          "addOn": "live-chat",
+          "table": "conversations",
+          "actions": [
+            "read",
+            "update"
+          ]
+        },
+        {
+          "addOn": "live-chat",
+          "table": "messages",
+          "actions": [
+            "read"
+          ]
+        },
+        {
+          "addOn": "live-chat",
+          "table": "answers",
+          "actions": [
+            "read"
+          ]
+        },
+        {
+          "addOn": "live-chat",
+          "table": "chat_settings",
+          "actions": [
+            "read"
+          ]
+        }
+      ]
     },
     {
       "key": "lead",
@@ -10241,6 +10340,7 @@
         "table:@saved_views:create",
         "table:@saved_views:update",
         "table:@saved_views:delete",
+        "page:@live-chat:view",
         "desk:@:assign",
         "desk:@:merge",
         "desk:@:release",
@@ -10392,7 +10492,38 @@
             }
           }
         }
-      }
+      },
+      "tables": [
+        {
+          "addOn": "live-chat",
+          "table": "conversations",
+          "actions": [
+            "read",
+            "update"
+          ]
+        },
+        {
+          "addOn": "live-chat",
+          "table": "messages",
+          "actions": [
+            "read"
+          ]
+        },
+        {
+          "addOn": "live-chat",
+          "table": "answers",
+          "actions": [
+            "read"
+          ]
+        },
+        {
+          "addOn": "live-chat",
+          "table": "chat_settings",
+          "actions": [
+            "read"
+          ]
+        }
+      ]
     },
     {
       "key": "knowledge",
@@ -10559,7 +10690,8 @@
         "desk:@:reports",
         "desk:@:settings",
         "page:@hd-overview:view",
-        "page:@hd-products:view"
+        "page:@hd-products:view",
+        "page:@live-chat:view"
       ],
       "limits": {
         "saved_views": {
@@ -10580,6 +10712,35 @@
         {
           "addOn": "holiday-calendars",
           "table": "holidays",
+          "actions": [
+            "read"
+          ]
+        },
+        {
+          "addOn": "live-chat",
+          "table": "conversations",
+          "actions": [
+            "read",
+            "update"
+          ]
+        },
+        {
+          "addOn": "live-chat",
+          "table": "messages",
+          "actions": [
+            "read"
+          ]
+        },
+        {
+          "addOn": "live-chat",
+          "table": "answers",
+          "actions": [
+            "read"
+          ]
+        },
+        {
+          "addOn": "live-chat",
+          "table": "chat_settings",
           "actions": [
             "read"
           ]
