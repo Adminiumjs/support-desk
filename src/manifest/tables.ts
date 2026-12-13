@@ -337,7 +337,8 @@ const ticketClocks: Table = {
     at("miss_at", "Went past its target", opt),
     at("stopped_at", "Stopped", opt),
     choice("outcome", "Outcome", { running: "Running", met: "Met", missed: "Missed", void: "Void" }, { default: "running" }),
-    int("calendar_version", "Calendar version"),
+    // The desk's calendar a round was last counted on: empty until hours or closed days change under it.
+    int("calendar_version", "Calendar version", opt),
   ],
 };
 

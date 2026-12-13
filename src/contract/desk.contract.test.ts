@@ -5,10 +5,14 @@
  * one writer besides the desk door), the desk's Reports, queue and Overview
  * cards read Hearth's figures from its clocks, the generic data door refuses
  * every write to a ticket and the tables kept with it, an agent reads only
- * their team's tickets and those given to them, and removing the sample
- * leaves only the install's starting rows.
+ * their team's tickets and those given to them, a guest's request goes
+ * through the help centre's own public client (a file on the form, the
+ * confirm press that opens it, a reply with a file, the help manual), and
+ * removing the sample leaves only the install's starting rows and theirs.
  */
 import { randomBytes } from "node:crypto";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
@@ -18,7 +22,7 @@ import { FIRST_AT_RISK, QUEUES, REPORTS, TEAMS_90, TOPICS_90 } from "../sample/e
 import { OVERVIEW_LAYOUT } from "../manifest/overview.ts";
 import { SEEDS } from "../manifest/seeds.ts";
 import { DESK_TABLES, TABLES, TEAM_REACH_TABLES } from "../manifest/tables.ts";
-import { Caller, ENGINES, missing, ok, PORTS_PER_ENGINE, type Engine } from "./harness.ts";
+import { ADMINIUM_REPO, Caller, ENGINES, missing, ok, PORTS_PER_ENGINE, type Engine } from "./harness.ts";
 import { CLOCK, PORT_BASE, PREFIX, standUp, type Row, type Stand } from "./stand.ts";
 
 const why = missing();
@@ -31,10 +35,35 @@ const inSample = (ref: string) => SAMPLE.tables.find((t) => t.ref === ref)?.rows
 const KEPT = ["tickets", ...["messages", "notes", "events", "people", "files", "noteFiles", "chatLines", "ticketTags", "clocks", "mergeMoves", "held", "customers", "emails"].map((key) => DESK_TABLES[key as keyof typeof DESK_TABLES])];
 const password = () => `${randomBytes(18).toString("base64url")}Aa1!`;
 
+/** The public client the help centre ships with, as the Adminium under test builds it (its desk calls are newer than the registry's). */
+interface File_ { blob: Blob; filename: string | null; inline: boolean }
+interface DeskClient {
+  adoptSession(session: { token: string; expiresAt: number; level?: "verified" }): void;
+  desk: {
+    uploadFile(file: Blob, options?: { name?: string }): Promise<{ id: string; name: string; size: number; kind: string }>;
+    send(form: Record<string, unknown>): Promise<{ ok: true; code: string | null; waitsForConfirm: boolean } | { ok: false; reason: string }>;
+    confirmAndOpen(token: string): Promise<{ request: { code: string; key: string; session: string; expiresAt: number } | null } | null>;
+    request(code: string): Promise<{ request: { code: string | null; productId?: string | null }; messages: { side: string; files: { id: string; name: string | null }[] }[] } | null>;
+    reply(code: string, input: { body: string; retryKey: string; files?: string[] }): Promise<{ code: string | null }>;
+    file(code: string, id: string): Promise<File_>;
+    helpFile(id: string): Promise<File_>;
+  };
+}
+const publicClient = async (options: { baseUrl: string; publishableKey: string }): Promise<DeskClient> => {
+  const built = (await import(pathToFileURL(join(ADMINIUM_REPO, "packages", "public-client", "dist", "index.js")).href)) as { createPublicClient(o: unknown): DeskClient | null };
+  // As the help centre's page asks: from the server's own origin, which the browser key is bound to.
+  const fromPage: typeof fetch = (input, init) => fetch(input, { ...init, headers: { ...(init?.headers as Record<string, string> | undefined), origin: options.baseUrl } });
+  return built.createPublicClient({ ...options, fetch: fromPage })!;
+};
+/** A picture's bytes: a 1×1 PNG, what the desk's byte check takes as `png`. */
+const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
+
 describe.skipIf(why !== null)(`Hearth's desk${why === null ? "" : ` — skipped: ${why}`}`, () => {
   ENGINES.forEach(([engine, available], index) => {
     describe.skipIf(!available)(`on ${engine}`, () => {
       let stand: Stand;
+      /** The rows the customer's own requests added, which the sample's removal keeps. */
+      const theirs: Record<string, number> = {};
 
       beforeAll(async () => {
         stand = await standUp(engine as Engine, PORT_BASE + 10 + index * PORTS_PER_ENGINE, "desk");
@@ -200,12 +229,75 @@ describe.skipIf(why !== null)(`Hearth's desk${why === null ? "" : ` — skipped:
         ok(await stand.staff.send("DELETE", `${stand.data("agents")}/${String(agent["id"])}?confirm=true`));
       }, 180_000);
 
+      it("takes a guest's request with a file, opens it at the confirm press, and serves its files and the help manual", async () => {
+        const before = Object.fromEntries(await Promise.all(TABLES.map(async (t) => [t.ref, (await stand.rows(t.ref)).length] as const)));
+        ok(await stand.staff.put("/api/v1/public-api", { enabled: true }));
+        ok(await stand.staff.put("/api/v1/settings/email", { publicOrigin: stand.server.base }));
+        const [settings] = await stand.rows("desk_settings");
+        ok(await stand.staff.patch(`${stand.data("desk_settings")}/${String(settings!["id"])}`, { values: { web_form_on: true, kb_on: true } }));
+        const surface = ok(await new Caller(stand.server.base).get<{ publishableKey: string; publicKeys: Record<string, string> }>("/apps/helpdesk/customer/surface-config.json"));
+        expect(Object.keys(surface.publicKeys)).toContain("ticket");
+        const guest = await publicClient({ baseUrl: stand.server.base, publishableKey: surface.publishableKey });
+
+        // The manual a public article links: its own bytes, from the desk's help route.
+        const [manualRow] = await stand.rows("kb_article_files");
+        const manual = await guest.desk.helpFile(String(manualRow!["id"]));
+        expect(Buffer.from(await manual.blob.arrayBuffer()).equals(manualPdf())).toBe(true);
+
+        // A file first, then the form that names it, about a product.
+        // The business's own topic and product, so the request names nothing the sample's removal must keep.
+        const topic = ok(await stand.staff.post<{ data: Row }>(stand.data("topics"), { values: { name: "Our thermostats", asks_product: true, public: true, active: true } }), 201).data;
+        const product = ok(await stand.staff.post<{ data: Row }>(stand.data("products"), { values: { name: "Hearth Thermostat T3" } }), 201).data;
+        const sent = await guest.desk.uploadFile(new Blob([PNG], { type: "image/png" }), { name: "thermostat-screen.png" });
+        expect(sent).toMatchObject({ name: "thermostat-screen.png", kind: "png" });
+        const outcome = await guest.desk.send({ subject: "Forgets the evening point", body: "Every night it stays at the daytime temperature.", name: "Ruth Keller", email: "ruth.keller@example.net", topicId: String(topic["id"]), columns: { product_id: String(product!["id"]) }, files: [sent.id], retryKey: "contract-guest-form-0001" });
+        expect(outcome).toMatchObject({ ok: true, waitsForConfirm: true });
+
+        // The confirm mail's link, pressed: the request opens on the ticket key, never by the link's own code.
+        let token: string | undefined;
+        for (let tries = 0; tries < 60 && token === undefined; tries += 1) {
+          const mails = (await (await fetch(`${stand.server.sink}/messages`)).json()) as { to?: unknown; text?: string; html?: string }[];
+          const mine = mails.filter((m) => JSON.stringify(m.to ?? "").includes("ruth.keller@example.net")).map((m) => `${m.text ?? ""} ${m.html ?? ""}`).join(" ");
+          token = /\/confirm#([A-Za-z0-9_-]{16,})/.exec(mine)?.[1];
+          if (token === undefined) await new Promise((r) => setTimeout(r, 500));
+        }
+        expect(token, "the confirm mail").toBeDefined();
+        const pressed = await guest.desk.confirmAndOpen(token!);
+        const opened = pressed?.request;
+        expect(opened).toMatchObject({ key: "ticket", code: expect.stringMatching(/^[A-Z]+-\d+$/) as unknown as string });
+        expect(opened!.session).not.toContain(token!);
+
+        const reader = await publicClient({ baseUrl: stand.server.base, publishableKey: surface.publicKeys["ticket"]! });
+        reader.adoptSession({ token: opened!.session, expiresAt: opened!.expiresAt, level: "verified" });
+        const thread = await reader.desk.request(opened!.code);
+        expect(thread?.request.productId).toBe(String(product!["id"]));
+        const first = thread!.messages.find((m) => m.side === "customer")!;
+        expect(first.files.map((f) => f.name)).toEqual(["thermostat-screen.png"]);
+        const back = await reader.desk.file(opened!.code, first.files[0]!.id);
+        expect(Buffer.from(await back.blob.arrayBuffer()).length).toBeGreaterThan(0);
+        expect(back.filename).toBe("thermostat-screen.png");
+
+        // A reply with a file of its own, under the same short session.
+        const more = await reader.desk.uploadFile(new Blob([PNG], { type: "image/png" }), { name: "schedule.png" });
+        await reader.desk.reply(opened!.code, { body: "Here is the schedule screen.", retryKey: "contract-guest-reply-01", files: [more.id] });
+        const after = await reader.desk.request(opened!.code);
+        expect(after!.messages.filter((m) => m.side === "customer").flatMap((m) => m.files.map((f) => f.name))).toEqual(["thermostat-screen.png", "schedule.png"]);
+
+        // An id shaped like one the desk gives, but never given: refused for its files, and nothing is written.
+        const never = randomBytes(24).toString("base64url");
+        await expect(reader.desk.reply(opened!.code, { body: "And this", retryKey: "contract-guest-reply-02", files: [never] })).rejects.toMatchObject({ code: "PUBLIC_WRITE_REFUSED", params: { reason: "files" } });
+
+        const now = Object.fromEntries(await Promise.all(TABLES.map(async (t) => [t.ref, (await stand.rows(t.ref)).length] as const)));
+        for (const t of TABLES) if (now[t.ref]! !== before[t.ref]!) theirs[t.ref] = now[t.ref]! - before[t.ref]!;
+        expect(theirs["tickets"]).toBe(1);
+      }, 300_000);
+
       it("removes the sample and leaves only the starting rows", async () => {
         ok(await stand.staff.post("/api/v1/apps/helpdesk/sample-data/remove-plan"));
         const removed = ok(await stand.staff.post<{ removed: number; kept: number }>("/api/v1/apps/helpdesk/sample-data/remove", { keepChanged: false }));
         expect(removed.kept).toBe(0);
         const counts = Object.fromEntries(await Promise.all(TABLES.map(async (t) => [t.ref, (await stand.rows(t.ref)).length] as const)));
-        expect(counts).toEqual(Object.fromEntries(TABLES.map((t) => [t.ref, seeded(t.ref)])));
+        expect(counts).toEqual(Object.fromEntries(TABLES.map((t) => [t.ref, seeded(t.ref) + (theirs[t.ref] ?? 0)])));
       }, 300_000);
     });
   });
