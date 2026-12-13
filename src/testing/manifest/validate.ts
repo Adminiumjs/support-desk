@@ -21,6 +21,7 @@
 
 import {
   FIRST_PARTY_PUBLISHER_ID,
+  LOCAL_KEY_PREFIX,
   LOCAL_PUBLISHER_ID,
   RESERVED_KEYS,
   addOnIssues,
@@ -29,6 +30,7 @@ import {
   type Manifest,
   PHONE_KIND,
   PHONE_SIDE,
+  PUBLIC_PICTURE_MAX_BYTES,
 } from './schema.ts';
 import { plainTextLengthWarnings, type ChildEntry, type PublicAccess } from './public-access.ts';
 import { ledgerIndexIssues } from './ledger-indexes.ts';
@@ -56,15 +58,30 @@ export interface ValidateManifestOptions {
   /**
    * Allow the publisher `local`: an app made on this install and installed
    * from a file. Narrower than the option above on purpose — it lets exactly
-   * one id through, and never for an add-on, whose server half would run in
-   * the host process.
+   * one id through. An add-on may always carry it, with a `local-` key and no
+   * server part; the doors keep it to uploads.
    */
   allowLocalPublisher?: boolean;
   /** Installed app keys, so an add-on's `attaches` can be checked. */
   knownAppKeys?: readonly string[];
   /** The host app's table refs, so an add-on's `scopes` can be bounded. */
   hostTables?: readonly string[];
+  /**
+   * Read a template package (an add-on with a `template` block): only where a
+   * template is reviewed, packed or remixed. Every other caller leaves it off,
+   * so wherever an add-on is installed, restored, seeded or copied, a template
+   * is refused: it is remixed into an app of its own, never installed. With it
+   * on, anything but a template package is refused.
+   */
+  template?: boolean;
 }
+
+/** A template package's key: `template-<slug>`, whoever publishes it. */
+export const TEMPLATE_KEY_PREFIX = 'template-';
+/** The category a template package is filed under, alone. */
+export const TEMPLATE_CATEGORY = 'template';
+/** What a template package's own manifest may hold: who it is, and the block. Its app is in the package's `app/`. */
+const TEMPLATE_PACKAGE_FIELDS: ReadonlySet<string> = new Set(['kind', 'manifestVersion', 'key', 'name', 'version', 'publisher', 'license', 'description', 'categories', 'compatibility', 'addOn']);
 
 /**
  * A warning is advice, never a refusal: a manifest with warnings validates.
@@ -77,7 +94,7 @@ export type ValidateManifestResult =
   | { ok: false; issues: ManifestIssue[]; warnings: ManifestIssue[] };
 
 /** Rules that fill a column, so an insert may leave it out. */
-const FILLING_RULES = ['copy', 'sequence', 'code', 'rollup', 'stamp', 'formula', 'format', 'default', 'lookup', 'perNight'] as const;
+const FILLING_RULES = ['copy', 'sequence', 'code', 'rollup', 'stamp', 'formula', 'format', 'default', 'lookup', 'band', 'perNight'] as const;
 
 /** A setting key that reads like bank details (an IBAN, an account or routing number). */
 const BANK_SETTING = /(^|_)(bank|iban|swift|routing)(_|$)|account_?(number|no|name)|sort_?code/i;
@@ -161,8 +178,21 @@ function createEntryWarnings(entries: readonly PublicAccess[], tables: readonly 
 export function manifestWarnings(manifest: Manifest): ManifestIssue[] {
   if (manifest.kind !== 'app') return [];
   const out: ManifestIssue[] = [];
+  const declared = new Set((manifest.requiredSchema?.tables ?? []).map((table) => table.ref));
   (manifest.requiredSchema?.tables ?? []).forEach((table, t) => {
     table.columns.forEach((column, c) => {
+      // A link to a table the database must already have (a shop's own `customers`): the install refuses any other database.
+      if (column.type === 'fk' && column.references?.startsWith('adminium_') === true && !declared.has(column.references)) {
+        out.push({
+          path: `requiredSchema.tables.${String(t)}.columns.${String(c)}.references`,
+          message: `"${table.ref}.${column.ref}" links to "${column.references}", one of Adminium's own tables: the install refuses it on every database`,
+        });
+      } else if (column.type === 'fk' && column.references !== undefined && !declared.has(column.references)) {
+        out.push({
+          path: `requiredSchema.tables.${String(t)}.columns.${String(c)}.references`,
+          message: `"${table.ref}.${column.ref}" links to "${column.references}", which this app does not create, so it installs only on a database that already has a table called "${column.references}"`,
+        });
+      }
       if (!requiredAtInstall(column)) return;
       out.push({
         path: `requiredSchema.tables.${String(t)}.columns.${String(c)}`,
@@ -185,6 +215,8 @@ export function manifestWarnings(manifest: Manifest): ManifestIssue[] {
   out.push(...createEntryWarnings(manifest.publicAccess ?? [], manifest.requiredSchema?.tables ?? []));
   // A plain-text column longer than its plain text takes: the end of what a guest types is refused.
   out.push(...plainTextLengthWarnings(manifest.publicAccess ?? [], manifest.requiredSchema?.tables ?? []));
+  // A picture visitors see, in a column that takes files larger than one served to them.
+  out.push(...pictureSizeWarnings(manifest.publicAccess ?? [], manifest.requiredSchema?.tables ?? []));
   // A capped balance worked out from a formula whose columns stay open while the capped rows exist.
   for (const warning of cappedFormulaWarnings(manifest.requiredSchema?.tables ?? [])) out.push({ path: warning.path.map(String).join('.'), message: warning.message });
   /*
@@ -200,6 +232,66 @@ export function manifestWarnings(manifest: Manifest): ManifestIssue[] {
     });
   });
   return out;
+}
+
+/** A size in MiB as people read it: `5 MiB`, `7.5 MiB`. */
+const mebibytes = (bytes: number): string => `${String(Math.round((bytes / (1024 * 1024)) * 10) / 10)} MiB`;
+
+/**
+ * Advice about a picture every visitor sees (an entry's `pictures`) whose
+ * column takes files larger than a picture served to them: staff would save
+ * a picture visitors never see. The server refuses such a file as it is
+ * uploaded or chosen for the column, so this is advice, not a refusal — the
+ * column's own number just says more than it gives.
+ */
+export function pictureSizeWarnings(
+  publicAccess: readonly PublicAccess[],
+  tables: readonly { ref: string; columns: readonly { ref: string; rules?: { file?: { maxBytes: number } | undefined } | undefined }[] }[],
+): ManifestIssue[] {
+  const out: ManifestIssue[] = [];
+  publicAccess.forEach((entry, e) => {
+    for (const ref of entry.pictures ?? []) {
+      const maxBytes = tables.find((t) => t.ref === entry.table)?.columns.find((c) => c.ref === ref)?.rules?.file?.maxBytes;
+      if (maxBytes === undefined || maxBytes <= PUBLIC_PICTURE_MAX_BYTES) continue;
+      out.push({
+        path: `publicAccess.${String(e)}.pictures`,
+        message:
+          `"${entry.table}.${ref}" is a picture visitors see, and a picture they see is ${mebibytes(PUBLIC_PICTURE_MAX_BYTES)} at most, ` +
+          `but its file rule says ${mebibytes(maxBytes)}: staff are refused a larger picture all the same, so lower its rules.file.maxBytes to ${String(PUBLIC_PICTURE_MAX_BYTES)}`,
+      });
+    }
+  });
+  return out;
+}
+
+/**
+ * The two refusals of a public entry added after documents were already stored: an entry that sends values and leaves a
+ * browser nothing to set, and one that lets a browser write a row's key. Each is said at the entry's `writable`.
+ */
+const LATE_ENTRY_REFUSALS = ['so list the columns a browser may set in writable', 'cannot be written publicly: the database gives a row its key'] as const;
+
+/**
+ * Read a document this installation already holds.
+ *
+ * A check added in a later release must not take a stored app away from what reads it (its forms, the record of a
+ * consent box, an add-on's settling). The two refusals above name entries no endpoint was ever made for: making one
+ * failed for the same reason. So a stored document they alone refuse is read with those entries left out, which is
+ * what it has always meant. Anything else it fails on is returned as it is, and the app's next apply or update is
+ * still held to every rule ({@link validateManifest}).
+ */
+export function validateStoredManifest(input: unknown, opts: ValidateManifestOptions = {}): ValidateManifestResult {
+  const first = validateManifest(input, opts);
+  if (first.ok) return first;
+  const entries = (input as { publicAccess?: unknown } | null)?.publicAccess;
+  if (!Array.isArray(entries)) return first;
+  const left = new Set<number>();
+  for (const issue of first.issues) {
+    const at = /^publicAccess\.(\d+)\.writable$/.exec(issue.path);
+    if (at === null || !LATE_ENTRY_REFUSALS.some((part) => issue.message.includes(part))) return first;
+    left.add(Number(at[1]));
+  }
+  const second = validateManifest({ ...(input as Record<string, unknown>), publicAccess: entries.filter((_, index) => !left.has(index)) }, opts);
+  return second.ok ? second : first;
 }
 
 /**
@@ -227,12 +319,36 @@ export function validateManifest(
   const issues: ManifestIssue[] = [];
 
   const publisher = manifest.publisher.id;
-  if (publisher === LOCAL_PUBLISHER_ID && manifest.kind === 'add-on') {
-    // Before the third-party option, which would otherwise let it through.
+  /*
+   * THE PUBLISHER `local` ON AN ADD-ON: one made here and uploaded as a file.
+   * Its key starts `local-`, so it can never take a catalogue add-on's key,
+   * and it carries no server part: nothing of it runs inside Adminium. Which
+   * door it came by (an upload, never a catalogue) is the door's to check.
+   */
+  const localKey = manifest.key.startsWith(LOCAL_KEY_PREFIX);
+  const template = templateIssues(manifest, input, opts.template === true);
+  issues.push(...template.issues);
+  if (localKey && publisher !== LOCAL_PUBLISHER_ID) {
     issues.push({
-      path: 'publisher.id',
-      message: `an add-on cannot carry the publisher "${LOCAL_PUBLISHER_ID}"`,
+      path: 'key',
+      message: `a key that starts "${LOCAL_KEY_PREFIX}" belongs to a package made on this install: its publisher must be "${LOCAL_PUBLISHER_ID}"`,
     });
+  }
+  if (publisher === LOCAL_PUBLISHER_ID && manifest.kind === 'add-on') {
+    // Before the third-party option, which would otherwise let it through. A template's key is `template-` whoever made it: it is never installed, so it never takes a catalogue add-on's key.
+    if (!localKey && !template.is) {
+      issues.push({
+        path: 'key',
+        message: `an add-on with the publisher "${LOCAL_PUBLISHER_ID}" needs a key that starts "${LOCAL_KEY_PREFIX}"`,
+      });
+    }
+    const block = manifest.addOn as { provides?: readonly unknown[]; events?: readonly { server?: unknown }[] };
+    if ((block.provides ?? []).length > 0 || (block.events ?? []).some((event) => event.server !== undefined)) {
+      issues.push({
+        path: 'addOn',
+        message: `an add-on with the publisher "${LOCAL_PUBLISHER_ID}" runs nothing inside Adminium: it may not provide a contract or an event's server half`,
+      });
+    }
   } else if (publisher === LOCAL_PUBLISHER_ID && !(opts.allowThirdPartyPublishers ?? false)) {
     if (!(opts.allowLocalPublisher ?? false)) {
       issues.push({
@@ -245,6 +361,14 @@ export function validateManifest(
       path: 'publisher.id',
       message: `third-party publishers are not accepted in v1 (expected "${FIRST_PARTY_PUBLISHER_ID}")`,
     });
+  }
+
+  // A skin package is data its app draws: no tables, settings, pages, widgets or capabilities of its own.
+  if (manifest.kind === 'add-on' && (manifest.addOn as { skin?: unknown }).skin !== undefined) {
+    const m = manifest as unknown as Record<string, unknown>;
+    for (const block of ['requiredSchema', 'settings', 'pages', 'widgets', 'capabilities']) {
+      if (m[block] !== undefined) issues.push({ path: block, message: `a skin package carries no ${block}` });
+    }
   }
 
   // Apps and add-ons share one key namespace, and these keys shadow a
@@ -272,6 +396,34 @@ export function validateManifest(
   const warnings = manifestWarnings(manifest);
   if (issues.length > 0) return { ok: false, issues, warnings };
   return { ok: true, manifest, warnings };
+}
+
+/**
+ * A template package's own rules, and the refusal of one where it is not read as a template: whether the manifest is
+ * one (by its block, its category or its key), and every issue.
+ */
+function templateIssues(manifest: Manifest, input: unknown, reading: boolean): { is: boolean; issues: ManifestIssue[] } {
+  const issues: ManifestIssue[] = [];
+  const addOn = manifest.kind === 'add-on' ? manifest : null;
+  const block = addOn !== null && addOn.addOn.template !== undefined;
+  const filed = addOn !== null && (addOn.categories as readonly string[]).includes(TEMPLATE_CATEGORY);
+  const keyed = manifest.key.startsWith(TEMPLATE_KEY_PREFIX);
+  const is = block || filed || (addOn !== null && keyed);
+  if (!reading) {
+    if (is) issues.push({ code: 'TEMPLATE_NOT_INSTALLED', path: 'addOn.template', message: 'is a template: it is remixed into an app of its own, never installed as an add-on' });
+    return { is, issues };
+  }
+  if (!block) {
+    issues.push({ code: 'NOT_A_TEMPLATE', path: addOn === null ? 'kind' : 'addOn.template', message: 'is not a template package: a template is an add-on-shaped package with a template block' });
+    return { is, issues };
+  }
+  if (addOn.categories.length !== 1 || !filed) issues.push({ code: 'TEMPLATE_CATEGORY', path: 'categories', message: `a template is filed under "${TEMPLATE_CATEGORY}" alone` });
+  if (!keyed) issues.push({ code: 'TEMPLATE_KEY', path: 'key', message: `a template's key starts "${TEMPLATE_KEY_PREFIX}"` });
+  // The document as written: a default the schema fills in is no part the author wrote.
+  for (const field of Object.keys(input as Record<string, unknown>)) {
+    if (!TEMPLATE_PACKAGE_FIELDS.has(field)) issues.push({ code: 'TEMPLATE_PART', path: field, message: `a template package carries no ${field}: its app's parts are in its app/ folder` });
+  }
+  return { is, issues };
 }
 
 /**
