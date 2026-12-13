@@ -373,7 +373,7 @@ export function deskThreadsOf(bundle: Bundle): DeskThreads {
       past: (customerId === null ? [] : (byCustomer.get(customerId) ?? []))
         .filter((o) => o !== t)
         .sort((a, b) => String(b["created_at"]).localeCompare(String(a["created_at"])))
-        .map((o) => ({ id: idOf(o["@label"]), code: String(o["code"]), subject: String(o["subject"] ?? ""), state: o["state"] as DeskState })),
+        .map((o) => ({ id: idOf(o["@label"]), code: String(o["code"]), subject: String(o["subject"] ?? ""), state: o["state"] as DeskState, createdAt: String(o["created_at"]) })),
       pastHidden: 0,
     };
   }

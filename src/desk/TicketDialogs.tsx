@@ -364,10 +364,12 @@ function MergePick({ view }: { view: TicketView }): ReactNode {
   return (
     <Frame title={t("mergeIntoTitle", { code: view.ticket.code })} onClose={closeTicketDialog}>
       <p className="dialog-lead">{t("mergePick", { name: view.ticket.name ?? t("noName") })}</p>
-      <label className="dialog-field">
-        {t("mergeSearch")}
-        <input id="mg-q" type="search" value={q} onChange={(e) => setQ(e.target.value)} />
-      </label>
+      {(list?.length ?? 0) > 8 && (
+        <label className="dialog-field">
+          {t("mergeSearch")}
+          <input id="mg-q" type="search" value={q} onChange={(e) => setQ(e.target.value)} />
+        </label>
+      )}
       {list !== null && list.length === 0 && <p className="dialog-lead">{t("mergeNone")}</p>}
       <ul className="dialog-items" role="radiogroup" aria-label={t("mergeSearch")}>
         {shown.map((x) => (
@@ -377,7 +379,7 @@ function MergePick({ view }: { view: TicketView }): ReactNode {
               <span className="dialog-item-text">
                 <span dir="auto">{x.subject}</span>
                 <span className="sub">
-                  <span className="mono">{x.code}</span> · {t(`st_${x.state}` as DeskKey)}
+                  <span className="mono">{x.code}</span> · {t("openedOn", { d: i18n.day(x.createdAt) })}
                 </span>
               </span>
             </button>

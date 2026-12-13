@@ -411,5 +411,6 @@
   "chipMerged": "Fusionné",
   "aSpam": "Marquer comme spam",
   "returnFacts": "Retour",
-  "warrantyFacts": "Garantie"
+  "warrantyFacts": "Garantie",
+  "followsOnDesk": "Le ticket précédent est fermé, le service d’assistance a donc ouvert celui-ci pour poursuivre."
 }

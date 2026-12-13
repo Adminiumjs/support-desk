@@ -411,5 +411,6 @@
   "chipMerged": "已合併",
   "aSpam": "標記為垃圾郵件",
   "returnFacts": "退貨",
-  "warrantyFacts": "保固"
+  "warrantyFacts": "保固",
+  "followsOnDesk": "先前的工單已關閉，因此服務台新開了這張工單繼續處理。"
 }

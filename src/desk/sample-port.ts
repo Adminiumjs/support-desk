@@ -254,7 +254,9 @@ export function sampleDeskPort(options: SampleOptions = {}): DeskPort & { data: 
     const at = new Date(now).toISOString();
     const t: SampleTicket = { ...from, id: code, code, subject, state, createdAt: at, updatedAt: at, mergedInto: null, band: "paused", clock: null, tags: [], unconfirmedUntil: null };
     const head = { ...view.ticket, id: code, code, subject, state, threadVersion: 0, mergedInto: null, followUpOf: null, createdAt: at };
-    const fresh: TicketView = { ...structuredClone(view), ticket: head, messages: [], notes: [], events: [], people: [], tags: [], chat: [], clocks: view.clocks.map((c) => ({ ...c, state: "not_running", left: null, dueAt: null })), past: [] };
+    made += 1;
+    const created: TicketEvent = { id: `live-${String(made)}`, kind: "created", byAgentId: agent.id, byCustomer: false, from: null, to: state, data: {}, at };
+    const fresh: TicketView = { ...structuredClone(view), ticket: head, messages: [], notes: [], events: [created], people: [], tags: [], chat: [], clocks: view.clocks.map((c) => ({ ...c, state: "not_running", left: null, dueAt: null })), past: [] };
     data.tickets.push(t);
     threads!.tickets[code] = fresh;
     tell({ kind: "created", id: code });
@@ -415,7 +417,7 @@ export function sampleDeskPort(options: SampleOptions = {}): DeskPort & { data: 
       return later(() =>
         data.tickets
           .filter((o) => o.id !== t.id && o.mergedInto === null && reaches(o) && o.state !== "closed" && (t.customerId !== null ? o.customerId === t.customerId : o.email !== null && o.email === t.email))
-          .map((o) => ({ id: o.id, code: o.code, subject: o.subject, state: o.state })),
+          .map((o) => ({ id: o.id, code: o.code, subject: o.subject, state: o.state, createdAt: o.createdAt })),
       );
     },
     merge: async (id, into) => {

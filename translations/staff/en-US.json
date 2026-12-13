@@ -411,5 +411,6 @@
   "chipMerged": "Merged",
   "aSpam": "Mark as spam",
   "returnFacts": "Return",
-  "warrantyFacts": "Warranty"
+  "warrantyFacts": "Warranty",
+  "followsOnDesk": "The earlier ticket is closed, so the desk started this one to carry on."
 }

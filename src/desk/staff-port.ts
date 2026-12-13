@@ -441,7 +441,7 @@ export function staffDeskPort(
                 erased: text(customer["erased_at"]) !== null,
                 emails: emails.map((e) => ({ address: text(e["address"]) ?? "", confirmed: e["state"] === "confirmed" })),
               },
-        past: seenPast.slice(0, 5).map((p) => ({ id: String(p["id"]), code: text(p["code"]) ?? "", subject: text(p["subject"]) ?? "", state: String(p["state"]) as DeskState })),
+        past: seenPast.slice(0, 5).map((p) => ({ id: String(p["id"]), code: text(p["code"]) ?? "", subject: text(p["subject"]) ?? "", state: String(p["state"]) as DeskState, createdAt: String(p["created_at"]) })),
         // The server lists only the tickets this person reaches; it does not count the others.
         pastHidden: 0,
       } satisfies TicketView;
@@ -517,7 +517,7 @@ export function staffDeskPort(
       const rows = await list("tickets", { where: JSON.stringify(where), order: "-created_at", limit: 50 });
       return rows
         .filter((r) => String(r["id"]) !== t.id && (r["merged_into"] === null || r["merged_into"] === undefined) && r["state"] !== "closed")
-        .map((r) => ({ id: String(r["id"]), code: text(r["code"]) ?? "", subject: text(r["subject"]) ?? "", state: String(r["state"]) as DeskState }));
+        .map((r) => ({ id: String(r["id"]), code: text(r["code"]) ?? "", subject: text(r["subject"]) ?? "", state: String(r["state"]) as DeskState, createdAt: String(r["created_at"]) }));
     },
     async merge(ticket, into) {
       await send("POST", desk(`/tickets/${encodeURIComponent(ticket)}/merge`), { into });

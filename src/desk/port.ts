@@ -255,6 +255,7 @@ export interface PastTicket {
   code: string;
   subject: string;
   state: DeskState;
+  createdAt: string;
 }
 
 export interface TicketHead {

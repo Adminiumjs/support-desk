@@ -441,7 +441,7 @@ function Banners({ view }: { view: TicketView }): ReactNode {
   }
   if (tk.followUpOf !== null) {
     const of = tk.followUpOf.code;
-    b.push({ key: "follows", tone: "neutral", icon: <CornerDownRight size={17} aria-hidden className="flip" />, title: t("followsOn", { code: of }), text: t("followsOnText"), actions: [{ label: t("openTicket", { code: of }), on: open(of) }] });
+    b.push({ key: "follows", tone: "neutral", icon: <CornerDownRight size={17} aria-hidden className="flip" />, title: t("followsOn", { code: of }), text: t(view.messages.some((m) => m.side === "customer") ? "followsOnText" : "followsOnDesk"), actions: [{ label: t("openTicket", { code: of }), on: open(of) }] });
   }
   const privacy = view.clocks.find((c) => c.basis === "calendar" && c.dueAt !== null);
   if (privacy !== undefined) b.push({ key: "dp", tone: "warn", icon: <Shield size={17} aria-hidden />, title: t("dpTitle"), text: t("dpDue", { when: whenOf(i18n, privacy.dueAt!) }) });
