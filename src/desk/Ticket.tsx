@@ -1437,7 +1437,8 @@ function ClockCard({ c, code }: { c: ClockRead; code: string }): ReactNode {
         </span>
       </div>
       <span className="tk-clock-why">{reason}</span>
-      {c.state !== "not_started" && (
+      {/* Only a clock that has run has a working-out to show. */}
+      {c.state !== "not_started" && c.state !== "not_running" && (
         <button type="button" className="tk-clock-how" onClick={() => go({ screen: "section", section: "targets", path: ["clock", code, c.name] })}>
           {t("clockHow")}
         </button>
