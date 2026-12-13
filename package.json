@@ -26,7 +26,8 @@
     "host-kit:install": "bash scripts/host-kit.sh install"
   },
   "dependencies": {
-    "@adminiumjs/public-client": "^0.2.2",
+    "@adminiumjs/legal-kit": "^0.4.0-rc.3",
+    "@adminiumjs/public-client": "^0.4.0-rc.3",
     "@adminiumjs/skin-kit": "^0.3.99",
     "lucide-react": "^0.462.0",
     "react": "^19.0.0",

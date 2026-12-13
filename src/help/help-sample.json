@@ -1,0 +1,768 @@
+{
+ "now": "2026-11-17T10:40:00.000Z",
+ "settings": {
+  "name": "Hearth",
+  "kbOn": true,
+  "statusOn": true,
+  "webFormOn": true,
+  "ratingsOn": false,
+  "reopenDays": 7
+ },
+ "hours": [
+  {
+   "weekday": "mon",
+   "starts": "08:30",
+   "ends": "17:30"
+  },
+  {
+   "weekday": "tue",
+   "starts": "08:30",
+   "ends": "17:30"
+  },
+  {
+   "weekday": "wed",
+   "starts": "08:30",
+   "ends": "17:30"
+  },
+  {
+   "weekday": "thu",
+   "starts": "08:30",
+   "ends": "17:30"
+  },
+  {
+   "weekday": "fri",
+   "starts": "08:30",
+   "ends": "17:30"
+  },
+  {
+   "weekday": "sat",
+   "starts": "09:00",
+   "ends": "13:00"
+  }
+ ],
+ "topics": [
+  {
+   "id": "topic:setup",
+   "name": "Setup",
+   "kind": "general",
+   "asksProduct": true,
+   "asksOrder": false,
+   "asksSerial": false
+  },
+  {
+   "id": "topic:connectivity",
+   "name": "Connectivity",
+   "kind": "general",
+   "asksProduct": true,
+   "asksOrder": false,
+   "asksSerial": false
+  },
+  {
+   "id": "topic:device",
+   "name": "Device trouble",
+   "kind": "general",
+   "asksProduct": true,
+   "asksOrder": false,
+   "asksSerial": true
+  },
+  {
+   "id": "topic:account",
+   "name": "Account",
+   "kind": "general",
+   "asksProduct": false,
+   "asksOrder": false,
+   "asksSerial": false
+  },
+  {
+   "id": "topic:order",
+   "name": "Order",
+   "kind": "general",
+   "asksProduct": false,
+   "asksOrder": true,
+   "asksSerial": false
+  },
+  {
+   "id": "topic:return",
+   "name": "Return",
+   "kind": "general",
+   "asksProduct": true,
+   "asksOrder": true,
+   "asksSerial": false
+  },
+  {
+   "id": "topic:warranty",
+   "name": "Warranty",
+   "kind": "general",
+   "asksProduct": true,
+   "asksOrder": false,
+   "asksSerial": true
+  },
+  {
+   "id": "topic:repair",
+   "name": "Repair",
+   "kind": "general",
+   "asksProduct": true,
+   "asksOrder": false,
+   "asksSerial": true
+  },
+  {
+   "id": "topic:dataprotection",
+   "name": "Data protection",
+   "kind": "privacy",
+   "asksProduct": false,
+   "asksOrder": false,
+   "asksSerial": false
+  }
+ ],
+ "products": [
+  {
+   "id": "product:thermostat",
+   "name": "Thermostat",
+   "icon": "thermometer"
+  },
+  {
+   "id": "product:doorbell",
+   "name": "Video Doorbell",
+   "icon": "bell-ring"
+  },
+  {
+   "id": "product:plug",
+   "name": "Smart Plug",
+   "icon": "plug-zap"
+  },
+  {
+   "id": "product:sensor",
+   "name": "Sensor",
+   "icon": "radar"
+  }
+ ],
+ "categories": [
+  {
+   "id": "category:setup",
+   "slug": "setup",
+   "name": "Setup & install",
+   "blurb": "Get a new device out of the box and onto your network.",
+   "icon": "wrench"
+  },
+  {
+   "id": "category:connect",
+   "slug": "connect",
+   "name": "Connectivity",
+   "blurb": "Wi-Fi trouble, offline devices, and network changes.",
+   "icon": "wifi"
+  },
+  {
+   "id": "category:devices",
+   "slug": "devices",
+   "name": "Devices",
+   "blurb": "Schedules, motion zones, firmware, and resets.",
+   "icon": "cpu"
+  },
+  {
+   "id": "category:account",
+   "slug": "account",
+   "name": "Account",
+   "blurb": "Login, household members, and notifications.",
+   "icon": "circle-user"
+  },
+  {
+   "id": "category:shipping",
+   "slug": "shipping",
+   "name": "Shipping & returns",
+   "blurb": "Orders, returns, warranty, and damaged items.",
+   "icon": "truck"
+  }
+ ],
+ "articles": [
+  {
+   "id": "article:1",
+   "categoryId": "category:setup",
+   "slug": "a-setup-account",
+   "title": "Set up your Hearth account and app",
+   "summary": "Create your account, then add every device from one place.",
+   "body": "The whole Hearth system runs through one free app. Set up your account first, then every device you add lives in the same place.\n\n## Create your account\n\n1. Download the Hearth app from the App Store or Google Play.\n2. Tap Create account and enter your email.\n3. Enter the six-digit code we email you.\n4. Set a password and give your home a name.\n\n## Add your first device\n\nOn the home screen, tap the + in the top corner and pick your device type. The app walks you through the rest, one screen at a time.\n\n> **Tip:** Use an email you check often — order updates, security alerts, and this help desk all use the same address.",
+   "publishedAt": "2026-05-12T08:00:00.000Z",
+   "updatedAt": "2026-05-12T08:00:00.000Z"
+  },
+  {
+   "id": "article:2",
+   "categoryId": "category:setup",
+   "slug": "a-pair-thermostat",
+   "title": "Pairing the thermostat with the app",
+   "summary": "Five minutes, your Wi-Fi password, and a phone nearby.",
+   "body": "Pairing takes about five minutes. Have your Wi-Fi password handy and keep your phone within a few feet of the thermostat.\n\n1. In the app, tap + then Thermostat.\n2. Press and hold the dial until the ring turns blue.\n3. Choose your 2.4 GHz Wi-Fi network and enter the password.\n4. Wait for the ring to turn solid green — that means it is online.\n\n## If pairing stalls\n\n- Make sure Bluetooth is on for the setup step.\n- Stand closer to your router while pairing.\n- If the ring never turns blue, hold the dial for 15 seconds to restart it.\n\n> **Tip:** The thermostat only joins 2.4 GHz networks. If your router hides the band names, see “Which Wi-Fi bands Hearth devices support.”",
+   "publishedAt": "2026-05-19T08:00:00.000Z",
+   "updatedAt": "2026-05-19T08:00:00.000Z"
+  },
+  {
+   "id": "article:3",
+   "categoryId": "category:setup",
+   "slug": "a-mount-doorbell",
+   "title": "Mount and wire the video doorbell",
+   "summary": "Run it on battery, or wire it in so it never needs charging.",
+   "body": "The doorbell can run on its battery or on your existing doorbell wires. Wiring keeps it charged so you never have to take it down.\n\n> **Warning:** Turn off power to your doorbell at the breaker before you touch any wires. This is the one step you should not skip.\n\n## Mount it\n\n1. Turn off power at the breaker.\n2. Loosen your old doorbell and disconnect the two wires.\n3. Screw the Hearth base plate to the wall or bracket.\n4. Connect the two wires to the base plate screws — either wire on either screw is fine.\n5. Click the doorbell onto the plate and turn the power back on.\n\n> **Tip:** No existing wires? Skip wiring entirely and top up the doorbell with the included USB-C cable every couple of months.",
+   "publishedAt": "2026-06-02T08:00:00.000Z",
+   "updatedAt": "2026-06-02T08:00:00.000Z"
+  },
+  {
+   "id": "article:4",
+   "categoryId": "category:setup",
+   "slug": "a-add-plug",
+   "title": "Add a smart plug to a room",
+   "summary": "The quickest device to add — usually under a minute.",
+   "body": "A smart plug is the quickest device to add — most people are done in under a minute.\n\n1. Plug it into any outlet.\n2. In the app, tap + then Smart Plug.\n3. When the plug’s light blinks, confirm your Wi-Fi network.\n4. Name it for the room or the thing it controls, like “Living room lamp.”\n\n> **Tip:** Naming the plug after what it controls makes voice commands and schedules much easier to remember later.",
+   "publishedAt": "2026-06-09T08:00:00.000Z",
+   "updatedAt": "2026-06-09T08:00:00.000Z"
+  },
+  {
+   "id": "article:5",
+   "categoryId": "category:connect",
+   "slug": "a-doorbell-wifi",
+   "title": "Doorbell won't hold a Wi-Fi connection",
+   "summary": "Keeps dropping? It's almost always signal, not a fault.",
+   "body": "A doorbell that keeps dropping off Wi-Fi is almost always a signal problem, not a broken device. Here is how to steady the connection.\n\n## Check the signal first\n\nOpen the doorbell in the app and tap Device health. Anything below two bars at the door will drop out, especially at night when more devices are awake.\n\n## What usually fixes it\n\n1. Move your router or add a mesh point closer to the front door.\n2. Make sure the doorbell is on the 2.4 GHz network, which reaches farther than 5 GHz.\n3. Restart the doorbell from Settings → Restart device.\n4. If it still drops, re-pair it so it picks the strongest band.\n\n> **Tip:** Thick doors, brick, and metal screens all cut signal. A mesh point one room from the door does more than any in-app setting.",
+   "publishedAt": "2026-07-14T08:00:00.000Z",
+   "updatedAt": "2026-07-14T08:00:00.000Z"
+  },
+  {
+   "id": "article:6",
+   "categoryId": "category:connect",
+   "slug": "a-wifi-bands",
+   "title": "Which Wi-Fi bands Hearth devices support",
+   "summary": "Hearth devices use 2.4 GHz for range — here's why.",
+   "body": "All Hearth devices connect over 2.4 GHz Wi-Fi. It is slower than 5 GHz but reaches much farther and passes through walls better — exactly what a doorbell or sensor needs.\n\n## If your networks share one name\n\nMany modern routers broadcast both bands under a single name and pick one for you. That is usually fine. If a device refuses to pair, split the bands temporarily or make a guest network on 2.4 GHz just for setup.\n\n> **Tip:** Once a device is paired it stays on 2.4 GHz on its own. You only need to think about bands during setup.",
+   "publishedAt": "2026-06-16T08:00:00.000Z",
+   "updatedAt": "2026-06-16T08:00:00.000Z"
+  },
+  {
+   "id": "article:7",
+   "categoryId": "category:connect",
+   "slug": "a-move-network",
+   "title": "Move a device to a new Wi-Fi network",
+   "summary": "New router or password? Point each device at the new network.",
+   "body": "Changing routers or Wi-Fi passwords? Each device needs to be pointed at the new network. There is no bulk switch, but it only takes a minute per device.\n\n1. Open the device in the app.\n2. Tap Settings → Wi-Fi.\n3. Choose the new network and enter the password.\n4. Wait for the status light to turn solid.\n\n> **Warning:** If you have already returned the old router, you will need to reset each device and add it fresh, since it can no longer reach the old network to hand off.",
+   "publishedAt": "2026-06-23T08:00:00.000Z",
+   "updatedAt": "2026-06-23T08:00:00.000Z"
+  },
+  {
+   "id": "article:8",
+   "categoryId": "category:connect",
+   "slug": "a-offline",
+   "title": "Fix a device that shows offline",
+   "summary": "An \"offline\" label usually clears itself — here's how to help.",
+   "body": "An “Offline” label means the device cannot reach the Hearth servers right now. Nine times out of ten it comes back on its own; here is how to help it along.\n\n1. Check that your internet is up on another device.\n2. Restart the Hearth device — unplug it or use Settings → Restart.\n3. Restart your router if more than one device is offline.\n4. Give it two full minutes to reconnect before trying anything else.\n\n> **Tip:** If only one device is offline, the problem is usually signal at that spot. If everything is offline at once, it is your router or internet.",
+   "publishedAt": "2026-07-07T08:00:00.000Z",
+   "updatedAt": "2026-07-07T08:00:00.000Z"
+  },
+  {
+   "id": "article:9",
+   "categoryId": "category:devices",
+   "slug": "a-thermo-schedule",
+   "title": "Thermostat schedules and Eco mode",
+   "summary": "Warm up before you're home, ease off when you're out.",
+   "body": "Schedules let the thermostat warm up or cool down before you need it, then ease off when you are asleep or out. Eco mode handles the “out” part automatically.\n\n## Build a schedule\n\n1. Open the thermostat and tap Schedule.\n2. Add a set point for each part of your day — morning, day, evening, night.\n3. Drag a point to change its time, or tap it to change the temperature.\n\n## Eco mode\n\nTurn on Eco and the thermostat relaxes to an energy-saving range whenever your phones leave home, then returns to your schedule when someone comes back.\n\n> **Tip:** Start with just two set points — a comfortable evening and a cooler night. You can always add more once you see how it feels.",
+   "publishedAt": "2026-05-26T08:00:00.000Z",
+   "updatedAt": "2026-05-26T08:00:00.000Z"
+  },
+  {
+   "id": "article:10",
+   "categoryId": "category:devices",
+   "slug": "a-motion-zones",
+   "title": "Set up doorbell motion zones and alerts",
+   "summary": "Get alerts for people at your door, not cars on the street.",
+   "body": "Motion zones tell the doorbell which parts of its view matter, so you get alerts for people at your door and not for cars on the street.\n\n## Draw your zones\n\n1. Open the doorbell and tap Motion → Zones.\n2. Drag the corners of the box to cover your walkway and porch.\n3. Leave the sidewalk and road outside the box.\n4. Save, then watch for a day and adjust.\n\n## Tune your alerts\n\n- Lower the sensitivity if you get too many alerts.\n- Turn on Person alerts to ignore animals and shadows.\n- Use quiet hours so overnight motion is recorded but silent.\n\n> **Tip:** Smaller, tighter zones almost always beat one big zone. Aim for the three steps in front of your door.",
+   "publishedAt": "2026-07-01T08:00:00.000Z",
+   "updatedAt": "2026-07-01T08:00:00.000Z"
+  },
+  {
+   "id": "article:11",
+   "categoryId": "category:devices",
+   "slug": "a-firmware",
+   "title": "Update your device firmware",
+   "summary": "Updates install overnight on their own — or nudge one by hand.",
+   "body": "Firmware updates arrive automatically and install overnight while a device is idle. You rarely need to do anything — but you can check or nudge an update by hand.\n\n1. Open the device and tap Settings → About.\n2. If an update is waiting, tap Update now.\n3. Keep the device powered until the light stops blinking.\n\n> **Warning:** Do not unplug a device while it updates. A half-finished update is the most common cause of a device that will not start up.",
+   "publishedAt": "2026-07-09T08:00:00.000Z",
+   "updatedAt": "2026-07-09T08:00:00.000Z"
+  },
+  {
+   "id": "article:12",
+   "categoryId": "category:devices",
+   "slug": "a-factory-reset",
+   "title": "Reset a device to factory settings",
+   "summary": "Wipe a device back to how it left the box, step by step.",
+   "body": "A factory reset wipes a device back to how it left the box. Use it before you give a device away, or as a last resort when nothing else fixes a problem.\n\n## How to reset each device\n\n- Thermostat: hold the dial for 15 seconds until the ring flashes red.\n- Doorbell: hold the button on the back for 15 seconds.\n- Smart plug: hold the side button for 10 seconds until it blinks fast.\n- Sensor: hold the pinhole button for 10 seconds with a paperclip.\n\n> **Warning:** A reset removes the device from your home and erases its settings and recordings. You will need to add it again from scratch.\n\n> **Tip:** Try a simple restart first. A reset should be your last step, not your first.",
+   "publishedAt": "2026-06-30T08:00:00.000Z",
+   "updatedAt": "2026-06-30T08:00:00.000Z"
+  },
+  {
+   "id": "article:13",
+   "categoryId": "category:account",
+   "slug": "a-change-login",
+   "title": "Change your email or password",
+   "summary": "Update your sign-in details in under a minute.",
+   "body": "You can change your email and password any time from your profile. Both take effect right away across every device in your home.\n\n1. Open the app and tap your profile picture.\n2. Tap Account → Email or Password.\n3. Confirm the change with the code we send you.\n\n> **Tip:** Turn on two-step verification while you are here. It adds a code at sign-in and takes about thirty seconds to set up.",
+   "publishedAt": "2026-05-05T08:00:00.000Z",
+   "updatedAt": "2026-05-05T08:00:00.000Z"
+  },
+  {
+   "id": "article:14",
+   "categoryId": "category:account",
+   "slug": "a-add-member",
+   "title": "Add a family member or housemate",
+   "summary": "Share your home without handing out your password.",
+   "body": "Share your home so family or housemates can see the same devices — no need to hand out your password.\n\n1. Tap your home name, then Members → Invite.\n2. Enter their email and choose Full access or View only.\n3. They accept from their own free Hearth account.\n\n- Full access can change settings and schedules.\n- View only can watch and get alerts but not change things.\n\n> **Tip:** You can change or remove a member’s access at any time from the same Members screen.",
+   "publishedAt": "2026-06-11T08:00:00.000Z",
+   "updatedAt": "2026-06-11T08:00:00.000Z"
+  },
+  {
+   "id": "article:15",
+   "categoryId": "category:account",
+   "slug": "a-notifications",
+   "title": "Manage notifications and quiet hours",
+   "summary": "Tune alerts so Hearth stays helpful, not noisy.",
+   "body": "Hearth can send a lot of alerts. A few minutes tuning them is the difference between helpful and noisy.\n\n## Set quiet hours\n\nUnder Notifications → Quiet hours, pick a window — say 10pm to 7am. Events are still recorded; your phone just stays silent.\n\n- Mute a single device without muting the rest.\n- Keep security alerts on even during quiet hours.\n- Choose per-device sounds so you know what is happening without looking.\n\n> **Tip:** Start with Person alerts only. You can always widen it later if you feel like you are missing things.",
+   "publishedAt": "2026-07-03T08:00:00.000Z",
+   "updatedAt": "2026-07-03T08:00:00.000Z"
+  },
+  {
+   "id": "article:16",
+   "categoryId": "category:account",
+   "slug": "a-close-account",
+   "title": "Close your Hearth account",
+   "summary": "Remove your devices and data from Hearth for good.",
+   "body": "Closing your account removes your devices, recordings, and personal details from Hearth for good. It cannot be undone, so take a moment first.\n\n1. Remove each device from your home.\n2. Tap Account → Close account.\n3. Confirm with the code we email you.\n\n> **Warning:** Closing an account deletes all saved recordings immediately. Download anything you want to keep before you start.",
+   "publishedAt": "2026-04-28T08:00:00.000Z",
+   "updatedAt": "2026-04-28T08:00:00.000Z"
+  },
+  {
+   "id": "article:17",
+   "categoryId": "category:shipping",
+   "slug": "a-track-order",
+   "title": "Track your Hearth order",
+   "summary": "Find the tracking link for an order on its way.",
+   "body": "Every Hearth order gets a tracking link by email when it ships. You can also find it in your account.\n\n1. Sign in at the Hearth store and open Orders.\n2. Tap the order you are waiting on.\n3. Follow the tracking link for the carrier's updates.\n\n> **Tip:** Orders usually ship within one business day. If it has been longer than two with no tracking email, open a request with your order number.",
+   "publishedAt": "2026-07-10T08:00:00.000Z",
+   "updatedAt": "2026-07-10T08:00:00.000Z"
+  },
+  {
+   "id": "article:18",
+   "categoryId": "category:shipping",
+   "slug": "a-return",
+   "title": "Start a return or exchange",
+   "summary": "30 days to return or exchange, started from your orders.",
+   "body": "Changed your mind or got the wrong thing? You have 30 days from delivery to start a return or exchange.\n\n## Start a return\n\n1. Open Orders and pick the item.\n2. Tap Return or exchange and choose a reason.\n3. Pack the item and drop it at any carrier location within 14 days.\n\n> **Tip:** Keep the original box if you can. It keeps the device safer in transit.",
+   "publishedAt": "2026-07-06T08:00:00.000Z",
+   "updatedAt": "2026-07-06T08:00:00.000Z"
+  },
+  {
+   "id": "article:19",
+   "categoryId": "category:shipping",
+   "slug": "a-warranty",
+   "title": "What the warranty covers",
+   "summary": "A two-year limited warranty covers defects — here's the detail.",
+   "body": "Every Hearth device comes with a two-year limited warranty that covers defects in materials and workmanship.\n\n## What it covers\n\n- Hardware that fails on its own during normal use.\n- A battery that will no longer hold a reasonable charge.\n- Buttons, sensors, or lights that stop responding.\n\n## What it does not cover\n\n- Accidental damage, drops, or water past the rated level.\n- Normal wear like scuffs and scratches.\n- Loss or theft.\n\n> **Tip:** Open a request with your order number and a short description, and we will check it against the warranty.",
+   "publishedAt": "2026-06-18T08:00:00.000Z",
+   "updatedAt": "2026-06-18T08:00:00.000Z"
+  },
+  {
+   "id": "article:20",
+   "categoryId": "category:shipping",
+   "slug": "a-damaged",
+   "title": "Report a missing or damaged item",
+   "summary": "Missing or damaged in the box? Here is what to send us.",
+   "body": "If something arrived missing or damaged, tell us and we will look into it.\n\n1. Take a photo of the box and the item if you can.\n2. Open a request under Shipping & returns.\n3. Tell us your order number and what is wrong.\n\n> **Tip:** Photos are optional, but they save a few messages back and forth.",
+   "publishedAt": "2026-07-13T08:00:00.000Z",
+   "updatedAt": "2026-07-13T08:00:00.000Z"
+  },
+  {
+   "id": "article:21",
+   "categoryId": "category:account",
+   "slug": "a-replies",
+   "title": "How replies to our emails work",
+   "summary": "Just reply to the email. Here is how it finds your request.",
+   "body": "Every email from us carries a private reply address. Reply to it from the same address and your message joins the right request.\n\n## If you write from a different address\n\nWe hold the message until someone on the team has checked it. That keeps your request safe if someone else tries to write in your name.\n\n> **Tip:** Adding someone in Cc lets them see new messages. It never shows them earlier ones.",
+   "publishedAt": "2026-09-08T08:00:00.000Z",
+   "updatedAt": "2026-09-08T08:00:00.000Z"
+  },
+  {
+   "id": "article:22",
+   "categoryId": "category:shipping",
+   "slug": "a-repairs",
+   "title": "What happens when a device goes for repair",
+   "summary": "From your first message to the device coming back.",
+   "body": "If a fault can't be fixed at home, we arrange a repair or a replacement.\n\n1. Tell us the serial number from the back of the device.\n2. We check it against the warranty.\n3. We email the next steps and how long it should take.\n\n> **Tip:** The serial number starts with HTH and is printed under the base plate.",
+   "publishedAt": "2026-09-22T08:00:00.000Z",
+   "updatedAt": "2026-09-22T08:00:00.000Z"
+  },
+  {
+   "id": "article:23",
+   "categoryId": "category:account",
+   "slug": "a-my-data",
+   "title": "Ask for a copy of your data, or for it to be erased",
+   "summary": "How to make a data-protection request, and what happens next.",
+   "body": "You can ask for a copy of the personal data we hold about you, or ask us to erase it.\n\n1. Open a new request and choose Data protection.\n2. Tell us what you are asking for.\n3. We confirm your address, then reply within one month.\n\nWhen we erase your data we remove your name and address from your past requests and replace what you wrote with a short marker.",
+   "publishedAt": "2026-10-06T08:00:00.000Z",
+   "updatedAt": "2026-10-06T08:00:00.000Z"
+  },
+  {
+   "id": "article:24",
+   "categoryId": "category:devices",
+   "slug": "a-sensor-battery",
+   "title": "Replace a sensor battery",
+   "summary": "A coin cell, two minutes, no tools.",
+   "body": "Hearth Sensors run on one CR2032 coin cell.\n\n1. Twist the back cover anticlockwise.\n2. Swap the battery, flat side up.\n3. Twist the cover back until it clicks.\n\n> **Tip:** The app warns you when a battery falls below 15 percent.",
+   "publishedAt": "2026-10-13T08:00:00.000Z",
+   "updatedAt": "2026-10-13T08:00:00.000Z"
+  },
+  {
+   "id": "article:25",
+   "categoryId": "category:connect",
+   "slug": "a-status",
+   "title": "Check whether Hearth has a service problem",
+   "summary": "Before you restart everything, look at the status page.",
+   "body": "If several devices misbehave at once, the problem may be on our side.\n\nOpen the status page from the help centre. It lists each service and any incident we have published, with updates as we work on it.",
+   "publishedAt": "2026-10-20T08:00:00.000Z",
+   "updatedAt": "2026-10-20T08:00:00.000Z"
+  }
+ ],
+ "articleFiles": [
+  {
+   "id": "file:1",
+   "articleId": "article:2",
+   "name": "hearth-thermostat-manual.pdf",
+   "type": "application/pdf",
+   "size": 8342,
+   "asset": "manual:thermostat"
+  }
+ ],
+ "popular": [
+  "article:24",
+  "article:20",
+  "article:18",
+  "article:8",
+  "article:11",
+  "article:23",
+  "article:9",
+  "article:1",
+  "article:19",
+  "article:4"
+ ],
+ "components": [
+  {
+   "id": "component:app",
+   "name": "Hearth app",
+   "blurb": null,
+   "state": "working"
+  },
+  {
+   "id": "component:cloud",
+   "name": "Device cloud",
+   "blurb": null,
+   "state": "working"
+  },
+  {
+   "id": "component:video",
+   "name": "Doorbell video",
+   "blurb": null,
+   "state": "degraded"
+  },
+  {
+   "id": "component:alerts",
+   "name": "Notifications",
+   "blurb": null,
+   "state": "working"
+  },
+  {
+   "id": "component:signin",
+   "name": "Sign-in",
+   "blurb": null,
+   "state": "working"
+  },
+  {
+   "id": "component:store",
+   "name": "Store and orders",
+   "blurb": null,
+   "state": "working"
+  }
+ ],
+ "incidents": [
+  {
+   "id": "incident:inc-2",
+   "title": "Doorbell video clips are delayed",
+   "state": "identified",
+   "impact": "degraded",
+   "componentId": "component:video",
+   "startedAt": "2026-11-17T08:05:00.000Z",
+   "resolvedAt": null
+  },
+  {
+   "id": "incident:inc-1",
+   "title": "Sign-in errors in the app",
+   "state": "resolved",
+   "impact": "outage",
+   "componentId": "component:signin",
+   "startedAt": "2026-09-28T06:50:00.000Z",
+   "resolvedAt": "2026-09-28T08:35:00.000Z"
+  }
+ ],
+ "updates": [
+  {
+   "id": "update:1",
+   "incidentId": "incident:inc-1",
+   "body": "Some people can't sign in to the app. We're looking into it.",
+   "postedAt": "2026-09-28T07:02:00.000Z"
+  },
+  {
+   "id": "update:2",
+   "incidentId": "incident:inc-1",
+   "body": "We've found the cause in our sign-in service and are rolling out a fix.",
+   "postedAt": "2026-09-28T07:40:00.000Z"
+  },
+  {
+   "id": "update:3",
+   "incidentId": "incident:inc-1",
+   "body": "Sign-in is working again for everyone.",
+   "postedAt": "2026-09-28T08:35:00.000Z"
+  },
+  {
+   "id": "update:4",
+   "incidentId": "incident:inc-2",
+   "body": "Doorbell clips are taking longer than usual to appear in the app. Live view is not affected.",
+   "postedAt": "2026-11-17T08:20:00.000Z"
+  },
+  {
+   "id": "update:5",
+   "incidentId": "incident:inc-2",
+   "body": "A video processing queue has fallen behind. We're adding capacity. New clips are arriving late, and we'll post here when that changes.",
+   "postedAt": "2026-11-17T09:45:00.000Z"
+  }
+ ],
+ "customer": {
+  "name": "Sam Ashworth",
+  "email": "sam@example.com"
+ },
+ "requests": [
+  {
+   "code": "HH-3379",
+   "subject": "Motion alerts stopped after firmware update",
+   "state": "closed",
+   "topicId": "topic:device",
+   "productId": "product:doorbell",
+   "followUpOf": null,
+   "createdAt": "2026-10-19T10:20:00.000Z",
+   "updatedAt": "2026-10-28T09:02:00.000Z",
+   "solvedAt": "2026-10-21T08:02:00.000Z",
+   "closedAt": "2026-10-28T09:02:00.000Z"
+  },
+  {
+   "code": "HH-3452",
+   "subject": "Replacement mounting kit",
+   "state": "open",
+   "topicId": "topic:order",
+   "productId": "product:doorbell",
+   "followUpOf": null,
+   "createdAt": "2026-11-05T10:30:00.000Z",
+   "updatedAt": "2026-11-05T13:22:00.000Z",
+   "solvedAt": null,
+   "closedAt": null
+  },
+  {
+   "code": "HH-3469",
+   "subject": "Return a smart plug 2-pack",
+   "state": "solved",
+   "topicId": "topic:return",
+   "productId": "product:plug",
+   "followUpOf": null,
+   "createdAt": "2026-11-08T14:10:00.000Z",
+   "updatedAt": "2026-11-12T08:50:00.000Z",
+   "solvedAt": "2026-11-11T08:50:00.000Z",
+   "closedAt": null
+  },
+  {
+   "code": "HH-3506",
+   "subject": "Thermostat won't hold my evening schedule",
+   "state": "waiting",
+   "topicId": "topic:device",
+   "productId": "product:thermostat",
+   "followUpOf": null,
+   "createdAt": "2026-11-13T18:40:00.000Z",
+   "updatedAt": "2026-11-16T09:14:00.000Z",
+   "solvedAt": null,
+   "closedAt": null
+  },
+  {
+   "code": "HH-3529",
+   "subject": "Doorbell keeps dropping off Wi-Fi at night",
+   "state": "open",
+   "topicId": "topic:connectivity",
+   "productId": "product:doorbell",
+   "followUpOf": null,
+   "createdAt": "2026-11-16T20:12:00.000Z",
+   "updatedAt": "2026-11-17T09:05:00.000Z",
+   "solvedAt": null,
+   "closedAt": null
+  }
+ ],
+ "messages": [
+  {
+   "id": "message:1797",
+   "code": "HH-3379",
+   "side": "customer",
+   "author": null,
+   "body": "After the last firmware update my doorbell stopped sending motion alerts. Live view still works fine.",
+   "at": "2026-10-19T10:20:00.000Z"
+  },
+  {
+   "id": "message:1800",
+   "code": "HH-3379",
+   "side": "agent",
+   "author": "Mei Lin",
+   "body": "Thanks for flagging this. You're not the only one, and we're on it. As a quick check, can you confirm Person alerts and your motion zones are still turned on under Motion?",
+   "at": "2026-10-19T10:52:00.000Z"
+  },
+  {
+   "id": "message:1805",
+   "code": "HH-3379",
+   "side": "customer",
+   "author": null,
+   "body": "Zones look fine and Person alerts are on. Still nothing coming through.",
+   "at": "2026-10-19T12:15:00.000Z"
+  },
+  {
+   "id": "message:1827",
+   "code": "HH-3379",
+   "side": "agent",
+   "author": "Mei Lin",
+   "body": "Appreciated. We shipped a small update this morning that addresses exactly this. Could you go to Settings → About and tap Update now?",
+   "at": "2026-10-20T08:30:00.000Z"
+  },
+  {
+   "id": "message:1854",
+   "code": "HH-3379",
+   "side": "customer",
+   "author": null,
+   "body": "That did it. Alerts are back. Thanks for the quick turnaround.",
+   "at": "2026-10-20T17:44:00.000Z"
+  },
+  {
+   "id": "message:1868",
+   "code": "HH-3379",
+   "side": "agent",
+   "author": "Mei Lin",
+   "body": "Wonderful, so glad that's sorted! I'll mark this solved, but reply any time if anything comes back.",
+   "at": "2026-10-21T08:01:00.000Z"
+  },
+  {
+   "id": "message:2302",
+   "code": "HH-3452",
+   "side": "customer",
+   "author": null,
+   "body": "The mounting kit in HH-ORD-88790 was missing the base plate screws. Could you send some?",
+   "at": "2026-11-05T10:30:00.000Z"
+  },
+  {
+   "id": "message:2310",
+   "code": "HH-3452",
+   "side": "agent",
+   "author": "Ingrid",
+   "body": "Sorry about that, Sam. I've asked the warehouse to send a new set and will update you here.",
+   "at": "2026-11-05T13:20:00.000Z"
+  },
+  {
+   "id": "message:2401",
+   "code": "HH-3469",
+   "side": "customer",
+   "author": null,
+   "body": "I need to return a smart plug 2-pack. I bought the wrong region by mistake. How do I send it back?",
+   "at": "2026-11-08T14:10:00.000Z"
+  },
+  {
+   "id": "message:2421",
+   "code": "HH-3469",
+   "side": "agent",
+   "author": "Maya",
+   "body": "Happy to help. Returns are open for 30 days from delivery. What's your order number?",
+   "at": "2026-11-10T08:47:00.000Z"
+  },
+  {
+   "id": "message:2430",
+   "code": "HH-3469",
+   "side": "customer",
+   "author": null,
+   "body": "It's HH-ORD-88231.",
+   "at": "2026-11-10T09:30:00.000Z"
+  },
+  {
+   "id": "message:2434",
+   "code": "HH-3469",
+   "side": "agent",
+   "author": "Maya",
+   "body": "Thanks. Here are the return steps for HH-ORD-88231: open Orders, choose Return or exchange, and drop the parcel at any carrier location within 14 days. Once it reaches us we'll check it and let you know what happens next. Anything else I can do?",
+   "at": "2026-11-10T09:47:00.000Z"
+  },
+  {
+   "id": "message:2464",
+   "code": "HH-3469",
+   "side": "customer",
+   "author": null,
+   "body": "That's everything, thank you!",
+   "at": "2026-11-10T20:03:00.000Z"
+  },
+  {
+   "id": "message:2656",
+   "code": "HH-3506",
+   "side": "customer",
+   "author": null,
+   "body": "My thermostat keeps forgetting the evening set point. Every night it just stays at the daytime temperature until I fix it by hand.",
+   "at": "2026-11-13T18:40:00.000Z"
+  },
+  {
+   "id": "message:2668",
+   "code": "HH-3506",
+   "side": "agent",
+   "author": "Rafael",
+   "body": "Sorry about that. A schedule that won't stick is annoying. Can you check whether Eco mode is on? When phones leave and return it can briefly override the schedule. It's under Settings → Eco.",
+   "at": "2026-11-14T09:15:00.000Z"
+  },
+  {
+   "id": "message:2700",
+   "code": "HH-3506",
+   "side": "customer",
+   "author": null,
+   "body": "Eco is off. The evening point is set for 6pm at 21°, but at 6 it just doesn't change.",
+   "at": "2026-11-15T08:02:00.000Z"
+  },
+  {
+   "id": "message:2717",
+   "code": "HH-3506",
+   "side": "agent",
+   "author": "Rafael",
+   "body": "Got it, thank you for checking. That points to the schedule itself rather than Eco. Could you delete the evening point and add it again, then tell me if it holds tonight?",
+   "at": "2026-11-16T09:14:00.000Z"
+  },
+  {
+   "id": "message:2771",
+   "code": "HH-3529",
+   "side": "customer",
+   "author": null,
+   "body": "Our video doorbell keeps going offline every night around 11pm, then comes back by morning. Wi-Fi is fine on everything else. Any ideas?",
+   "at": "2026-11-16T20:12:00.000Z"
+  },
+  {
+   "id": "message:2780",
+   "code": "HH-3529",
+   "side": "agent",
+   "author": "Rafael",
+   "body": "Thanks for the detail, Sam. That timing is a great clue. Overnight is when a lot of devices wake up to update, which can crowd the 2.4 GHz band the doorbell uses. Could you open the doorbell in the app and tell me how many signal bars it shows under Device health?",
+   "at": "2026-11-17T08:42:00.000Z"
+  },
+  {
+   "id": "message:2785",
+   "code": "HH-3529",
+   "side": "customer",
+   "author": null,
+   "body": "Just two bars, sometimes one. The router is on the far side of the house from the front door.",
+   "at": "2026-11-17T09:05:00.000Z"
+  }
+ ]
+}

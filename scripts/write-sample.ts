@@ -1,21 +1,26 @@
 /**
  * `npm run sample`: write the sample file from its one source (`src/sample/hearth.ts`),
  * and the thermostat's manual it ships from its own (`src/sample/manual.ts`).
- * `src/sample/sample.test.ts` fails when a file and its source disagree.
+ * and the help centre's customer-side cut of it (`src/help/help-sample.json`, from `src/help/sample-data.ts`).
+ * `src/sample/sample.test.ts` and `src/help/sample-data.test.ts` fail when a file and its source disagree.
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
+import { helpSampleOf } from "../src/help/sample-data.ts";
 import { sampleBundle } from "../src/sample/hearth.ts";
 import { MANUAL_FILE, manualPdf } from "../src/sample/manual.ts";
 
 export const SAMPLE_FILE = join(import.meta.dirname, "..", "seeds", "helpdesk.sample.json");
 export const sampleText = (): string => `${JSON.stringify(sampleBundle())}\n`;
+export const HELP_SAMPLE_FILE = join(import.meta.dirname, "..", "src", "help", "help-sample.json");
+export const helpSampleText = (): string => `${JSON.stringify(helpSampleOf(sampleBundle() as never), null, 1)}\n`;
 
 if (process.env["VITEST"] === undefined) {
   mkdirSync(join(import.meta.dirname, "..", "seeds"), { recursive: true });
   writeFileSync(SAMPLE_FILE, sampleText());
   mkdirSync(join(import.meta.dirname, "..", "seeds", "files"), { recursive: true });
   writeFileSync(join(import.meta.dirname, "..", MANUAL_FILE), manualPdf());
+  writeFileSync(HELP_SAMPLE_FILE, helpSampleText());
   console.info(`[sample] ${sampleBundle().tables.map((t) => `${t.ref} ${String(t.rows.length)}`).join(", ")}`);
 }

@@ -1,0 +1,113 @@
+/*
+ * The help centre's built-in look, Front Desk (id `hearth`, never named
+ * "Hearth" in a picker): the skin kit's token names, both themes, from the
+ * P8 canvas's Tokens board. A look sets these and nothing else; the screens
+ * read only tokens. The soft tones are the contract's `derived` (12% of the
+ * tone over the surface), so they follow any accent an owner picks.
+ *
+ * Fonts are self-hosted OFL files (`public/fonts`): Manrope and JetBrains
+ * Mono. Arabic falls back to the system's own face (the look names none).
+ */
+@font-face {
+  font-family: "Manrope";
+  src: url("/fonts/manrope-latin-wght-normal.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Manrope";
+  src: url("/fonts/manrope-latin-ext-wght-normal.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("/fonts/jetbrains-mono-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 800;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("/fonts/jetbrains-mono-latin-ext-wght-normal.woff2") format("woff2");
+  font-weight: 100 800;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+:root {
+  --radius-card: 16px;
+  --radius-control: 10px;
+  --radius-chip: 9px;
+  --radius-pill: 99px;
+  --radius-block: 4px;
+  --font-display: "Manrope", system-ui, sans-serif;
+  --font-heading: "Manrope", system-ui, sans-serif;
+  --font-text: "Manrope", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+:root,
+:root[data-look="hearth"] {
+  color-scheme: light;
+  --bg: #f6f6f8;
+  --surface: #ffffff;
+  --surface-2: #fafafa;
+  --surface-3: #f1f1f4;
+  --border: #ececef;
+  --border-strong: #e2e2e8;
+  --border-control: #84848f;
+  --fg: #191920;
+  --fg-muted: #4a4a54;
+  --fg-subtle: #5a5a65;
+  --accent: #2563eb;
+  --accent-fg: #ffffff;
+  --accent-2: #191920;
+  --accent-2-fg: #ffffff;
+  --pos: #0b7d59;
+  --warn: #a95800;
+  --danger: #cf273c;
+  --info: #1c59e0;
+  --shadow-color: rgba(20, 20, 35, 0.2);
+  --shadow: 0 1px 2px rgba(20, 20, 35, 0.04), 0 8px 24px -14px var(--shadow-color);
+  --shadow-md: 0 22px 44px -24px rgba(12, 12, 30, 0.34);
+  --shadow-lg: 0 40px 90px -30px rgba(10, 10, 25, 0.6);
+}
+
+:root[data-theme="dark"],
+:root[data-look="hearth"][data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0a0a0d;
+  --surface: #141419;
+  --surface-2: #1a1a20;
+  --surface-3: #24242c;
+  /* The comp's rgba borders, made opaque over the surface (the kit's grammar). */
+  --border: #242429;
+  --border-strong: #333337;
+  --border-control: #8b8b96;
+  --fg: #f4f4f6;
+  --fg-muted: #b7b7c3;
+  --fg-subtle: #a1a1ad;
+  --accent: #7fa7ff;
+  --accent-fg: #0f0f14;
+  --accent-2: #f4f4f6;
+  --accent-2-fg: #0f0f14;
+  --pos: #3ecf8e;
+  --warn: #e0a458;
+  --danger: #ff6b6b;
+  --info: #6ea8ff;
+  --shadow-color: rgba(0, 0, 0, 0.7);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 32px -16px var(--shadow-color);
+  --shadow-md: 0 22px 44px -24px rgba(0, 0, 0, 0.6);
+  --shadow-lg: 0 40px 90px -30px rgba(0, 0, 0, 0.8);
+}
+
+:root {
+  --accent-soft: color-mix(in srgb, var(--accent) 12%, var(--surface));
+  --pos-soft: color-mix(in srgb, var(--pos) 12%, var(--surface));
+  --warn-soft: color-mix(in srgb, var(--warn) 12%, var(--surface));
+  --danger-soft: color-mix(in srgb, var(--danger) 12%, var(--surface));
+  --info-soft: color-mix(in srgb, var(--info) 12%, var(--surface));
+}

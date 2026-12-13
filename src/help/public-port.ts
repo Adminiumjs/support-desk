@@ -1,0 +1,379 @@
+/**
+ * THE HELP CENTRE ON A REAL ADMINIUM.
+ *
+ * Two browser keys, as Adminium serves them in the customer config:
+ *
+ *   the main key   the help centre's rows (anyone), and a customer's own
+ *                  requests once they proved their mailbox by the emailed
+ *                  link or code (`client.desk`, `requestLink`, …);
+ *   `ticket`       a ticket's own link from its mail: it opens that one
+ *                  request and nothing else (`openShared`, then the same
+ *                  desk routes, which answer a link asker only its ticket).
+ *
+ * Every write goes through the desk's customer routes, which decide who is
+ * asking from the session and never from anything this page sends. A link's
+ * session is short (the server's), so its token is kept in memory and a
+ * refused write reopens it once and tries again with the same retry key.
+ */
+import { PublicApiError, type PublicClient, type Row } from "@adminiumjs/public-client";
+
+import {
+  asCustomerState,
+  RequestRefused,
+  type Article,
+  type ArticleFile,
+  type ArticleLine,
+  type Category,
+  type ComponentState,
+  type DeskSettings,
+  type FormInput,
+  type FormOutcome,
+  type HelpPort,
+  type HoursLine,
+  type Incident,
+  type Product,
+  type Reader,
+  type RequestLine,
+  type StatusComponent,
+  type Thread,
+  type ThreadFile,
+  type Topic,
+} from "./port.ts";
+
+/** The desk calls, as the public client carries them from Adminium 0.4.0-rc.4. */
+interface DeskCalls {
+  requests(): Promise<WireRequest[]>;
+  request(code: string): Promise<{ request: WireRequest; messages: WireMessage[] } | null>;
+  reply(code: string, input: { body: string; retryKey: string }): Promise<{ code: string | null; followsUp: string | null; created: boolean }>;
+  solve(code: string): Promise<{ state: string }>;
+  reopen(code: string): Promise<{ state: string }>;
+  send(form: Record<string, unknown>): Promise<{ ok: true; code: string | null; created: boolean; waitsForConfirm: boolean } | { ok: false; reason: string }>;
+  confirmAgain(retryKey: string): Promise<void>;
+  withdraw(retryKey: string): Promise<boolean>;
+  search(query: string, options?: { language?: string }): Promise<ArticleLine[]>;
+  popular(options?: { language?: string }): Promise<ArticleLine[]>;
+  peekConfirm(token: string): Promise<boolean>;
+  confirm(token: string): Promise<boolean>;
+  renewLink(code: string): Promise<void>;
+}
+
+interface WireRequest {
+  code: string | null;
+  subject: string;
+  state: string;
+  topicId: string | null;
+  createdAt: string | null;
+  updatedAt: string | null;
+  solvedAt: string | null;
+  closedAt: string | null;
+  followsUp: string | null;
+  reopenUntil: string | null;
+  canSolve: boolean;
+  replyFollowsUp: boolean;
+}
+
+interface WireMessage {
+  id: string;
+  side: "customer" | "agent";
+  author: string | null;
+  body: string;
+  at: string | null;
+  files: ThreadFile[];
+}
+
+/** The desk calls of a client, or a clear refusal naming the Adminium they need. */
+export function deskOf(client: PublicClient): DeskCalls {
+  const desk = (client as unknown as { desk?: DeskCalls }).desk;
+  if (desk === undefined) throw new Error("This help centre needs Adminium 0.4.0-rc.4 or later (the desk's customer calls).");
+  return desk;
+}
+
+const str = (v: unknown): string | null => (typeof v === "string" && v !== "" ? v : v === null || v === undefined ? null : String(v));
+const id = (v: unknown): string => String(v);
+const bool = (v: unknown): boolean => v === true || v === 1 || v === "1" || v === "true";
+const num = (v: unknown): number | null => (typeof v === "number" ? v : typeof v === "string" && v.trim() !== "" && Number.isFinite(Number(v)) ? Number(v) : null);
+
+const WEEKDAY_NUMBER: Record<string, number> = { mon: 1, tue: 2, wed: 3, thu: 4, fri: 5, sat: 6, sun: 7 };
+
+/** Spans as the footer prints them: consecutive days with the same times run together. */
+export function hoursLines(spans: { weekday: string; starts: string; ends: string }[]): HoursLine[] {
+  const days = spans
+    .map((s) => ({ day: WEEKDAY_NUMBER[s.weekday.slice(0, 3).toLowerCase()] ?? 0, open: s.starts, close: s.ends }))
+    .filter((s) => s.day > 0)
+    .sort((a, b) => a.day - b.day);
+  const out: HoursLine[] = [];
+  for (const d of days) {
+    const last = out[out.length - 1];
+    if (last !== undefined && last.to === d.day - 1 && last.open === d.open && last.close === d.close) last.to = d.day;
+    else out.push({ from: d.day, to: d.day, open: d.open, close: d.close });
+  }
+  return out;
+}
+
+const request = (w: WireRequest): RequestLine => ({
+  code: w.code ?? "",
+  subject: w.subject,
+  state: asCustomerState(w.state),
+  topicId: w.topicId,
+  productId: null,
+  createdAt: w.createdAt,
+  updatedAt: w.updatedAt,
+  solvedAt: w.solvedAt,
+  closedAt: w.closedAt,
+  followsUp: w.followsUp,
+  reopenUntil: w.reopenUntil,
+  canSolve: w.canSolve,
+  replyFollowsUp: w.replyFollowsUp,
+});
+
+const VISITOR_KEY = "helpdesk-visitor";
+
+/** This browser's own random key for its article votes: no person, no address, just "one vote each". */
+function visitorKey(): string {
+  try {
+    const held = localStorage.getItem(VISITOR_KEY);
+    if (held !== null && /^[A-Za-z0-9_-]{16,64}$/.test(held)) return held;
+    const fresh = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
+    localStorage.setItem(VISITOR_KEY, fresh);
+    return fresh;
+  } catch {
+    return Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
+  }
+}
+
+const COMPONENT_STATES: readonly ComponentState[] = ["working", "degraded", "outage", "maintenance"];
+
+export interface PublicPortOptions {
+  /** The main key's client. */
+  client: PublicClient;
+  /** A client on the `ticket` key, for a ticket's own link; null when the server serves none. */
+  linkClient: PublicClient | null;
+  /** Short table names to the install's real ones. */
+  tables: Record<string, string>;
+}
+
+export function publicHelpPort({ client, linkClient, tables }: PublicPortOptions): HelpPort {
+  const ref = (short: string): string => tables[short] ?? short;
+  const list = async (short: string, order?: string): Promise<Row[]> => {
+    const out = await client.list(ref(short), { limit: 500, ...(order === undefined ? {} : { order }) });
+    return out.data;
+  };
+  let reader: Reader = client.isClaimed() ? { kind: "customer", name: null, email: null } : { kind: "guest" };
+  /** The open link: its code (for reopening its short session) and the request it opened. */
+  let link: { token: string; code: string | null } | null = null;
+  const asker = (): PublicClient => (reader.kind === "link" && linkClient !== null ? linkClient : client);
+  const desk = (): DeskCalls => deskOf(asker());
+
+  /** A desk call under the reader's session; a link's ended session is reopened once from its token. */
+  async function asReader<T>(call: () => Promise<T>): Promise<T> {
+    try {
+      return await call();
+    } catch (error) {
+      if (error instanceof PublicApiError && error.code === "PUBLIC_CLAIM_LEVEL") {
+        if (reader.kind === "link" && link !== null && linkClient !== null && (await linkClient.openShared(link.token)) === "opened") return call();
+        throw new RequestRefused("signin");
+      }
+      if (error instanceof PublicApiError && error.code === "PUBLIC_REF_NOT_FOUND") throw new RequestRefused("gone");
+      if (error instanceof PublicApiError && error.code === "PUBLIC_WRITE_REFUSED") throw new RequestRefused("state");
+      throw error;
+    }
+  }
+
+  return {
+    kind: "public",
+
+    async settings(): Promise<DeskSettings> {
+      const [row] = await list("desk_settings");
+      let hours: HoursLine[] | null = null;
+      try {
+        const spans = await list("hour_spans");
+        // One calendar is the desk's hours; with several (a team's own), no one line is true for everybody, so none shows.
+        const calendars = new Set(spans.map((s) => String(s["hours_id"] ?? "")));
+        const lines = calendars.size !== 1 ? [] : hoursLines(spans.map((s) => ({ weekday: String(s["weekday"] ?? ""), starts: String(s["starts"] ?? ""), ends: String(s["ends"] ?? "") })));
+        hours = lines.length === 0 ? null : lines;
+      } catch {
+        hours = null;
+      }
+      return {
+        name: str(row?.["desk_name"]) ?? "",
+        kbOn: row === undefined ? false : bool(row["kb_on"]),
+        statusOn: row === undefined ? false : bool(row["status_on"]),
+        webFormOn: row === undefined ? false : bool(row["web_form_on"]),
+        ratingsOn: row === undefined ? false : bool(row["ratings_on"]),
+        reopenDays: num(row?.["reopen_days"]) ?? 7,
+        hours,
+      };
+    },
+    async topics(): Promise<Topic[]> {
+      return (await list("topics", "position")).map((r) => ({
+        id: id(r["id"]),
+        name: String(r["name"] ?? ""),
+        kind: String(r["kind"] ?? "general"),
+        asksProduct: bool(r["asks_product"]),
+        asksOrder: bool(r["asks_order"]),
+        asksSerial: bool(r["asks_serial"]),
+      }));
+    },
+    async products(): Promise<Product[]> {
+      return (await list("products", "position")).map((r) => ({ id: id(r["id"]), name: String(r["name"] ?? ""), icon: str(r["icon"]) }));
+    },
+    async categories(): Promise<Category[]> {
+      return (await list("kb_categories", "position")).map((r) => ({ id: id(r["id"]), slug: String(r["slug"] ?? r["id"]), name: String(r["name"] ?? ""), blurb: str(r["blurb"]), icon: str(r["icon"]) }));
+    },
+    async articles(): Promise<Article[]> {
+      return (await list("kb_articles", "position")).map((r) => ({
+        id: id(r["id"]),
+        categoryId: str(r["category_id"]),
+        slug: String(r["slug"] ?? r["id"]),
+        title: String(r["title"] ?? ""),
+        summary: str(r["summary"]),
+        body: String(r["body"] ?? ""),
+        language: str(r["language"]),
+        publishedAt: str(r["published_at"]),
+        updatedAt: str(r["updated_at"]),
+      }));
+    },
+    // The server serves a file only to a reader who claimed its row, so an article's file can't be handed to anyone
+    // yet: none is listed rather than a download that fails.
+    async articleFiles(): Promise<ArticleFile[]> {
+      return [];
+    },
+    async articleFileUrl(): Promise<string | null> {
+      return null;
+    },
+    async search(query: string, language: string): Promise<ArticleLine[]> {
+      return deskOf(client).search(query, { language });
+    },
+    async popular(language: string): Promise<ArticleLine[]> {
+      return deskOf(client).popular({ language });
+    },
+    async vote(articleId: string, helpful: boolean): Promise<void> {
+      try {
+        await client.create(ref("kb_votes"), { article_id: articleId, visitor_key: visitorKey(), helpful });
+      } catch (error) {
+        // The visitor answered this article before: the first answer stands.
+        if (error instanceof PublicApiError && error.status === 409) return;
+        throw error;
+      }
+    },
+    async components(): Promise<StatusComponent[]> {
+      return (await list("status_components", "position")).map((r) => {
+        const state = String(r["state"] ?? "working");
+        return { id: id(r["id"]), name: String(r["name"] ?? ""), blurb: str(r["blurb"]), state: (COMPONENT_STATES as readonly string[]).includes(state) ? (state as ComponentState) : "working" };
+      });
+    },
+    async incidents(): Promise<Incident[]> {
+      const [incidents, updates] = await Promise.all([list("incidents"), list("incident_updates")]);
+      return incidents.map((r) => ({
+        id: id(r["id"]),
+        title: String(r["title"] ?? ""),
+        state: String(r["state"] ?? ""),
+        impact: String(r["impact"] ?? ""),
+        componentId: str(r["component_id"]),
+        startedAt: str(r["started_at"]),
+        resolvedAt: str(r["resolved_at"]),
+        updates: updates
+          .filter((u) => id(u["incident_id"]) === id(r["id"]))
+          .map((u) => ({ id: id(u["id"]), body: String(u["body"] ?? ""), postedAt: str(u["posted_at"]) }))
+          .sort((a, b) => (b.postedAt ?? "").localeCompare(a.postedAt ?? "")),
+      }));
+    },
+
+    reader: () => reader,
+    async requestSignIn(email: string, language: string): Promise<void> {
+      await client.requestLink({ email, lang: language });
+    },
+    async verifyCode(email: string, code: string) {
+      const out = await client.verifyLinkCode({ email, code });
+      if (!out.ok) return { ok: false as const, triesLeft: "triesLeft" in out ? out.triesLeft : 0 };
+      reader = { kind: "customer", name: null, email };
+      link = null;
+      return { ok: true as const };
+    },
+    async openSignInLink(token: string): Promise<boolean> {
+      const opened = await client.openLink(token);
+      if (opened === false) return false;
+      reader = { kind: "customer", name: null, email: null };
+      link = null;
+      return true;
+    },
+    async openRequestLink(linkCode: string) {
+      if (linkClient === null) return { ok: false as const, reason: "unknown" as const };
+      const opened = await linkClient.openShared(linkCode);
+      if (opened !== "opened") return { ok: false as const, reason: opened === "closed" ? ("closed" as const) : ("unknown" as const) };
+      reader = { kind: "link", code: null };
+      link = { token: linkCode, code: null };
+      // The one request this link opens: the desk answers a link asker only its own.
+      const [only] = await deskOf(linkClient).requests();
+      const code = only?.code ?? null;
+      reader = { kind: "link", code };
+      link = { token: linkCode, code };
+      return { ok: true as const, code };
+    },
+    async renewRequestLink(linkCode: string): Promise<void> {
+      await deskOf(linkClient ?? client).renewLink(linkCode);
+    },
+    async signOut(): Promise<void> {
+      if (reader.kind === "customer") await client.signOut();
+      if (reader.kind === "link" && linkClient !== null) await linkClient.signOut();
+      reader = { kind: "guest" };
+      link = null;
+    },
+
+    async requests(): Promise<RequestLine[]> {
+      return (await asReader(() => desk().requests())).map(request);
+    },
+    async thread(code: string): Promise<Thread | null> {
+      let got: Awaited<ReturnType<DeskCalls["request"]>>;
+      try {
+        got = await asReader(() => desk().request(code));
+      } catch (error) {
+        if (error instanceof RequestRefused && error.reason === "gone") return null;
+        throw error;
+      }
+      if (got === null) return null;
+      return { request: request(got.request), messages: got.messages.map((m) => ({ ...m, files: m.files })) };
+    },
+    async threadFileUrl(_code: string, file: ThreadFile): Promise<string | null> {
+      const got = await asker().file(ref("ticket_files"), file.id, "file_id");
+      return URL.createObjectURL(got.blob);
+    },
+    async reply(code: string, body: string, retryKey: string) {
+      const out = await asReader(() => desk().reply(code, { body, retryKey }));
+      return { code: out.code, followsUp: out.followsUp };
+    },
+    async solve(code: string): Promise<void> {
+      await asReader(() => desk().solve(code));
+    },
+    async reopen(code: string): Promise<void> {
+      await asReader(() => desk().reopen(code));
+    },
+
+    async send(input: FormInput): Promise<FormOutcome> {
+      const columns: Record<string, string | null> = {};
+      if (input.productId !== null) columns["product_id"] = input.productId;
+      if (input.orderRef !== null && input.orderRef !== "") columns["order_ref"] = input.orderRef;
+      if (input.serial !== null && input.serial !== "") columns["serial"] = input.serial;
+      try {
+        const out = await deskOf(client).send({
+          subject: input.subject,
+          body: input.body,
+          ...(reader.kind === "customer" ? {} : { name: input.name, email: input.email }),
+          topicId: input.topicId,
+          columns,
+          language: input.language,
+          retryKey: input.retryKey,
+        });
+        if (!out.ok) return { ok: false, reason: out.reason as Exclude<FormOutcome, { ok: true }>["reason"] };
+        return { ok: true, code: out.code, waitsForConfirm: out.waitsForConfirm };
+      } catch (error) {
+        if (error instanceof PublicApiError && (error.code === "PUBLIC_NETWORK_UNAVAILABLE" || error.status >= 500)) return { ok: false, reason: "unreachable" };
+        throw error;
+      }
+    },
+    confirmAgain: (retryKey: string) => deskOf(client).confirmAgain(retryKey),
+    withdraw: (retryKey: string) => deskOf(client).withdraw(retryKey),
+    peekConfirm: (token: string) => deskOf(client).peekConfirm(token),
+    confirm: (token: string) => deskOf(client).confirm(token),
+  };
+}
