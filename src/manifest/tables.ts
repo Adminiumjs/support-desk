@@ -185,6 +185,8 @@ const tickets: Table = {
     at("assigned_at", "Assigned", opt),
     at("solved_at", "Solved", opt),
     at("closed_at", "Closed", opt),
+    // When a person marked it as spam: out of every queue and figure, listed under held mail, until it is let back in.
+    at("spam_at", "Marked as spam", opt),
     at("updated_at", "Last activity", opt),
   ],
 };
@@ -376,6 +378,7 @@ const heldMail: Table = {
       "closed-unverified": "Reply to a closed ticket",
       "same-id-different-text": "Same Message-ID, other text",
       "too-large": "Too large to read",
+      spam: "Marked as spam",
     }),
     mine(text("address", 254, "From")),
     text("address_key", 64, "Address key", opt),

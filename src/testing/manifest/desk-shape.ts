@@ -96,6 +96,8 @@ export const DESK_TICKET_COLUMNS = {
   thread_version: 'int',
   merged_into: 'key',
   follow_up_of: 'key',
+  /** When a person marked it as spam: out of every queue and figure, listed under held mail, until it is let back in. */
+  spam_at: 'time',
   sla_risk_at: 'time',
   sla_miss_at: 'time',
   sla_due_at: 'time',
@@ -385,7 +387,7 @@ export const DESK_WORDS = {
   /** Who wrote a chat line: the visitor, a person on the staff, or the chat's automatic answers. */
   chatLines: { side: ['visitor', 'agent', 'system'] },
   held: {
-    reason: ['sender-check', 'not-verified', 'different-sender', 'from-cc', 'unconfirmed', 'closed-unverified', 'same-id-different-text', 'too-large'],
+    reason: ['sender-check', 'not-verified', 'different-sender', 'from-cc', 'unconfirmed', 'closed-unverified', 'same-id-different-text', 'too-large', 'spam'],
     state: ['held', 'released', 'blocked', 'allowed'],
   },
   emails: { state: ['unverified', 'confirmed'] },
@@ -401,6 +403,8 @@ export const DESK_WORDS = {
   },
   ratings: { score: ['good', 'bad'] },
   macros: { scope: ['shared', 'personal'] },
+  /** Which table a merge's moved row is of, by its short name; `clocks` a round the merge stopped (`name:round`), `chat` a chat linked to the ticket (`addOn:conversation`). */
+  mergeMoves: { table_key: ['messages', 'notes', 'files', 'noteFiles', 'chatLines', 'ticketTags', 'held', 'clocks', 'chat'] },
 } as const satisfies Readonly<Partial<Record<DeskTableKey, Readonly<Record<string, readonly string[]>>>>>;
 
 /**
