@@ -134,7 +134,9 @@ const tickets: Table = {
   indexes: [["state", "priority_rank"], ["sla_miss_at"], ["sla_risk_at"], ["customer_id"], ["assignee_id"], ["team_id"]],
   columns: [
     id,
-    once(text("code", 24, "Code")),
+    // The running number behind the code: the desk makes both for each ticket it opens, past the largest held.
+    int("code_seq", "Ticket number", { ...opt, rules: { sequence: { start: 1001 } } }),
+    { ...once(text("code", 24, "Code", opt)), rules: { format: { from: "code_seq", prefix: "HH-", pad: 4 } } },
     // A customer often writes who they are into the subject, so the erase step clears it too.
     mine(text("subject", 200, "Subject")),
     // What a chat or a web form hands in: the first words, the name and the address typed. No customer entry selects them.
@@ -176,6 +178,8 @@ const tickets: Table = {
     // The reply token is a keyed hash over the ticket and this number: nothing usable is stored.
     int("epoch", "Reply token round", { default: 0 }),
     created("Opened"),
+    // When it was last given to a person: the next person is the one who has waited longest.
+    at("assigned_at", "Assigned", opt),
     at("solved_at", "Solved", opt),
     at("closed_at", "Closed", opt),
     at("updated_at", "Last activity", opt),
@@ -355,16 +359,16 @@ const heldMail: Table = {
     fk("inbox_id", "inboxes", "Inbox", opt),
     fk("ticket_id", "tickets", "Ticket", opt),
     once(text("inbound_event", 64, "Inbound event", opt)),
+    // The desk's own words for why a mail waits (`DESK_HOLD_REASONS`).
     choice("reason", "Why it waits", {
-      unknown_sender: "Another address",
-      cc_reply: "From a Cc on this ticket",
-      message_id: "Same Message-ID, other text",
-      closed_ticket: "Reply to a closed ticket",
-      trust: "Sender check failed",
+      "sender-check": "Sender check failed",
+      "not-verified": "Sender not proved",
+      "different-sender": "Another address",
+      "from-cc": "From a Cc on this ticket",
       unconfirmed: "Address not confirmed",
-      spam: "Looks like spam",
-      loop: "Automatic mail",
-      limit: "Too many from one sender",
+      "closed-unverified": "Reply to a closed ticket",
+      "same-id-different-text": "Same Message-ID, other text",
+      "too-large": "Too large to read",
     }),
     mine(text("address", 254, "From")),
     text("address_key", 64, "Address key", opt),

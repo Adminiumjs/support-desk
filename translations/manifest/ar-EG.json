@@ -34,7 +34,6 @@
   "Attachment": "مرفق",
   "Attachments": "المرفقات",
   "Automatic": "تلقائي",
-  "Automatic mail": "بريد تلقائي",
   "Blocked": "محظور",
   "Bounced": "مرتجع",
   "Business e-mail": "البريد الإلكتروني للنشاط التجاري",
@@ -140,7 +139,6 @@
   "Line": "السطر",
   "Line under the name": "السطر أسفل الاسم",
   "Live chat": "الدردشة المباشرة",
-  "Looks like spam": "يبدو بريدًا مزعجًا",
   "Low": "منخفضة",
   "Mail held": "تم احتجاز البريد",
   "Mail released": "تم الإفراج عن البريد",
@@ -306,7 +304,6 @@
   "Times": "عدد المرات",
   "Title": "العنوان الرئيسي",
   "To": "إلى",
-  "Too many from one sender": "رسائل كثيرة جدًا من مرسل واحد",
   "Topic": "نوع الطلب",
   "Topics": "أنواع الطلبات",
   "Tuesday": "الثلاثاء",
@@ -374,5 +371,8 @@
   "Address check": "التحقق من العنوان",
   "Waiting to confirm": "بانتظار التأكيد",
   "On the mail": "يبقى في النسخة",
-  "Waiting for an agent": "بانتظار أحد الموظفين"
+  "Waiting for an agent": "بانتظار أحد الموظفين",
+  "Ticket number": "رقم التذكرة",
+  "Sender not proved": "المرسل غير موثّق",
+  "Too large to read": "أكبر من أن تُقرأ"
 }

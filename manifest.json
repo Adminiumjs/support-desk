@@ -2794,6 +2794,26 @@
             "role": "pk"
           },
           {
+            "ref": "code_seq",
+            "type": "int",
+            "label": {
+              "en-US": "Ticket number",
+              "de-DE": "Ticketnummer",
+              "fr-FR": "Numéro de ticket",
+              "da-DK": "Ticketnummer",
+              "cs-CZ": "Číslo požadavku",
+              "ar-EG": "رقم التذكرة",
+              "zh-CN": "工单编号",
+              "zh-TW": "工單編號"
+            },
+            "nullable": true,
+            "rules": {
+              "sequence": {
+                "start": 1001
+              }
+            }
+          },
+          {
             "ref": "code",
             "type": "text",
             "maxLength": 24,
@@ -2807,7 +2827,15 @@
               "zh-CN": "编号",
               "zh-TW": "編號"
             },
-            "unique": true
+            "nullable": true,
+            "unique": true,
+            "rules": {
+              "format": {
+                "from": "code_seq",
+                "prefix": "HH-",
+                "pad": 4
+              }
+            }
           },
           {
             "ref": "subject",
@@ -3732,6 +3760,21 @@
               "zh-CN": "开启时间",
               "zh-TW": "開啟時間"
             }
+          },
+          {
+            "ref": "assigned_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Assigned",
+              "de-DE": "Zugewiesen",
+              "fr-FR": "Attribué",
+              "da-DK": "Tildelt",
+              "cs-CZ": "Přiřazeno",
+              "ar-EG": "تم الإسناد",
+              "zh-CN": "已分配",
+              "zh-TW": "已指派"
+            },
+            "nullable": true
           },
           {
             "ref": "solved_at",
@@ -6564,15 +6607,14 @@
             "ref": "reason",
             "type": "enum",
             "enum": [
-              "unknown_sender",
-              "cc_reply",
-              "message_id",
-              "closed_ticket",
-              "trust",
+              "sender-check",
+              "not-verified",
+              "different-sender",
+              "from-cc",
               "unconfirmed",
-              "spam",
-              "loop",
-              "limit"
+              "closed-unverified",
+              "same-id-different-text",
+              "too-large"
             ],
             "label": {
               "en-US": "Why it waits",
@@ -6587,7 +6629,27 @@
             "rules": {
               "enumLabels": {
                 "labels": {
-                  "unknown_sender": {
+                  "sender-check": {
+                    "en-US": "Sender check failed",
+                    "de-DE": "Absenderprüfung fehlgeschlagen",
+                    "fr-FR": "Échec de la vérification de l’expéditeur",
+                    "da-DK": "Afsendertjek mislykkedes",
+                    "cs-CZ": "Kontrola odesílatele selhala",
+                    "ar-EG": "فشل التحقق من المرسل",
+                    "zh-CN": "发件人验证未通过",
+                    "zh-TW": "寄件者驗證未通過"
+                  },
+                  "not-verified": {
+                    "en-US": "Sender not proved",
+                    "de-DE": "Absender nicht bestätigt",
+                    "fr-FR": "Expéditeur non vérifié",
+                    "da-DK": "Afsender ikke bekræftet",
+                    "cs-CZ": "Odesílatel neověřen",
+                    "ar-EG": "المرسل غير موثّق",
+                    "zh-CN": "发件人未验证",
+                    "zh-TW": "寄件者未驗證"
+                  },
+                  "different-sender": {
                     "en-US": "Another address",
                     "de-DE": "Andere Adresse",
                     "fr-FR": "Autre adresse",
@@ -6597,7 +6659,7 @@
                     "zh-CN": "其他地址",
                     "zh-TW": "其他地址"
                   },
-                  "cc_reply": {
+                  "from-cc": {
                     "en-US": "From a Cc on this ticket",
                     "de-DE": "Von einem Cc-Empfänger dieses Tickets",
                     "fr-FR": "D’un destinataire en Cc de ce ticket",
@@ -6606,36 +6668,6 @@
                     "ar-EG": "من مستلم نسخة في هذه التذكرة",
                     "zh-CN": "来自此工单的抄送人",
                     "zh-TW": "來自此工單的抄送人"
-                  },
-                  "message_id": {
-                    "en-US": "Same Message-ID, other text",
-                    "de-DE": "Gleiche Message-ID, anderer Text",
-                    "fr-FR": "Même Message-ID, autre texte",
-                    "da-DK": "Samme Message-ID, anden tekst",
-                    "cs-CZ": "Stejné Message-ID, jiný text",
-                    "ar-EG": "نفس Message-ID، بنص مختلف",
-                    "zh-CN": "相同 Message-ID，不同内容",
-                    "zh-TW": "相同 Message-ID，不同內容"
-                  },
-                  "closed_ticket": {
-                    "en-US": "Reply to a closed ticket",
-                    "de-DE": "Antwort auf ein geschlossenes Ticket",
-                    "fr-FR": "Réponse à un ticket fermé",
-                    "da-DK": "Svar på en lukket sag",
-                    "cs-CZ": "Odpověď na uzavřený tiket",
-                    "ar-EG": "رد على تذكرة مغلقة",
-                    "zh-CN": "回复已关闭的工单",
-                    "zh-TW": "回覆已關閉的工單"
-                  },
-                  "trust": {
-                    "en-US": "Sender check failed",
-                    "de-DE": "Absenderprüfung fehlgeschlagen",
-                    "fr-FR": "Échec de la vérification de l’expéditeur",
-                    "da-DK": "Afsendertjek mislykkedes",
-                    "cs-CZ": "Kontrola odesílatele selhala",
-                    "ar-EG": "فشل التحقق من المرسل",
-                    "zh-CN": "发件人验证未通过",
-                    "zh-TW": "寄件者驗證未通過"
                   },
                   "unconfirmed": {
                     "en-US": "Address not confirmed",
@@ -6647,35 +6679,35 @@
                     "zh-CN": "地址未确认",
                     "zh-TW": "地址未確認"
                   },
-                  "spam": {
-                    "en-US": "Looks like spam",
-                    "de-DE": "Sieht nach Spam aus",
-                    "fr-FR": "Ressemble à du spam",
-                    "da-DK": "Ligner spam",
-                    "cs-CZ": "Vypadá jako spam",
-                    "ar-EG": "يبدو بريدًا مزعجًا",
-                    "zh-CN": "疑似垃圾邮件",
-                    "zh-TW": "疑似垃圾郵件"
+                  "closed-unverified": {
+                    "en-US": "Reply to a closed ticket",
+                    "de-DE": "Antwort auf ein geschlossenes Ticket",
+                    "fr-FR": "Réponse à un ticket fermé",
+                    "da-DK": "Svar på en lukket sag",
+                    "cs-CZ": "Odpověď na uzavřený tiket",
+                    "ar-EG": "رد على تذكرة مغلقة",
+                    "zh-CN": "回复已关闭的工单",
+                    "zh-TW": "回覆已關閉的工單"
                   },
-                  "loop": {
-                    "en-US": "Automatic mail",
-                    "de-DE": "Automatische E-Mail",
-                    "fr-FR": "E-mail automatique",
-                    "da-DK": "Automatisk e-mail",
-                    "cs-CZ": "Automatický e-mail",
-                    "ar-EG": "بريد تلقائي",
-                    "zh-CN": "自动邮件",
-                    "zh-TW": "自動郵件"
+                  "same-id-different-text": {
+                    "en-US": "Same Message-ID, other text",
+                    "de-DE": "Gleiche Message-ID, anderer Text",
+                    "fr-FR": "Même Message-ID, autre texte",
+                    "da-DK": "Samme Message-ID, anden tekst",
+                    "cs-CZ": "Stejné Message-ID, jiný text",
+                    "ar-EG": "نفس Message-ID، بنص مختلف",
+                    "zh-CN": "相同 Message-ID，不同内容",
+                    "zh-TW": "相同 Message-ID，不同內容"
                   },
-                  "limit": {
-                    "en-US": "Too many from one sender",
-                    "de-DE": "Zu viele von einem Absender",
-                    "fr-FR": "Trop de messages d’un même expéditeur",
-                    "da-DK": "For mange fra én afsender",
-                    "cs-CZ": "Příliš mnoho od jednoho odesílatele",
-                    "ar-EG": "رسائل كثيرة جدًا من مرسل واحد",
-                    "zh-CN": "同一发件人发送过多",
-                    "zh-TW": "同一寄件者寄送過多"
+                  "too-large": {
+                    "en-US": "Too large to read",
+                    "de-DE": "Zu groß zum Lesen",
+                    "fr-FR": "Trop volumineux pour être lu",
+                    "da-DK": "For stor til at blive læst",
+                    "cs-CZ": "Příliš velká ke čtení",
+                    "ar-EG": "أكبر من أن تُقرأ",
+                    "zh-CN": "太大，无法读取",
+                    "zh-TW": "太大，無法讀取"
                   }
                 }
               }

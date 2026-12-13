@@ -34,7 +34,6 @@
   "Attachment": "附件",
   "Attachments": "附件",
   "Automatic": "自動",
-  "Automatic mail": "自動郵件",
   "Blocked": "已攔截",
   "Bounced": "被退回",
   "Business e-mail": "公司電子郵件",
@@ -140,7 +139,6 @@
   "Line": "內容",
   "Line under the name": "名稱下方的文字",
   "Live chat": "線上聊天",
-  "Looks like spam": "疑似垃圾郵件",
   "Low": "低",
   "Mail held": "郵件已暫扣",
   "Mail released": "郵件已放行",
@@ -306,7 +304,6 @@
   "Times": "次數",
   "Title": "標題",
   "To": "到",
-  "Too many from one sender": "同一寄件者寄送過多",
   "Topic": "問題類型",
   "Topics": "問題類型",
   "Tuesday": "星期二",
@@ -374,5 +371,8 @@
   "Address check": "地址驗證",
   "Waiting to confirm": "等待確認",
   "On the mail": "保留副本",
-  "Waiting for an agent": "等待客服確認"
+  "Waiting for an agent": "等待客服確認",
+  "Ticket number": "工單編號",
+  "Sender not proved": "寄件者未驗證",
+  "Too large to read": "太大，無法讀取"
 }

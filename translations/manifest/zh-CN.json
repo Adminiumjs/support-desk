@@ -34,7 +34,6 @@
   "Attachment": "附件",
   "Attachments": "附件",
   "Automatic": "自动",
-  "Automatic mail": "自动邮件",
   "Blocked": "已拦截",
   "Bounced": "被退回",
   "Business e-mail": "企业邮箱",
@@ -140,7 +139,6 @@
   "Line": "内容",
   "Line under the name": "名称下方的文字",
   "Live chat": "在线聊天",
-  "Looks like spam": "疑似垃圾邮件",
   "Low": "低",
   "Mail held": "邮件已暂扣",
   "Mail released": "邮件已放行",
@@ -306,7 +304,6 @@
   "Times": "次数",
   "Title": "标题",
   "To": "到",
-  "Too many from one sender": "同一发件人发送过多",
   "Topic": "问题类型",
   "Topics": "问题类型",
   "Tuesday": "星期二",
@@ -374,5 +371,8 @@
   "Address check": "地址验证",
   "Waiting to confirm": "等待确认",
   "On the mail": "保留抄送",
-  "Waiting for an agent": "等待客服确认"
+  "Waiting for an agent": "等待客服确认",
+  "Ticket number": "工单编号",
+  "Sender not proved": "发件人未验证",
+  "Too large to read": "太大，无法读取"
 }

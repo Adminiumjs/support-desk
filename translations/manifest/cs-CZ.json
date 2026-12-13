@@ -34,7 +34,6 @@
   "Attachment": "Příloha",
   "Attachments": "Přílohy",
   "Automatic": "Automaticky",
-  "Automatic mail": "Automatický e-mail",
   "Blocked": "Zablokováno",
   "Bounced": "Vráceno",
   "Business e-mail": "Firemní e-mail",
@@ -140,7 +139,6 @@
   "Line": "Řádek",
   "Line under the name": "Řádek pod názvem",
   "Live chat": "Živý chat",
-  "Looks like spam": "Vypadá jako spam",
   "Low": "Nízká",
   "Mail held": "Pošta zadržena",
   "Mail released": "Pošta uvolněna",
@@ -306,7 +304,6 @@
   "Times": "Počet",
   "Title": "Název",
   "To": "Do",
-  "Too many from one sender": "Příliš mnoho od jednoho odesílatele",
   "Topic": "Téma",
   "Topics": "Témata",
   "Tuesday": "Úterý",
@@ -374,5 +371,8 @@
   "Address check": "Ověření adresy",
   "Waiting to confirm": "Čeká na potvrzení",
   "On the mail": "Zůstává v kopii",
-  "Waiting for an agent": "Čeká na pracovníka podpory"
+  "Waiting for an agent": "Čeká na pracovníka podpory",
+  "Ticket number": "Číslo požadavku",
+  "Sender not proved": "Odesílatel neověřen",
+  "Too large to read": "Příliš velká ke čtení"
 }

@@ -34,7 +34,6 @@
   "Attachment": "Attachment",
   "Attachments": "Attachments",
   "Automatic": "Automatic",
-  "Automatic mail": "Automatic mail",
   "Blocked": "Blocked",
   "Bounced": "Bounced",
   "Business e-mail": "Business e-mail",
@@ -140,7 +139,6 @@
   "Line": "Line",
   "Line under the name": "Line under the name",
   "Live chat": "Live chat",
-  "Looks like spam": "Looks like spam",
   "Low": "Low",
   "Mail held": "Mail held",
   "Mail released": "Mail released",
@@ -306,7 +304,6 @@
   "Times": "Times",
   "Title": "Title",
   "To": "To",
-  "Too many from one sender": "Too many from one sender",
   "Topic": "Topic",
   "Topics": "Topics",
   "Tuesday": "Tuesday",
@@ -374,5 +371,8 @@
   "Address check": "Address check",
   "Waiting to confirm": "Waiting to confirm",
   "On the mail": "On the mail",
-  "Waiting for an agent": "Waiting for an agent"
+  "Waiting for an agent": "Waiting for an agent",
+  "Ticket number": "Ticket number",
+  "Sender not proved": "Sender not proved",
+  "Too large to read": "Too large to read"
 }

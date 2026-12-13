@@ -77,6 +77,14 @@ const WEEKDAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;
 const hhmm = (minutes: number) => `${String(Math.floor(minutes / 60) % 24).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
 /** The seeded inbox is Hearth's "Support" inbox: the sample adds only the others. */
 const inbox = (id: string | null | undefined) => (id ? ref(id === "support" ? "inbox" : `inbox:${id}`) : null);
+/** A rule's condition as the desk reads it: a topic, an inbox or a team named by its row's key, never its word. */
+function keyed(condition: Doc): Doc {
+  const field = condition["field"];
+  const one = field === "topic" ? (v: string) => ref(`topic:${v}`) : field === "inbox" ? inbox : field === "team" ? (v: string) => ref(`team:${v}`) : null;
+  const value = condition["value"];
+  if (one === null || value === undefined || value === null) return condition;
+  return { ...condition, value: Array.isArray(value) ? (value as string[]).map(one) : one(value as string) };
+}
 
 /** The moments a ticket reached Solved and Closed, from its history. */
 function moved(code: string, to: string): string | null {
@@ -84,7 +92,8 @@ function moved(code: string, to: string): string | null {
   return events.length === 0 ? null : moment(events[events.length - 1]!["at"] as string);
 }
 
-const HELD_REASON: Record<string, string> = { different_sender: "unknown_sender", cc_reply: "cc_reply", dmarc_fail: "trust", spam: "spam" };
+// A mail that failed the sender check (spam among them) is held for that check.
+const HELD_REASON: Record<string, string> = { different_sender: "different-sender", cc_reply: "from-cc", dmarc_fail: "sender-check", spam: "sender-check" };
 const EVENT_KIND: Record<string, string> = {
   created: "created",
   state: "state",
@@ -185,7 +194,7 @@ export function sampleTables(): SampleTable[] {
           name: r["name"],
           position: r["position"],
           active: r["active"],
-          when_match: r["when"],
+          when_match: (r["when"] as Doc[]).map(keyed),
           then_team_id: then.has("team") ? ref(`team:${then.get("team")!}`) : null,
           then_assignee_id: then.get("assignee") === "next_person" ? null : agent(then.get("assignee")),
           then_spread: then.get("assignee") === "next_person",
@@ -210,6 +219,7 @@ export function sampleTables(): SampleTable[] {
       rows: earlierFirst(tickets).map((t) => ({
         "@label": `ticket:${t["code"] as string}`,
         code: t["code"],
+        code_seq: Number(String(t["code"]).slice(3)),
         subject: t["subject"],
         body: t["body"],
         name: t["name"],

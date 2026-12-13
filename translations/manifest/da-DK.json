@@ -34,7 +34,6 @@
   "Attachment": "Vedhæftet fil",
   "Attachments": "Vedhæftede filer",
   "Automatic": "Automatisk",
-  "Automatic mail": "Automatisk e-mail",
   "Blocked": "Blokeret",
   "Bounced": "Afvist",
   "Business e-mail": "Firmaets e-mail",
@@ -140,7 +139,6 @@
   "Line": "Linje",
   "Line under the name": "Linje under navnet",
   "Live chat": "Livechat",
-  "Looks like spam": "Ligner spam",
   "Low": "Lav",
   "Mail held": "E-mail tilbageholdt",
   "Mail released": "E-mail frigivet",
@@ -306,7 +304,6 @@
   "Times": "Antal gange",
   "Title": "Titel",
   "To": "Til",
-  "Too many from one sender": "For mange fra én afsender",
   "Topic": "Emneområde",
   "Topics": "Emneområder",
   "Tuesday": "Tirsdag",
@@ -374,5 +371,8 @@
   "Address check": "Adressekontrol",
   "Waiting to confirm": "Venter på bekræftelse",
   "On the mail": "Forbliver på cc",
-  "Waiting for an agent": "Venter på en medarbejder"
+  "Waiting for an agent": "Venter på en medarbejder",
+  "Ticket number": "Ticketnummer",
+  "Sender not proved": "Afsender ikke bekræftet",
+  "Too large to read": "For stor til at blive læst"
 }

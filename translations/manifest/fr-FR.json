@@ -34,7 +34,6 @@
   "Attachment": "Pièce jointe",
   "Attachments": "Pièces jointes",
   "Automatic": "Automatique",
-  "Automatic mail": "E-mail automatique",
   "Blocked": "Bloqué",
   "Bounced": "Retourné",
   "Business e-mail": "E-mail professionnel",
@@ -140,7 +139,6 @@
   "Line": "Ligne",
   "Line under the name": "Ligne sous le nom",
   "Live chat": "Chat en direct",
-  "Looks like spam": "Ressemble à du spam",
   "Low": "Basse",
   "Mail held": "E-mail retenu",
   "Mail released": "E-mail libéré",
@@ -306,7 +304,6 @@
   "Times": "Nombre de fois",
   "Title": "Titre",
   "To": "Vers",
-  "Too many from one sender": "Trop de messages d’un même expéditeur",
   "Topic": "Sujet",
   "Topics": "Sujets",
   "Tuesday": "Mardi",
@@ -374,5 +371,8 @@
   "Address check": "Vérification de l’adresse",
   "Waiting to confirm": "En attente de confirmation",
   "On the mail": "Reste en copie",
-  "Waiting for an agent": "En attente d’un agent"
+  "Waiting for an agent": "En attente d’un agent",
+  "Ticket number": "Numéro de ticket",
+  "Sender not proved": "Expéditeur non vérifié",
+  "Too large to read": "Trop volumineux pour être lu"
 }
