@@ -16,8 +16,9 @@
  *    ratings, the service status and each person's saved views.
  *
  * A column that names a person on the staff side (an assignee, an author, who
- * decided) is a PERSON COLUMN (`PERSON_COLUMNS` below). Only the desk's own
- * figures may split by one, and only while the per-person switch is on.
+ * decided) is a PERSON COLUMN. The engine names the desk's own; the app names
+ * the rest in the desk word's `workload` (`DESK_WORKLOAD` below). No figure
+ * splits by one while the desk's per-person switch is off.
  */
 import { at, bool, choice, created, date, fk, id, int, json, mine, named, once, opt, prose, staff, text, type Column, type Table } from "./columns.ts";
 
@@ -66,8 +67,9 @@ const ticketLink = () => fk("ticket_id", "tickets", "Ticket");
 
 /**
  * The desk word: each of the engine's desk tables, by this app's ref. The
- * first thirteen are the setup staff edit; the rest are kept, written by the
- * desk door alone.
+ * first thirteen are the setup staff edit, and the ratings are the customers'
+ * answers the public door writes; the rest are kept, written by the desk door
+ * alone.
  */
 export const DESK_TABLES = {
   agents: "agents",
@@ -83,6 +85,7 @@ export const DESK_TABLES = {
   spans: "hour_spans",
   closures: "closed_days",
   settings: "desk_settings",
+  ratings: "ticket_ratings",
   messages: "ticket_messages",
   notes: "ticket_notes",
   events: "ticket_events",
@@ -98,12 +101,31 @@ export const DESK_TABLES = {
   emails: "customer_emails",
 } as const;
 
+/**
+ * The app's own PERSON COLUMNS: who a row belongs to or names on the staff
+ * side, outside the desk's fixed tables. The engine already names the
+ * ticket's assignee and the authors of its messages, notes, events and
+ * decided held mail. Boards, alerts, the assistant and every other generic
+ * figure refuse to group, filter or count by any of them while
+ * `desk_settings.per_person` is off.
+ */
+export const DESK_WORKLOAD = [
+  { table: "macros", column: "owner_user_id" },
+  { table: "macros", column: "set_assignee_id" },
+  { table: "routing_rules", column: "then_assignee_id" },
+  { table: "kb_articles", column: "author_user_id" },
+  { table: "saved_views", column: "user_id" },
+] as const;
+
+/** The desk word the ticket table carries. */
+export const DESK = { version: 1, tables: DESK_TABLES, workload: DESK_WORKLOAD } as const;
+
 const tickets: Table = {
   ref: "tickets",
   ...named("Ticket", "Tickets"),
   keyField: "code",
   states: { column: "state", initial: "new", moves: MOVES },
-  desk: { version: 1, tables: DESK_TABLES },
+  desk: DESK,
   // An agent reaches the tickets of the teams they are on, and any ticket handed to them.
   belongs: [
     { column: "assignee_id", person: "user_id" },
@@ -295,7 +317,7 @@ const ticketClocks: Table = {
     fk("topic_id", "topics", "Topic", opt),
     choice("name", "Clock", { first: "First reply", next: "Next reply", resolution: "Resolution" }),
     int("round", "Round"),
-    choice("basis", "Counted in", { working: "Working minutes", calendar: "Calendar minutes" }),
+    choice("basis", "Counted in", { business: "Working minutes", calendar: "Calendar minutes" }),
     int("target_min", "Target, minutes"),
     int("used_min", "Used, minutes", { default: 0 }),
     at("started_at", "Started"),
@@ -747,26 +769,6 @@ export const TABLES: Table[] = [
   incidents,
   incidentUpdates,
   savedViews,
-];
-
-/**
- * The person columns: who a row is assigned to, written by or decided by on
- * the staff side. Boards, alerts, the assistant and any generic figure must
- * refuse to group, filter or count by them; the desk's own figures split by
- * one only while `desk_settings.per_person` is on. The engine has no word for
- * this mark yet, so it is listed here, and a test holds the list to the tables.
- */
-export const PERSON_COLUMNS: readonly (readonly [table: string, column: string])[] = [
-  ["tickets", "assignee_id"],
-  ["ticket_messages", "author_id"],
-  ["ticket_notes", "author_id"],
-  ["ticket_events", "by_user_id"],
-  ["held_mail", "decided_by"],
-  ["macros", "owner_user_id"],
-  ["macros", "set_assignee_id"],
-  ["routing_rules", "then_assignee_id"],
-  ["kb_articles", "author_user_id"],
-  ["saved_views", "user_id"],
 ];
 
 /** The ticket tables a team's reach is declared on: one test per table reads them as an agent of the other team. */

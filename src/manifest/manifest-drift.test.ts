@@ -15,7 +15,8 @@ import { describe, expect, it } from "vitest";
 import { buildManifest, manifestText } from "./build.ts";
 import { LOCALES, unusedWords } from "./labels.ts";
 import { ROLES } from "./roles.ts";
-import { DESK_TABLES, PERSON_COLUMNS, TABLES, TEAM_REACH_TABLES } from "./tables.ts";
+import { DESK_TICKET_WORKLOAD, DESK_WORKLOAD as FIXED_WORKLOAD } from "../testing/manifest/desk-shape.ts";
+import { DESK, DESK_TABLES, DESK_WORKLOAD, TABLES, TEAM_REACH_TABLES } from "./tables.ts";
 
 const FILE = join(__dirname, "..", "..", "manifest.json");
 
@@ -58,21 +59,25 @@ describe("every word a person reads is in all eight languages", () => {
 });
 
 describe("the desk's lists name what is there", () => {
-  it("maps every one of the desk's 26 keys to a table of this app", () => {
-    expect(Object.keys(DESK_TABLES)).toHaveLength(26);
+  it("maps every one of the desk's 27 keys to a table of this app", () => {
+    expect(Object.keys(DESK_TABLES)).toHaveLength(27);
     for (const [key, ref] of Object.entries(DESK_TABLES)) expect(table(ref), key).toBeDefined();
-    expect(table("tickets")!["desk"]).toEqual({ version: 1, tables: DESK_TABLES });
+    expect(table("tickets")!["desk"]).toEqual(DESK);
   });
 
-  it("marks only columns that hold a member of staff: their account, or their agent row", () => {
-    for (const [ref, column] of PERSON_COLUMNS) {
-      const mark = `${ref}.${column}`;
-      const found = table(ref)?.columns.find((c) => c.ref === column);
-      expect(found, mark).toBeDefined();
-      const account = (found!["rules"] as Json | undefined)?.["staff"] === true;
-      const agent = found!["references"] === "agents";
-      expect(account || agent, mark).toBe(true);
-    }
+  it("names every column that holds a member of staff as a person column, the desk's own or the app's", () => {
+    // Who a staff member is, and which teams they are on: neither says whose work a row is.
+    const notWork = new Set(["agents.user_id", "team_members.agent_id"]);
+    const fixed = [
+      ...DESK_TICKET_WORKLOAD.map((column) => `tickets.${column}`),
+      ...Object.entries(FIXED_WORKLOAD).flatMap(([key, columns]) => (columns ?? []).map((column) => `${DESK_TABLES[key as keyof typeof DESK_TABLES]}.${column}`)),
+    ];
+    const named = DESK_WORKLOAD.map((one) => `${one.table}.${one.column}`);
+    const holdsStaff = manifest.requiredSchema.tables.flatMap((t) =>
+      t.columns.filter((c) => (c["rules"] as Json | undefined)?.["staff"] === true || c["references"] === "agents").map((c) => `${t.ref}.${c.ref}`),
+    );
+    expect([...fixed, ...named, ...notWork].sort()).toEqual([...holdsStaff].sort());
+    expect(named.filter((one) => fixed.includes(one))).toEqual([]);
   });
 
   it("keeps an agent to their team's rows on every table read through a ticket", () => {

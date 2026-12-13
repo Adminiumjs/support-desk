@@ -2713,6 +2713,7 @@
             "spans": "hour_spans",
             "closures": "closed_days",
             "settings": "desk_settings",
+            "ratings": "ticket_ratings",
             "messages": "ticket_messages",
             "notes": "ticket_notes",
             "events": "ticket_events",
@@ -2726,7 +2727,29 @@
             "held": "held_mail",
             "customers": "customers",
             "emails": "customer_emails"
-          }
+          },
+          "workload": [
+            {
+              "table": "macros",
+              "column": "owner_user_id"
+            },
+            {
+              "table": "macros",
+              "column": "set_assignee_id"
+            },
+            {
+              "table": "routing_rules",
+              "column": "then_assignee_id"
+            },
+            {
+              "table": "kb_articles",
+              "column": "author_user_id"
+            },
+            {
+              "table": "saved_views",
+              "column": "user_id"
+            }
+          ]
         },
         "belongs": [
           {
@@ -5941,7 +5964,7 @@
             "ref": "basis",
             "type": "enum",
             "enum": [
-              "working",
+              "business",
               "calendar"
             ],
             "label": {
@@ -5957,7 +5980,7 @@
             "rules": {
               "enumLabels": {
                 "labels": {
-                  "working": {
+                  "business": {
                     "en-US": "Working minutes",
                     "de-DE": "Arbeitsminuten",
                     "fr-FR": "Minutes ouvrées",
