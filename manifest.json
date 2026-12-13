@@ -4536,6 +4536,73 @@
             }
           },
           {
+            "ref": "then_state",
+            "type": "enum",
+            "enum": [
+              "open",
+              "waiting",
+              "on_hold",
+              "solved"
+            ],
+            "label": {
+              "en-US": "Then set the state to",
+              "de-DE": "Dann den Status setzen auf",
+              "fr-FR": "Puis définir le statut sur",
+              "da-DK": "Sæt derefter status til",
+              "cs-CZ": "Pak nastavit stav na",
+              "ar-EG": "ثم ضبط الحالة على",
+              "zh-CN": "然后将状态设为",
+              "zh-TW": "然後將狀態設為"
+            },
+            "nullable": true,
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "open": {
+                    "en-US": "Open",
+                    "de-DE": "Offen",
+                    "fr-FR": "Ouvert",
+                    "da-DK": "Åben",
+                    "cs-CZ": "Otevřeno",
+                    "ar-EG": "مفتوح",
+                    "zh-CN": "已开启",
+                    "zh-TW": "已開啟"
+                  },
+                  "waiting": {
+                    "en-US": "Waiting on customer",
+                    "de-DE": "Wartet auf Kunden",
+                    "fr-FR": "En attente du client",
+                    "da-DK": "Venter på kunden",
+                    "cs-CZ": "Čeká na zákazníka",
+                    "ar-EG": "بانتظار العميل",
+                    "zh-CN": "等待客户回复",
+                    "zh-TW": "等待客戶回覆"
+                  },
+                  "on_hold": {
+                    "en-US": "On hold",
+                    "de-DE": "Zurückgestellt",
+                    "fr-FR": "En pause",
+                    "da-DK": "På hold",
+                    "cs-CZ": "Pozastaveno",
+                    "ar-EG": "معلّق",
+                    "zh-CN": "暂停",
+                    "zh-TW": "暫停"
+                  },
+                  "solved": {
+                    "en-US": "Solved",
+                    "de-DE": "Gelöst",
+                    "fr-FR": "Résolu",
+                    "da-DK": "Løst",
+                    "cs-CZ": "Vyřešeno",
+                    "ar-EG": "تم الحل",
+                    "zh-CN": "已解决",
+                    "zh-TW": "已解決"
+                  }
+                }
+              }
+            }
+          },
+          {
             "ref": "sender_trust",
             "type": "enum",
             "enum": [
@@ -10024,6 +10091,7 @@
         "table:@status_components:read",
         "table:@incidents:read",
         "table:@incident_updates:read",
+        "page:@live-chat:view",
         "table:@macros:read",
         "table:@macros:create",
         "table:@macros:update",
@@ -10175,7 +10243,38 @@
             }
           }
         }
-      }
+      },
+      "tables": [
+        {
+          "addOn": "live-chat",
+          "table": "conversations",
+          "actions": [
+            "read",
+            "update"
+          ]
+        },
+        {
+          "addOn": "live-chat",
+          "table": "messages",
+          "actions": [
+            "read"
+          ]
+        },
+        {
+          "addOn": "live-chat",
+          "table": "answers",
+          "actions": [
+            "read"
+          ]
+        },
+        {
+          "addOn": "live-chat",
+          "table": "chat_settings",
+          "actions": [
+            "read"
+          ]
+        }
+      ]
     },
     {
       "key": "lead",
@@ -10233,6 +10332,7 @@
         "table:@status_components:read",
         "table:@incidents:read",
         "table:@incident_updates:read",
+        "page:@live-chat:view",
         "table:@macros:read",
         "table:@macros:create",
         "table:@macros:update",
@@ -10392,7 +10492,38 @@
             }
           }
         }
-      }
+      },
+      "tables": [
+        {
+          "addOn": "live-chat",
+          "table": "conversations",
+          "actions": [
+            "read",
+            "update"
+          ]
+        },
+        {
+          "addOn": "live-chat",
+          "table": "messages",
+          "actions": [
+            "read"
+          ]
+        },
+        {
+          "addOn": "live-chat",
+          "table": "answers",
+          "actions": [
+            "read"
+          ]
+        },
+        {
+          "addOn": "live-chat",
+          "table": "chat_settings",
+          "actions": [
+            "read"
+          ]
+        }
+      ]
     },
     {
       "key": "knowledge",

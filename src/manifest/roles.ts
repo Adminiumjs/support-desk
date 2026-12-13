@@ -3,7 +3,9 @@
  *
  *   agent             their teams' tickets and any handed to them: reply,
  *                     note, take (through the desk door), their own saved
- *                     replies, the customers and the help centre, read.
+ *                     replies, the customers and the help centre, read;
+ *                     with Live chat, its page: answer, take and hand a chat,
+ *                     and make one a ticket (the desk door decides that).
  *   lead              also: hand tickets to anyone, merge, release held mail,
  *                     the shared saved replies, their teams' reports.
  *   knowledge         the help centre's articles and categories, nothing else.
@@ -50,8 +52,21 @@ const pageGrants = (...pages: string[]) => pages.map((page) => `page:@${page}:vi
 
 const role = (key: string, name: string, permissions: string[], more: Record<string, unknown> = {}) => ({ key, name, names: titles(name), screensOnly: true, permissions: ["app:@:staff", ...permissions], ...more });
 
+/**
+ * Live chat's page and the hold on its tables an agent answers chats with. A chat becomes a ticket through the desk
+ * door, which checks the person is an active agent: the role holds no write on the ticket for it.
+ */
+const CHAT_PAGE = ["page:@live-chat:view"];
+const CHAT_TABLES = [
+  { addOn: "live-chat", table: "conversations", actions: ["read", "update"] },
+  { addOn: "live-chat", table: "messages", actions: ["read"] },
+  { addOn: "live-chat", table: "answers", actions: ["read"] },
+  { addOn: "live-chat", table: "chat_settings", actions: ["read"] },
+];
+
 const AGENT_GRANTS = [
   ...reads(...TEAM_REACH_TABLES, ...CUSTOMER, ...SETUP, ...KB, ...STATUS),
+  ...CHAT_PAGE,
   // Saved replies: the shared ones read, their own written (the desk's "macros" right writes the shared ones).
   ...grant("macros", "read", "create", "update", "delete"),
   ...grant("saved_views", "read", "create", "update", "delete"),
@@ -64,9 +79,10 @@ const agentLimits = {
 };
 
 export const ROLES = [
-  role("agent", "Agent", AGENT_GRANTS, { limits: agentLimits }),
+  role("agent", "Agent", AGENT_GRANTS, { limits: agentLimits, tables: CHAT_TABLES }),
   role("lead", "Team lead", [...AGENT_GRANTS, ...desk("assign", "merge", "release", "macros", "reports"), ...reads("held_mail", "ticket_merge_moves")], {
     limits: { ...agentLimits },
+    tables: CHAT_TABLES,
   }),
   role("knowledge", "Knowledge editor", [...edits(...KB), ...reads("products"), ...grant("kb_misses", "read")]),
   role(
