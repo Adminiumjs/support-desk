@@ -46,7 +46,6 @@ import {
   BadgeCheck,
   Check,
   Link,
-  MailX,
   UserX,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, type ReactNode } from "react";
@@ -445,7 +444,7 @@ function Banners({ view }: { view: TicketView }): ReactNode {
     b.push({ key: "follows", tone: "neutral", icon: <CornerDownRight size={17} aria-hidden className="flip" />, title: t("followsOn", { code: of }), text: t("followsOnText"), actions: [{ label: t("openTicket", { code: of }), on: open(of) }] });
   }
   const privacy = view.clocks.find((c) => c.basis === "calendar" && c.dueAt !== null);
-  if (privacy !== undefined) b.push({ key: "dp", tone: "warn", icon: <Shield size={17} aria-hidden />, title: t("dpTitle"), text: t("dpDue", { when: i18n.day(privacy.dueAt) }) });
+  if (privacy !== undefined) b.push({ key: "dp", tone: "warn", icon: <Shield size={17} aria-hidden />, title: t("dpTitle"), text: t("dpDue", { when: whenOf(i18n, privacy.dueAt!) }) });
   for (const p of view.people) {
     const name = p.name ?? p.address;
     b.push({ key: `cc-${p.id}`, tone: "neutral", icon: <Users size={17} aria-hidden />, title: p.state === "pending" ? t("ccPending", { name }) : t("ccLine", { name, when: i18n.day(p.addedAt) }), text: t("ccText") });
@@ -517,7 +516,7 @@ function eventLine(e: TicketEvent, i18n: DeskI18n, name: (id: string | null) => 
       if (to === null || to === undefined) return { text: t("evUnassign", { who }), icon: <UserX size={13} aria-hidden /> };
       return { text: e.byAgentId === null ? t("evAssignAuto", { to: name(x(to)) }) : t("evAssign", { who, to: name(x(to)) }), icon: <UserCheck size={13} aria-hidden /> };
     case "state":
-      return { text: e.byAgentId === null ? t("evStateAuto", { to: st(e.to) }) : t("evState", { who, to: st(e.to) }), icon: <CircleDot size={13} aria-hidden /> };
+      return { text: e.byCustomer ? t("evStateCust", { to: st(e.to) }) : e.byAgentId === null ? t("evStateAuto", { to: st(e.to) }) : t("evState", { who, to: st(e.to) }), icon: <CircleDot size={13} aria-hidden /> };
     case "priority":
       return { text: t("evPriority", { who, to: typeof to === "string" ? t(`pr_${to}` as DeskKey) : "" }), icon: <CircleDot size={13} aria-hidden /> };
     case "team":
@@ -539,7 +538,8 @@ function eventLine(e: TicketEvent, i18n: DeskI18n, name: (id: string | null) => 
     case "released":
       return { text: t("evReleased", { who }), icon: <MailOpen size={13} aria-hidden /> };
     case "bounced":
-      return { text: t("evBounced"), icon: <MailX size={13} aria-hidden /> };
+      // The message's own mail line says it bounced, and why.
+      return null;
     case "confirmed":
       return { text: t("evConfirmed"), icon: <BadgeCheck size={13} aria-hidden /> };
     case "link":
@@ -561,7 +561,8 @@ function Timeline({ view }: { view: TicketView }): ReactNode {
   const i18n = useDeskI18n();
   const { t } = i18n;
   const setup = useDesk((s) => s.setup);
-  const name = (id: string | null) => (id === null ? t("theDesk") : (setup?.agents.find((a) => a.id === id)?.name ?? t("someone")));
+  // History lines name people by their first name, as the comp does.
+  const name = (id: string | null) => (id === null ? t("theDesk") : firstOf(setup?.agents.find((a) => a.id === id)?.name ?? t("someone"), i18n));
   const team = (id: unknown) => (typeof id === "string" ? (setup?.teams.find((x) => x.id === id)?.name ?? id) : t("noTeam"));
   const items = useMemo(() => {
     const out: Item[] = [];
@@ -570,8 +571,22 @@ function Timeline({ view }: { view: TicketView }): ReactNode {
       else out.push({ kind: "msg", key: `m-${m.id}`, at: m.createdAt, m });
     }
     for (const n of view.notes) out.push({ kind: "note", key: `n-${n.id}`, at: n.createdAt, authorId: n.authorId, body: n.body });
+    // A ticket a chat made has no messages of its own: its chat's lines are its conversation, read-only.
+    if (view.ticket.source === "chat") {
+      for (const line of view.chat) {
+        if (line.side === "system") {
+          out.push({ kind: "sys", key: `c-${line.id}`, at: line.at, icon: <MessagesSquare size={13} aria-hidden />, text: line.body });
+          continue;
+        }
+        const m: TicketMessage = { id: `chat-${line.id}`, side: line.side === "visitor" ? "customer" : "agent", authorId: line.side === "agent" ? view.ticket.assigneeId : null, body: line.body, fullText: null, source: "chat", delivery: null, thenState: null, createdAt: line.at, mergedFrom: null, files: [] };
+        out.push({ kind: "msg", key: `c-${line.id}`, at: line.at, m });
+      }
+    }
+    // The history names no customer; a state change nobody made, within a minute of a customer's message, was that message's doing.
+    const customerAt = view.messages.filter((m) => m.side === "customer").map((m) => Date.parse(m.createdAt));
+    const byCustomer = (e: TicketEvent) => e.kind === "state" && e.byAgentId === null && customerAt.some((at) => Math.abs(Date.parse(e.at) - at) < 60_000);
     for (const e of view.events) {
-      const line = eventLine(e, i18n, name, team);
+      const line = eventLine(byCustomer(e) ? { ...e, byCustomer: true } : e, i18n, name, team);
       if (line !== null) out.push({ kind: "sys", key: `e-${e.id}`, at: e.at, icon: line.icon, text: line.text });
     }
     return out.map((x, i) => ({ x, i })).sort((a, b) => a.x.at.localeCompare(b.x.at) || a.i - b.i).map(({ x }) => x);
@@ -655,7 +670,7 @@ function MessageItem({ view, m }: { view: TicketView; m: TicketMessage }): React
   const rebuilt = open && !(m.fullText !== null && m.fullText !== m.body);
   return (
     <div className="tk-item">
-      {split !== null && isCustomer && (
+      {split !== null && isCustomer && !m.id.startsWith("chat-") && (
         <label className="tk-split-tick">
           <input type="checkbox" checked={split.includes(m.id)} onChange={() => tickSplit(m.id)} aria-label={`${t("tickToSplit")}: ${whenOf(i18n, m.createdAt)}`} />
         </label>
@@ -1192,7 +1207,7 @@ function ClockCard({ c }: { c: ClockRead }): ReactNode {
     );
   const due = c.dueAt === null ? "" : i18n.stamp(c.dueAt);
   const live = c.state === "ok" || c.state === "at_risk";
-  const chip = calendar && live && c.dueAt !== null ? t("chipDue", { date: i18n.day(c.dueAt) }) : t(`cs_${c.state}` as DeskKey);
+  const chip = t(`cs_${c.state}` as DeskKey);
   const reason =
     calendar && live && c.dueAt !== null
       ? t("why_privacy", { date: i18n.day(c.dueAt) })
