@@ -209,6 +209,7 @@
   "evCreatedBy": "{who} hat dieses Ticket erstellt.",
   "evAssignAuto": "Durch eine Weiterleitungsregel an {to} zugewiesen.",
   "evAssign": "{who} hat es an {to} zugewiesen.",
+  "evTook": "{who} hat es übernommen.",
   "evUnassign": "{who} hat die Zuständigkeit entfernt.",
   "evStateCust": "Die Antwort der Kundschaft hat den Status auf „{to}“ gesetzt.",
   "evStateAuto": "Der Status wurde automatisch auf „{to}“ gesetzt.",

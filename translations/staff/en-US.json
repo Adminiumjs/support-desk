@@ -209,6 +209,7 @@
   "evCreatedBy": "{who} created this ticket.",
   "evAssignAuto": "Assigned to {to} by a routing rule.",
   "evAssign": "{who} assigned this to {to}.",
+  "evTook": "{who} took this.",
   "evUnassign": "{who} removed the assignee.",
   "evStateCust": "The customer’s reply set the state to {to}.",
   "evStateAuto": "The state was set to {to} automatically.",

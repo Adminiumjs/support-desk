@@ -209,6 +209,7 @@
   "evCreatedBy": "أنشأ {who} هذه التذكرة.",
   "evAssignAuto": "أُسندت إلى {to} بقاعدة توجيه.",
   "evAssign": "أسندها {who} إلى {to}.",
+  "evTook": "تولّاها {who}.",
   "evUnassign": "أزال {who} المسؤول.",
   "evStateCust": "غيّر رد العميل الحالة إلى: {to}.",
   "evStateAuto": "تغيّرت الحالة تلقائيًا إلى: {to}.",

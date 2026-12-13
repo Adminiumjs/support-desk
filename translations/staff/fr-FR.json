@@ -209,6 +209,7 @@
   "evCreatedBy": "{who} a créé ce ticket.",
   "evAssignAuto": "Attribué à {to} par une règle de routage.",
   "evAssign": "{who} a attribué ce ticket à {to}.",
+  "evTook": "{who} a pris ce ticket.",
   "evUnassign": "{who} a retiré la personne attribuée.",
   "evStateCust": "La réponse du client a passé l’état à {to}.",
   "evStateAuto": "L’état est passé à {to} automatiquement.",

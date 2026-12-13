@@ -209,6 +209,7 @@
   "evCreatedBy": "{who} 建立了此工單。",
   "evAssignAuto": "由路由規則指派給 {to}。",
   "evAssign": "{who} 將此工單指派給 {to}。",
+  "evTook": "{who} 接手了此工單。",
   "evUnassign": "{who} 取消了指派。",
   "evStateCust": "客戶的回覆將狀態設為 {to}。",
   "evStateAuto": "狀態已自動設為 {to}。",

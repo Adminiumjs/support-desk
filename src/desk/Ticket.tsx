@@ -516,7 +516,7 @@ function eventLine(e: TicketEvent, i18n: DeskI18n, name: (id: string | null) => 
       return { text: e.byAgentId !== null ? t("evCreatedBy", { who }) : t("evCreated"), icon: <Plus size={13} aria-hidden /> };
     case "assigned":
       if (to === null || to === undefined) return { text: t("evUnassign", { who }), icon: <UserX size={13} aria-hidden /> };
-      return { text: e.byAgentId === null ? t("evAssignAuto", { to: name(x(to)) }) : t("evAssign", { who, to: name(x(to)) }), icon: <UserCheck size={13} aria-hidden /> };
+      return { text: e.byAgentId === null ? t("evAssignAuto", { to: name(x(to)) }) : x(to) === e.byAgentId ? t("evTook", { who }) : t("evAssign", { who, to: name(x(to)) }), icon: <UserCheck size={13} aria-hidden /> };
     case "state":
       return { text: e.byCustomer ? t("evStateCust", { to: st(e.to) }) : e.byAgentId === null ? t("evStateAuto", { to: st(e.to) }) : t("evState", { who, to: st(e.to) }), icon: <CircleDot size={13} aria-hidden /> };
     case "priority":

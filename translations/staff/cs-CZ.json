@@ -209,6 +209,7 @@
   "evCreatedBy": "{who} vytvořil(a) tento tiket.",
   "evAssignAuto": "Přiřazeno: {to}, podle pravidla směrování.",
   "evAssign": "{who} přiřadil(a) tiket: {to}.",
+  "evTook": "{who} si tiket převzal(a).",
   "evUnassign": "{who} zrušil(a) přiřazení.",
   "evStateCust": "Odpověď zákazníka nastavila stav na {to}.",
   "evStateAuto": "Stav byl automaticky nastaven na {to}.",

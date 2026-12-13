@@ -209,6 +209,7 @@
   "evCreatedBy": "{who} oprettede denne sag.",
   "evAssignAuto": "Tildelt {to} af en fordelingsregel.",
   "evAssign": "{who} tildelte sagen til {to}.",
+  "evTook": "{who} tog sagen.",
   "evUnassign": "{who} fjernede den tildelte.",
   "evStateCust": "Kundens svar satte status til {to}.",
   "evStateAuto": "Status blev sat til {to} automatisk.",

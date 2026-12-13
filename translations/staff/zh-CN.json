@@ -209,6 +209,7 @@
   "evCreatedBy": "{who} 创建了此工单。",
   "evAssignAuto": "由路由规则分配给 {to}。",
   "evAssign": "{who} 将此工单分配给 {to}。",
+  "evTook": "{who} 接手了此工单。",
   "evUnassign": "{who} 取消了分配。",
   "evStateCust": "客户的回复将状态设为 {to}。",
   "evStateAuto": "状态已自动设为 {to}。",
