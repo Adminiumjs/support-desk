@@ -292,8 +292,11 @@ describe.skipIf(why !== null)(`a business's own skin on a built Adminium${why ==
           // The owner's legal texts, written in Studio and drawn by the help centre on a rules screen (only the
           // header and the footer the skin's); the band after the footer, outside every slot, linking each page written.
           const on = `?connectionId=${encodeURIComponent(db["fern"]!)}`;
+          // The legal notice is written in German (Studio's "Written in"); an Adminium that keeps no language answers none.
+          let languageKept = false;
           for (const [kind, body] of Object.entries({ legal_notice: "## Who runs this help centre\nFernlight Repairs Ltd.", privacy: "## What we keep\nYour name and your requests." })) {
-            ok(await staff.put(`/api/v1/legal/apps/helpdesk/drafts/${kind}${on}`, { body }));
+            const saved = ok(await staff.put(`/api/v1/legal/apps/helpdesk/drafts/${kind}${on}`, { body, ...(kind === "legal_notice" ? { language: "de-DE" } : {}) })) as { data?: { language?: unknown } };
+            if (kind === "legal_notice") languageKept = saved.data?.language === "de-DE";
           }
           ok(await staff.put(`/api/v1/legal/apps/helpdesk/identity${on}`, { name: "Fernlight Repairs Ltd", email: "help@fernlight.example" }));
           ok(await staff.post(`/api/v1/legal/apps/helpdesk/publish${on}`, {}));
@@ -302,6 +305,14 @@ describe.skipIf(why !== null)(`a business's own skin on a built Adminium${why ==
           expect(await page.locator("main#main h1").textContent()).toBe("Legal notice");
           expect(await face("main#main article p")).toContain("Manrope");
           await page.waitForSelector('[data-legal="business"]', { timeout: 20_000 }).catch(explain);
+          // A run against an Adminium known to keep the language says so, so a silent skip can't pass it.
+          if (process.env["CONTRACT_EXPECT_LEGAL_LANGUAGE"] === "1") expect(languageKept).toBe(true);
+          if (languageKept) {
+            // The text is marked up as German, and an English reader is told so before it, in the help centre's words.
+            expect(await page.getAttribute('article[data-legal="legal_notice"]', "lang")).toBe("de-DE");
+            expect(await page.locator('[data-legal="language-note"]').textContent()).toBe("The business wrote this text in German, and it shows here as written.");
+            expect(await page.locator('[data-legal="language"]').textContent()).toBe("Deutsch · German");
+          } else expect(await page.locator('[data-legal="language-note"]').count()).toBe(0);
           const band = page.locator("[data-kit-band]");
           await band.waitFor({ timeout: 30_000 }).catch(explain);
           expect(await band.evaluate((el) => el.closest("[data-kit-slot], [data-slot]") === null)).toBe(true);
