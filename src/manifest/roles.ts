@@ -59,7 +59,7 @@ const AGENT_GRANTS = [
 
 const agentLimits = {
   ...teamRead,
-  macros: { rows: { read: [{ reach: "own" }, { reach: "all", while: { column: "scope", in: ["shared"] } }], update: OWN, delete: OWN }, creatable: ["name", "body", "scope", "owner_user_id", "set_state", "set_priority", "set_assignee_id", "add_tag_id", "active"], creatableValues: { scope: ["personal"] }, writable: ["name", "body", "set_state", "set_priority", "set_assignee_id", "add_tag_id", "active"] },
+  macros: { rows: { read: [{ reach: "own" }, { reach: "all", while: { column: "scope", in: ["shared"] } }], update: OWN, delete: OWN }, creatable: ["name", "body", "scope", "owner_user_id", "set_state", "set_priority", "set_assignee_id", "set_team_id", "add_tag_id", "active"], creatableValues: { scope: ["personal"] }, writable: ["name", "body", "set_state", "set_priority", "set_assignee_id", "set_team_id", "add_tag_id", "active"] },
   saved_views: ownRows,
 };
 
@@ -78,7 +78,7 @@ export const ROLES = [
       ...grant("macros", "read", "create", "update", "delete"),
       ...grant("saved_views", "read", "create", "update", "delete"),
       ...desk("assign", "merge", "release", "macros", "reports", "settings"),
-      ...pageGrants("hd-overview"),
+      ...pageGrants("hd-overview", "hd-products"),
     ],
     {
       limits: { saved_views: ownRows },

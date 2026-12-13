@@ -1,13 +1,13 @@
 /**
- * `npm run sample`: write the sample file from its one source (`src/sample/foundry.ts`).
+ * `npm run sample`: write the sample file from its one source (`src/sample/hearth.ts`).
  * `src/sample/sample-bundle.test.ts` fails when the file and the source disagree.
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { sampleBundle } from "../src/sample/foundry.ts";
+import { sampleBundle } from "../src/sample/hearth.ts";
 
-export const SAMPLE_FILE = join(import.meta.dirname, "..", "seeds", "hr.sample.json");
+export const SAMPLE_FILE = join(import.meta.dirname, "..", "seeds", "helpdesk.sample.json");
 export const sampleText = (): string => `${JSON.stringify(sampleBundle())}\n`;
 
 if (process.env["VITEST"] === undefined) {

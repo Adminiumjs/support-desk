@@ -35,14 +35,11 @@ const FILE = ["id", "ticket_id", "message_id", "file_id", "name", "type", "size"
 /** The public thread only: an automatic mail's copy and a message not sent stay off the customer's page. */
 const THREAD = [{ column: "side", op: "in", value: ["customer", "agent"] }];
 
-/** The customer's side of one ticket, on a key whose identity is that ticket's own row or its customer. */
-const threadEntries = (key?: string) => {
-  const on = key === undefined ? { level: "verified" } : { key };
-  return [
-    { table: "ticket_messages", methods: ["GET"], select: MESSAGE, filters: THREAD, visibleWith: { table: "tickets", via: "ticket_id" }, ...on },
-    { table: "ticket_files", methods: ["GET"], select: FILE, files: ["file_id"], visibleWith: { table: "tickets", via: "ticket_id" }, ...on },
-  ];
-};
+/** The customer's side of one ticket: read with it, by a customer who proved their mailbox. */
+const THREAD_ENTRIES = [
+  { table: "ticket_messages", methods: ["GET"], select: MESSAGE, filters: THREAD, visibleWith: { table: "tickets", via: "ticket_id" }, level: "verified" },
+  { table: "ticket_files", methods: ["GET"], select: FILE, files: ["file_id"], visibleWith: { table: "tickets", via: "ticket_id" }, level: "verified" },
+];
 
 export const PUBLIC_KEYS = {
   // A personal link opens one request: its key reads nothing but that row and its thread.
@@ -94,7 +91,7 @@ export const PUBLIC_ACCESS = [
     claimedBy: { table: "customers", column: "customer_id" },
     level: "verified",
   },
-  ...threadEntries(),
+  ...THREAD_ENTRIES,
 
   // ── one request, by its personal link ────────────────────────────────────
   {
@@ -105,5 +102,6 @@ export const PUBLIC_ACCESS = [
     filters: [{ column: "portal_open", op: "eq", value: true }],
     claim: { by: "token", column: "link_code", expires: "link_expires_at", stopped: "link_stopped" },
   },
-  ...threadEntries("ticket"),
+  // Its thread is not read here yet: the server shows a message's words only to a reader who proved their
+  // mailbox, and a row opened by its own long code does not yet lend that to the rows read with it.
 ];

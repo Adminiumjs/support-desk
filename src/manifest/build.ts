@@ -8,6 +8,7 @@
  * once. The file itself is checked in, and `manifest-drift.test.ts` fails when
  * it and the modules disagree (`npm run manifest` re-writes it).
  */
+import { SAMPLE_PEOPLE } from "../sample/hearth.ts";
 import { ADD_ONS } from "./add-ons.ts";
 import { untranslated } from "./labels.ts";
 import { NAV_GROUPS, pages } from "./pages.ts";
@@ -100,7 +101,7 @@ export function buildManifest(): Record<string, unknown> {
     publicAccess: PUBLIC_ACCESS,
     people: PEOPLE,
     legal: LEGAL,
-    sampleData: { file: "seeds/helpdesk.sample.json" },
+    sampleData: { file: "seeds/helpdesk.sample.json", people: SAMPLE_PEOPLE },
   };
 }
 

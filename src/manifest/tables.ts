@@ -221,6 +221,9 @@ const ticketEvents: Table = {
       clock: "Target clock",
       link: "Personal link",
       erased: "Erased",
+      chat: "Chat linked",
+      transcript: "Chat copied",
+      rating: "Rating asked",
     }),
     staff("by_user_id", "By"),
     choice("from_state", "From", STATE_WORDS, opt),
@@ -235,7 +238,7 @@ const ticketPeople: Table = {
   ...named("Cc", "Cc's"),
   belongs: OFF_A_TICKET,
   unique: [["ticket_id", "address_key"]],
-  columns: [id, ticketLink(), mine(text("address", 254, "Address")), text("address_key", 64, "Address key"), mine(text("name", 120, "Name", opt)), at("added_at", "Added"), mergedFrom()],
+  columns: [id, ticketLink(), mine(text("address", 254, "Address")), text("address_key", 64, "Address key", opt), mine(text("name", 120, "Name", opt)), at("added_at", "Added"), mergedFrom()],
 };
 
 const fileColumns = (): Column[] => [
@@ -338,7 +341,7 @@ const heldMail: Table = {
       limit: "Too many from one sender",
     }),
     mine(text("address", 254, "From")),
-    text("address_key", 64, "Address key"),
+    text("address_key", 64, "Address key", opt),
     mine(text("subject", 998, "Subject", opt)),
     mine(prose("body", "Message", opt)),
     choice("sender_trust", "Sender check", { pass: "Passed", unknown: "Unknown", fail: "Failed" }, opt),
@@ -361,6 +364,8 @@ const customers: Table = {
     // A language tag: the server's languages are open, so it is no fixed list.
     text("language", 35, "Language", { default: "en-US" }),
     created("Since"),
+    // Set when the customer's data is erased: the row stays, so a ticket's history still reads, with nothing of them in it.
+    at("erased_at", "Erased", opt),
   ],
 };
 
@@ -371,7 +376,8 @@ const customerEmails: Table = {
     id,
     fk("customer_id", "customers", "Customer"),
     mine(text("address", 254, "Address")),
-    once(text("address_key", 64, "Address key")),
+    // A keyed hash of the address, made by the server with the install's own key: the desk door fills it.
+    once(text("address_key", 64, "Address key", opt)),
     choice("state", "State", { unverified: "Not confirmed", confirmed: "Confirmed" }, { default: "unverified", tones: { unverified: "warn", confirmed: "pos" } }),
     at("confirmed_at", "Confirmed", opt),
   ],
@@ -383,10 +389,9 @@ const agents: Table = {
   ref: "agents",
   ...named("Agent", "Agents"),
   keyField: "name",
-  belongs: [{ column: "user_id", identity: true }],
   columns: [
     id,
-    // Who signs in. Their sign-in address never reaches a customer: mail goes out under the desk's own name.
+    // The staff account an admin makes an agent of. Who signs in. Their sign-in address never reaches a customer: mail goes out under the desk's own name.
     { ...staff("user_id", "Staff account"), unique: true },
     { ...text("name", 120, "Name shown to customers"), semantic: "name" },
     prose("signature", "Signature", opt),
@@ -468,6 +473,7 @@ const macros: Table = {
     choice("set_state", "Then set the state to", STATE_WORDS, opt),
     choice("set_priority", "Then set the priority to", PRIORITY_WORDS, opt),
     fk("set_assignee_id", "agents", "Then assign to", opt),
+    fk("set_team_id", "teams", "Then pass to the team", opt),
     fk("add_tag_id", "tags", "Then add the tag", opt),
     bool("active", "Active", true),
   ],
@@ -486,6 +492,8 @@ const routingRules: Table = {
     json("when_match", "When", opt),
     fk("then_team_id", "teams", "Then send to the team", opt),
     fk("then_assignee_id", "agents", "Then assign to", opt),
+    // Instead of one person: the next person of the ticket's team, in turn.
+    bool("then_spread", "Then give it to the next person of the team", false),
     choice("then_priority", "Then set the priority to", PRIORITY_WORDS, opt),
     fk("then_tag_id", "tags", "Then add the tag", opt),
   ],
@@ -630,12 +638,12 @@ const kbVotes: Table = {
   columns: [id, fk("article_id", "kb_articles", "Article"), text("visitor_key", 64, "Visitor"), bool("helpful", "Helpful", true), created("Answered")],
 };
 
-/** A search that found nothing. A query holding an address or a long number is never stored. */
+/** A search that found nothing, counted per words and language. A query holding an address or a long number is never stored. */
 const kbMisses: Table = {
   ref: "kb_misses",
   ...named("Search with no answer", "Searches with no answer"),
-  indexes: [["searched_at"]],
-  columns: [id, text("query", 120, "Searched for"), choice("language", "Language", LANGUAGE_WORDS, { default: "en-US" }), at("searched_at", "When")],
+  unique: [["query", "language"]],
+  columns: [id, text("query", 120, "Searched for"), choice("language", "Language", LANGUAGE_WORDS, { default: "en-US" }), int("count", "Times", { default: 1 }), at("last_at", "Last searched")],
 };
 
 /** "Did we help?": one answer per ticket, fed by the Forms add-on, kept after the form's own sweep. */
@@ -675,7 +683,7 @@ const incidents: Table = {
     id,
     text("title", 160, "Title"),
     choice("state", "State", { draft: "Draft", investigating: "Investigating", identified: "Found the cause", monitoring: "Watching", resolved: "Resolved" }, { default: "draft" }),
-    choice("impact", "Impact", { minor: "Minor", major: "Major", maintenance: "Maintenance" }, { default: "minor" }),
+    choice("impact", "Impact", { degraded: "Slower than usual", outage: "Not working", maintenance: "Maintenance" }, { default: "degraded" }),
     fk("component_id", "status_components", "Service", opt),
     at("started_at", "Started"),
     at("resolved_at", "Resolved", opt),
@@ -693,7 +701,8 @@ const incidentUpdates: Table = {
 const savedViews: Table = {
   ref: "saved_views",
   ...named("Saved view", "Saved views"),
-  belongs: [{ column: "user_id", identity: true }],
+  // Set to whoever saves it, and read only by them.
+  belongs: [{ column: "user_id", set: "self" }],
   columns: [id, staff("user_id", "Whose"), text("name", 60, "Name"), json("filters", "Filters"), int("position", "Order", { default: 0 })],
 };
 
