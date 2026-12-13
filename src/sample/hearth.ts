@@ -136,6 +136,16 @@ export function sampleTables(): SampleTable[] {
   const byCode = new Map(tickets.map((t) => [t["code"] as string, t]));
   const chatLine = (m: Doc) => m["chat"] !== null && m["chat"] !== undefined;
   const messages = (w["MESSAGES"] as Doc[]).filter((m) => !chatLine(m));
+  // An agent's last reply on a ticket that waits, is on hold or was solved by it carries that state, as the composer's
+  // "Send and set" does (taken once the mail was accepted).
+  const stateOf = new Map(tickets.map((t) => [t["code"] as string, t["state"] as string]));
+  const lastReply = new Map<string, Doc>();
+  for (const m of messages) if (m["side"] === "agent") lastReply.set(m["ticket"] as string, m);
+  const thenState = (m: Doc): string | null => {
+    if (lastReply.get(m["ticket"] as string) !== m) return null;
+    const state = stateOf.get(m["ticket"] as string);
+    return state === "waiting" || state === "on_hold" || state === "solved" ? state : state === "closed" ? "solved" : null;
+  };
   const lead = new Map((w["TEAMS"] as Doc[]).map((t) => [t["id"] as string, t["lead"] as string]));
   const custLang = new Map((w["CUSTOMERS"] as Doc[]).map((c) => [c["id"] as number, c["lang"] as string]));
   const clocks = sampleClocks(w, instantOf);
@@ -272,6 +282,7 @@ export function sampleTables(): SampleTable[] {
           message_id: m["messageId"],
           inbound_event: m["inbound"],
           delivery: side !== "customer" && mail ? (m["delivery"] ?? "sent") : null,
+          then_state: side === "agent" ? thenState(m) : null,
           received_at: side === "customer" && mail ? moment(m["at"] as string) : null,
           created_at: moment(m["at"] as string),
           merged_from: ticket(m["mergedFrom"] as string | null),

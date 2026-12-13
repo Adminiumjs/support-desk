@@ -214,6 +214,8 @@ const ticketMessages: Table = {
     // The state a reply asked for once it is sent: taken when the relay accepts the mail, never over a customer's message in between.
     choice("then_state", "State once sent", { open: "Open", waiting: "Waiting on customer", on_hold: "On hold", solved: "Solved" }, opt),
     choice("delivery", "Delivery", { queued: "Queued", sent: "Sent", accepted: "Accepted", failed: "Not sent", bounced: "Bounced", suppressed: "Not sent (stopped)" }, { ...opt, tones: { failed: "danger", bounced: "danger", suppressed: "warn" } }),
+    // An agent's reply: the state the ticket takes once its mail is accepted (never before), as the composer chose it.
+    choice("then_state", "Then set the state to", { open: STATE_WORDS.open, waiting: STATE_WORDS.waiting, on_hold: STATE_WORDS.on_hold, solved: STATE_WORDS.solved }, opt),
     choice("sender_trust", "Sender check", { pass: "Passed", unknown: "Unknown", fail: "Failed" }, opt),
     at("received_at", "Received", opt),
     created("Written"),
