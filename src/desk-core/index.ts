@@ -5,7 +5,7 @@
  * becoming `.ts`.
  */
 /**
- * The pure desk core: working time and a ticket's clocks. No zod, no I/O, and
+ * The pure desk core: working time, a ticket's clocks, and what a mail may do. No zod, no I/O, and
  * no import but its own files, so an app can vendor it and its sample can never
  * disagree with the engine. Flat on purpose: the app's sync copies `desk/*.ts`.
  */
@@ -13,3 +13,5 @@ export * from './zone.ts';
 export * from './calendar.ts';
 export * from './clock.ts';
 export * from './report.ts';
+export * from './mail.ts';
+export * from './route.ts';
