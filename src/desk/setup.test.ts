@@ -131,3 +131,16 @@ describe("the staff port's setup", () => {
     expect(reportOf({ figures: { created: 2, rating: { answers: 1, shown: false, pct: null } }, workload: null }).figures.rating).toEqual({ answers: 1, shown: false, pct: null });
   });
 });
+
+describe("a clock's working-out", () => {
+  it("is refused for a ticket the reader does not reach", async () => {
+    expect(await sampleSetupPort({ viewer: "farah" }).explainClock("HH-3459", "first")).toBeNull();
+    expect((await sampleSetupPort({ viewer: "niamh" }).explainClock("HH-3459", "first"))?.used).toBe(440);
+  });
+
+  it("lists no pause from after the clock stopped", async () => {
+    const c = await sampleSetupPort({ viewer: "niamh" }).explainClock("HH-3459", "first");
+    const stopped = Date.parse(c?.stoppedAt ?? "");
+    expect(c?.paused.every((p) => Date.parse(p.from) < stopped)).toBe(true);
+  });
+});

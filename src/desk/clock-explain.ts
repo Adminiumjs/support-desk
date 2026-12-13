@@ -106,3 +106,10 @@ export function pausedSpans(events: readonly { kind: string; to: string | null; 
   if (since !== null) out.push([since, null]);
   return out;
 }
+
+/** Pauses cut to one round's run, `to` null while it still runs: a wait before it started or after it stopped took nothing from it. */
+export function clipSpans(spans: readonly [number, number | null][], from: number, to: number | null): [number, number | null][] {
+  return spans
+    .map(([a, b]): [number, number | null] => [Math.max(a, from), to === null ? b : b === null ? to : Math.min(b, to)])
+    .filter(([a, b]) => (to === null || a < to) && (b === null || b > a));
+}

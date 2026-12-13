@@ -7,7 +7,7 @@
  * only while its switch is on.
  */
 import * as desk from "../desk-core/index.ts";
-import { explainDays, pausedSpans } from "./clock-explain.ts";
+import { clipSpans, explainDays, pausedSpans } from "./clock-explain.ts";
 import sample from "./desk-sample.json" with { type: "json" };
 import { DeskError, LostReply, isPriority, type DeskRight, type Priority } from "./port.ts";
 import type { DeskSetupData } from "./setup-data.ts";
@@ -82,6 +82,9 @@ export function sampleSetupPort(options: SetupSampleOptions = {}): SetupPort {
     if (!can(right)) throw new DeskError(403, right === "release" ? "NO_DESK_RELEASE_ACCESS" : right === "reports" ? "NO_DESK_REPORTS_ACCESS" : "FORBIDDEN");
   };
   const ticketOf = (code: string) => sample.tickets.find((t) => t.code === code.trim().toUpperCase()) ?? null;
+  // The server's reach: an agent their teams' tickets and any handed to them, a desk admin every one, somebody who works none no ticket.
+  const works = (role as { works?: boolean }).works !== false;
+  const reaches = (t: { teamId: string | null; assigneeId: string | null }): boolean => works && (agent.role === "admin" || (t.teamId !== null && agent.teams.includes(t.teamId)) || t.assigneeId === agent.id);
   const nextId = (prefix: string): string => `${prefix}-live-${String(++made)}`;
   const hoursOf = (d: DeskSetupData, id: string): HoursView => {
     const set = d.hours.find((h) => h.id === id);
@@ -247,15 +250,16 @@ export function sampleSetupPort(options: SetupSampleOptions = {}): SetupPort {
     async explainClock(code, clock): Promise<ClockExplained | null> {
       const d = await data();
       const t = ticketOf(code);
-      if (t === null) return null;
+      if (t === null || !reaches(t)) return null;
       const round = d.rounds.filter((r) => r[0] === t.code && r[2] === clock).sort((a, b) => b[10] - a[10])[0];
       if (round === undefined) return null;
       const hoursId = d.teamHours[round[1] ?? t.teamId ?? "support"] ?? "hours";
       // A data-protection request runs on its calendar month: waiting never pauses it.
       const privacy = round[3] === "calendar" && clock === "resolution";
-      const paused = privacy ? [] : pausedSpans(d.moves.filter((m) => m[0] === t.code).map((m) => ({ kind: "state", from: m[1], to: m[2], at: Date.parse(m[3]) })));
+      const waits = privacy ? [] : pausedSpans(d.moves.filter((m) => m[0] === t.code).map((m) => ({ kind: "state", from: m[1], to: m[2], at: Date.parse(m[3]) })));
       const startedAt = Date.parse(round[6]);
       const stoppedAt = round[7] === null ? null : Date.parse(round[7]);
+      const paused = clipSpans(waits, startedAt, stoppedAt);
       const { days, used } = explainDays(
         { zone: d.hours.find((h) => h.id === hoursId)?.zone ?? "UTC", spans: d.spans.filter((s) => s.hoursId === hoursId), closed: closedOf(d, hoursId).map((c) => ({ day: c.day, name: c.name })) },
         { basis: round[3], startedAt, stoppedAt, paused },

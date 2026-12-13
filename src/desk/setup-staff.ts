@@ -16,7 +16,7 @@
  */
 import * as desk from "../desk-core/index.ts";
 import { configBase } from "../help/config.ts";
-import { explainDays, pausedSpans } from "./clock-explain.ts";
+import { clipSpans, explainDays, pausedSpans } from "./clock-explain.ts";
 import { DeskError, isPriority, type DeskState, type Priority } from "./port.ts";
 import type {
   ClockExplained,
@@ -403,7 +403,7 @@ export function staffSetupPort(
       const stoppedAt = ms(round["stopped_at"]);
       // A data-protection request runs on its calendar month: waiting never pauses it.
       const privacy = topics.some((t) => String(t["id"]) === key(ticket["topic_id"]) && t["kind"] === "privacy");
-      const paused = privacy ? [] : pausedSpans(events.map((e) => ({ kind: text(e["kind"]) ?? "", from: text(e["from_state"]), to: text(e["to_state"]), at: ms(e["at"]) ?? 0 })));
+      const paused = privacy ? [] : clipSpans(pausedSpans(events.map((e) => ({ kind: text(e["kind"]) ?? "", from: text(e["from_state"]), to: text(e["to_state"]), at: ms(e["at"]) ?? 0 }))), startedAt, stoppedAt);
       const basis = round["basis"] === "calendar" ? "calendar" : "business";
       const { days, used } = explainDays(
         { zone: text(cal.hours["time_zone"]) ?? "UTC", spans: cal.spans.map((s) => ({ weekday: s["weekday"], starts: s["starts"], ends: s["ends"] })), closed: cal.closed.map((c) => ({ day: dayOf(c["day"]), name: text(c["name"]) ?? "" })) },
