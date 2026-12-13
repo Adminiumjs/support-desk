@@ -201,6 +201,14 @@ export function appBundle(options: { built?: boolean; manifest?: string; sample?
   return { ...bundle(files), key: manifest.key, version: manifest.version };
 }
 
+/** A skin package from a folder of this repo (`skins/<name>`), each file changed first by `change`: what an owner uploads. */
+export function skinBundle(dir: string, change: (files: Record<string, Buffer>) => void = () => undefined): Bundle {
+  const files: Record<string, Buffer> = {};
+  filesUnder(join(REPO, dir), "", files);
+  change(files);
+  return bundle(files);
+}
+
 // ── the server ──────────────────────────────────────────────────────────────
 
 export interface Server {

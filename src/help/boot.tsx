@@ -5,6 +5,7 @@
  *                                 (and a second client on the `ticket` key,
  *                                 for a request's own mail link)
  *   demo                          Hearth's sample at its clock, nothing sent
+ *                                 (`?look=` tries a built-in look)
  *
  * A hosted page with no config draws the "can't reach Support" screen: never
  * the sample in its place.
@@ -19,8 +20,10 @@ import { createRoot } from "react-dom/client";
 import { HelpApp } from "./App.tsx";
 import { changedWords, resolveHelpConfig, type HelpConfig } from "./config.ts";
 import { HelpI18nProvider } from "./i18n.tsx";
+import { isLook, takeServedLook } from "./looks.ts";
 import { publicHelpPort } from "./public-port.ts";
 import { sampleHelpPort } from "./sample-port.ts";
+import { bootSkin } from "./skin/kit.tsx";
 import { setPort } from "./store.ts";
 import type { HelpPort } from "./port.ts";
 import type { LocaleTag } from "../i18n/locales.ts";
@@ -44,9 +47,22 @@ function unreachablePort(): HelpPort {
   });
 }
 
+/** The demo's look from its address (`?look=editorial`, `?look=lantern`): the demo only, never a served page. */
+function demoLook(): string | null {
+  const look = new URLSearchParams(window.location.search).get("look");
+  return isLook(look) ? look : null;
+}
+
 export async function bootHelp(mode: { hosted: boolean; demo: boolean }): Promise<void> {
   const config = mode.demo ? null : await resolveHelpConfig({ hosted: mode.hosted });
-  if (mode.demo) setPort(sampleHelpPort());
+  if (config !== null) {
+    // A preview or throwaway server's built-in look, for this page load only; a package draws over it.
+    takeServedLook(config.look);
+    // The install's own skin, when it has one: loaded within the kit's budget or not at all, before the first paint.
+    // An open tab asks the config again when it is shown: a skin taken away drops at once.
+    if (config.skin !== null) await bootSkin(config.skin, async () => (await resolveHelpConfig({ hosted: mode.hosted }))?.skin ?? null);
+  }
+  if (mode.demo) setPort(sampleHelpPort({ look: demoLook() }));
   else if (config === null) setPort(unreachablePort());
   else {
     const client = createPublicClient({ baseUrl: config.baseUrl, publishableKey: config.publishableKey });

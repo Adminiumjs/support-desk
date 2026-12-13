@@ -1,0 +1,6 @@
+.ft{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;font-size:13px;color:var(--fg-muted)}
+.mk{margin:0;font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:12px}
+.hrs{margin:0;font-family:var(--font-mono);font-size:12.5px}
+@container help (max-width: 719px){
+.mk{font-size:11px}
+}

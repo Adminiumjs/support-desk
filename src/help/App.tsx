@@ -12,15 +12,20 @@ import { HelpDataContext, type HelpData } from "./data.tsx";
 import { useHelpI18n } from "./i18n.tsx";
 import { ArticlePage, Category } from "./screens/Article.tsx";
 import { Home, Results } from "./screens/Home.tsx";
-import { LegalPage, NotFound } from "./screens/Misc.tsx";
+import { LegalPage } from "./screens/Legal.tsx";
+import { NotFound } from "./screens/Misc.tsx";
 import { NewRequest } from "./screens/NewRequest.tsx";
 import { Mine, RequestLink, Thread } from "./screens/Requests.tsx";
 import { ConfirmLink, Sent } from "./screens/Sent.tsx";
 import { Code, SignIn, SignInLink } from "./screens/SignIn.tsx";
 import { Status } from "./screens/Status.tsx";
-import { Footer, Header, IncidentBand } from "./shell/Shell.tsx";
+import { Footer, Header, IncidentBand, OwnerAnnouncement } from "./shell/Shell.tsx";
+import { HelpSkin } from "./skin/kit.tsx";
+import { brandCss } from "./brand.ts";
+import { wornLook } from "./looks.ts";
 import { routeFromLocation, useHelp, usePort } from "./store.ts";
 import { Offline, Skeleton, useLoad } from "./ui.tsx";
+import type { OwnerLook } from "./port.ts";
 import type { Route } from "./route.ts";
 
 function Screen({ route }: { route: Route }): ReactNode {
@@ -60,6 +65,28 @@ function Screen({ route }: { route: Route }): ReactNode {
   }
 }
 
+/** The look worn and the owner's held brand, on the page's root; taken off again when the help centre goes. */
+function useLookOnRoot(look: OwnerLook | null): void {
+  const worn = wornLook(look?.look ?? null);
+  const css = look === null ? null : brandCss(look, worn);
+  useEffect(() => {
+    const root = document.documentElement;
+    if (worn === null) delete root.dataset["look"];
+    else root.dataset["look"] = worn;
+    return () => {
+      delete root.dataset["look"];
+    };
+  }, [worn]);
+  useEffect(() => {
+    if (css === null) return;
+    const style = document.createElement("style");
+    style.dataset["brand"] = "helpdesk";
+    style.textContent = css;
+    document.head.appendChild(style);
+    return () => style.remove();
+  }, [css]);
+}
+
 /** The reader's theme, text size and motion, on the page's root. */
 function usePrefsOnRoot(): void {
   const theme = useHelp((s) => s.theme);
@@ -93,12 +120,13 @@ export function HelpApp({ preview }: { preview: boolean }) {
     return () => window.removeEventListener("popstate", back);
   }, []);
   const load = useLoad(async (): Promise<HelpData> => {
-    const [settings, topics, products, categories, articles] = await Promise.all([port.settings(), port.topics(), port.products(), port.categories(), port.articles()]);
+    const [settings, topics, products, categories, articles, legal] = await Promise.all([port.settings(), port.topics(), port.products(), port.categories(), port.articles(), port.legal()]);
     const incidents = settings.statusOn ? await port.incidents().catch(() => []) : [];
     // An article in another language than the reader's is left out when the desk keeps one per language.
     const mine = articles.filter((a) => a.language === null || a.language === locale || !articles.some((b) => b.slug === a.slug && b.language === locale));
-    return { settings, topics, products, categories, articles: mine, incidents };
+    return { settings, topics, products, categories, articles: mine, incidents, legal };
   }, [locale]);
+  useLookOnRoot(load.state === "ok" ? load.data.settings.look : null);
   useEffect(() => {
     if (load.state === "ok" && load.data.settings.name !== "") document.title = `${load.data.settings.name} ${t("help")}`;
   }, [load, t]);
@@ -123,13 +151,16 @@ export function HelpApp({ preview }: { preview: boolean }) {
         </main>
       ) : (
         <HelpDataContext.Provider value={load.data}>
+          <HelpSkin>
           <Header />
+          <OwnerAnnouncement />
           {/* The status page says it all itself. */}
           {route.view === "status" ? null : <IncidentBand />}
           <main id="main" tabIndex={-1}>
             <Screen key={`${route.view}:${JSON.stringify(route)}`} route={route} />
           </main>
           <Footer />
+          </HelpSkin>
         </HelpDataContext.Provider>
       )}
     </div>

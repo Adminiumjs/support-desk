@@ -4,7 +4,7 @@
  * preferences, support hours) and the sheets they open. Drawn from the P8
  * Shell board; on a phone the header folds into a menu.
  */
-import { Check, ChevronDown, Globe, House, Inbox, LogIn, LogOut, Megaphone, Menu, PenLine, Search, X } from "lucide-react";
+import { Check, ChevronDown, Globe, House, Inbox, LogIn, LogOut, Megaphone, Menu, PenLine, X } from "lucide-react";
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 
@@ -13,7 +13,10 @@ import { useHelpData } from "../data.tsx";
 import { useHelpI18n } from "../i18n.tsx";
 import type { HoursLine, Incident } from "../port.ts";
 import { go, readerChanged, savePrefs, useHelp, usePort, type TextSize, type ThemeChoice } from "../store.ts";
-import { Go, initialsOf } from "../ui.tsx";
+import { LegalBand } from "../screens/Legal.tsx";
+import { useAnnouncementInput, useFooterInput, useHeaderInput } from "../skin/build.ts";
+import { Slot } from "../skin/slot.tsx";
+import { Go } from "../ui.tsx";
 
 const shortName = (tag: LocaleTag): string => LOCALES[tag].native;
 
@@ -67,7 +70,7 @@ export function Sheet({ title, onClose, children, footer }: { title: string; onC
   );
 }
 
-function LanguageMenu({ compact }: { compact: boolean }) {
+export function LanguageMenu({ compact }: { compact: boolean }) {
   const { t, locale, setLocale } = useHelpI18n();
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
@@ -219,76 +222,19 @@ function SignOutButton({ after }: { after?: () => void }) {
   );
 }
 
-export function Header() {
+/** The menu button and its sheet (Help, sign-in or My requests, status, Preferences, sign out, New request). */
+export function MenuButton() {
   const { t } = useHelpI18n();
-  const port = usePort();
-  useHelp((s) => s.readerVersion);
-  const view = useHelp((s) => s.route.view);
   const [menu, setMenu] = useState(false);
   const [prefs, setPrefs] = useState(false);
-  const { settings } = useHelpData();
-  const reader = port.reader();
-  const showSearch = settings.kbOn && view !== "home";
-  const name = settings.name;
   return (
-    <header className="hdr" data-slot="header">
-      <div className="hdr-in">
-        <Go to={{ view: "home" }} className="brand" aria-label={t("homeLink", { name })}>
-          <span className="brand-logo" data-slot-prop="name-and-logo" aria-hidden="true">
-            <House size={18} />
-          </span>
-          <span className="brand-name">{name}</span>
-          <span className="brand-help">{t("help")}</span>
-        </Go>
-        <span className="hdr-gap" />
-        <nav className="hdr-nav only-desk" aria-label={t("help")}>
-          {showSearch ? (
-            <Go to={{ view: "home" }} className="navlink">
-              <Search size={17} aria-hidden="true" />
-              {t("search")}
-            </Go>
-          ) : null}
-          <LanguageMenu compact={false} />
-          {reader.kind === "customer" || reader.kind === "link" ? (
-            <>
-              <Go to={{ view: "mine" }} className="navlink" aria-current={view === "mine" ? "page" : undefined}>
-                <Inbox size={17} aria-hidden="true" />
-                {t("myRequests")}
-              </Go>
-              {reader.kind === "customer" ? (
-                <span className="initials" title={reader.name ?? reader.email ?? undefined} aria-hidden="true">
-                  {initialsOf(reader.name ?? reader.email)}
-                </span>
-              ) : null}
-            </>
-          ) : (
-            <Go to={{ view: "signin" }} className="navlink">
-              <LogIn size={17} aria-hidden="true" />
-              {t("signIn")}
-            </Go>
-          )}
-          {settings.webFormOn ? (
-            <Go to={{ view: "new", topic: null }} className="btn primary newreq">
-              <PenLine size={17} aria-hidden="true" />
-              {t("newRequest")}
-            </Go>
-          ) : null}
-        </nav>
-        <div className="hdr-nav only-phone">
-          {showSearch ? (
-            <Go to={{ view: "home" }} className="iconbtn" aria-label={t("search")}>
-              <Search size={20} aria-hidden="true" />
-            </Go>
-          ) : null}
-          <LanguageMenu compact />
-          <button type="button" className="iconbtn" aria-label={t("menu")} aria-haspopup="dialog" aria-expanded={menu} onClick={() => setMenu(true)}>
-            <Menu size={22} aria-hidden="true" />
-          </button>
-        </div>
-      </div>
+    <>
+      <button type="button" className="iconbtn" aria-label={t("menu")} aria-haspopup="dialog" aria-expanded={menu} onClick={() => setMenu(true)}>
+        <Menu size={22} aria-hidden="true" />
+      </button>
       {menu ? <PhoneMenu onClose={() => setMenu(false)} onPrefs={() => setPrefs(true)} /> : null}
       {prefs ? <PrefsSheet onClose={() => setPrefs(false)} /> : null}
-    </header>
+    </>
   );
 }
 
@@ -313,7 +259,7 @@ export function IncidentBand() {
   if (live === undefined || hidden === live.id) return null;
   const latest = live.updates[0];
   return (
-    <div className="ann" data-slot="announcement" role="note" aria-label={t("announcement")}>
+    <div className="ann" role="note" aria-label={t("announcement")}>
       <div className="ann-in">
         <span>
           <Megaphone size={17} aria-hidden="true" />
@@ -424,7 +370,7 @@ const PDI = "\u2069";
 /** How a language runs the day groups together. */
 const listComma = (locale: string): string => (locale.startsWith("ar") ? "، " : locale.startsWith("zh") ? "，" : ", ");
 
-function hoursText(lines: HoursLine[], weekday: (n: number) => string, t: ReturnType<typeof useHelpI18n>["t"], locale: string): string {
+export function hoursText(lines: HoursLine[], weekday: (n: number) => string, t: ReturnType<typeof useHelpI18n>["t"], locale: string): string {
   return lines
     .map((l) => {
       const open = `${LRI}${l.open}`;
@@ -435,8 +381,9 @@ function hoursText(lines: HoursLine[], weekday: (n: number) => string, t: Return
 }
 
 export function Footer() {
-  const { t, weekday, locale } = useHelpI18n();
+  const { t } = useHelpI18n();
   const { settings } = useHelpData();
+  const footer = useFooterInput();
   const [prefs, setPrefs] = useState(false);
   return (
     <footer className="ftr">
@@ -448,17 +395,24 @@ export function Footer() {
               {t("preferences")}
             </button>
           </nav>
-          {settings.hours === null ? null : (
-            <div className="hours" data-slot="footer">
-              <span>{t("footerHours")}</span>
-              <span className="mono">{hoursText(settings.hours, weekday, t, locale)}</span>
-            </div>
-          )}
+          <Slot id="footer" props={footer} />
         </div>
+        <LegalBand />
       </div>
       {prefs ? <PrefsSheet onClose={() => setPrefs(false)} /> : null}
     </footer>
   );
+}
+
+/** The header slot. */
+export function Header() {
+  return <Slot id="header" props={useHeaderInput()} />;
+}
+
+/** The owner's one line above the header; nothing while it is empty. */
+export function OwnerAnnouncement() {
+  const input = useAnnouncementInput();
+  return input === null ? null : <Slot id="announcement" props={input} />;
 }
 
 export { SignOutButton };

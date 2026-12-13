@@ -50,8 +50,11 @@ describe("the help centre's skin contract", () => {
     expect(contract.rulesSlots).toEqual(["announcement", "header", "footer"]);
   });
 
-  it("makes the confirm, sign-in and code screens, the confirmed page and the legal pages rules screens", () => {
-    expect(contract.screens).toEqual({ rules: ["confirm", "signin", "code", "confirmed", "legal-notice", "privacy"], bare: [] });
+  it("makes every screen a rules screen (tier B: a look draws only the frame)", () => {
+    expect(contract.screens).toEqual({
+      rules: ["home", "help", "new", "requests", "status", "confirm", "signin", "code", "confirmed", "legal-notice", "privacy", "accessibility", "not-found"],
+      bare: [],
+    });
   });
 
   it("names only routes the help centre's frontend has", () => {

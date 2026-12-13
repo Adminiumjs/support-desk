@@ -1,5 +1,5 @@
 {
-  "$comment": "Support Desk's skin contract: what a business's own skin package may draw on the help centre. Tier B: the help centre is a door to the desk, not a site, so a look draws its frame only and restyles the rest through tokens. A minor only adds; skin-contracts/ keeps each released one, and the kit's assertAdditive holds them. 1.0: the owner's one line above the header (the announcement: its words and a link to one of the help centre's routes or a checked https: or mailto: address), the header (the business's name and logo, the help search, the language, the account link and New request) and the footer (the support hours only: service status, preferences and the legal band are the help centre's own, outside every slot). The confirm, sign-in and code screens, the page a confirmation link opens and the legal pages are rules screens, where only the announcement, header and footer draw.",
+  "$comment": "Support Desk's skin contract: what a business's own skin package may draw on the help centre. Tier B: the help centre is a door to the desk, not a site, so a look draws its frame only and restyles the rest through tokens. A minor only adds; skin-contracts/ keeps each released one, and the kit's assertAdditive holds them. 1.0: the owner's one line under the header (the announcement: its words and a link to one of the help centre's routes or a checked https: or mailto: address), the header (the business's name and logo, the help search, the language, the account link and New request, with the help centre's own language switch and menu as hosts, the language switch always placed) and the footer (the support hours only: service status, preferences and the legal band are the help centre's own, outside every slot). Every screen is a rules screen, where only the announcement, header and footer draw: the help home and its articles, the form, the requests, status, the confirm, sign-in and code screens, the page a confirmation link opens, the legal pages and not-found.",
   "app": "helpdesk",
   "contract": "1.0",
   "kit": "1.3",
@@ -14,7 +14,7 @@
   "derived": { "--accent-soft": ["--accent", "--surface", { "light": 12, "dark": 12 }] },
   "aaPairs": [{ "fg": "--fg", "on": "--accent-soft", "need": 4.5 }],
   "routes": ["home", "help", "new", "requests", "status", "signin", "confirm", "legal-notice", "privacy", "accessibility"],
-  "hosts": {},
+  "hosts": { "language": {}, "menu": {} },
   "slots": {
     "announcement": {
       "props": {
@@ -32,7 +32,9 @@
         "account": { "kind": "object", "props": { "label": { "kind": "text" }, "to": { "kind": "route" } } },
         "newRequest": { "kind": "object", "optional": true, "props": { "label": { "kind": "text" }, "to": { "kind": "route" } } }
       },
-      "words": ["home"]
+      "words": ["home"],
+      "hosts": ["language", "menu"],
+      "requiredHosts": [["language"]]
     },
     "footer": {
       "props": {
@@ -41,7 +43,7 @@
       "words": ["hours"]
     }
   },
-  "screens": { "rules": ["confirm", "signin", "code", "confirmed", "legal-notice", "privacy"], "bare": [] },
+  "screens": { "rules": ["home", "help", "new", "requests", "status", "confirm", "signin", "code", "confirmed", "legal-notice", "privacy", "accessibility", "not-found"], "bare": [] },
   "rulesSlots": ["announcement", "header", "footer"],
   "guards": ["[data-kit-band]", "main#main"]
 }
