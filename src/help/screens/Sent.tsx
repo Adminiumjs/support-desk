@@ -5,13 +5,13 @@
  * expired link. A guest's request has no code until it is confirmed, so
  * none is shown before.
  */
-import { CircleCheck, Clock, Mail, RefreshCw } from "lucide-react";
+import { ArrowRight, CircleCheck, Clock, Mail, RefreshCw } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { useHelpData } from "../data.tsx";
 import { useHelpI18n } from "../i18n.tsx";
-import { go, newRetryKey, useHelp, usePort } from "../store.ts";
-import { Go, PrivacyLine, useFocusHeading } from "../ui.tsx";
+import { go, newRetryKey, readerChanged, useHelp, usePort } from "../store.ts";
+import { CodeChip, Go, PrivacyLine, useFocusHeading } from "../ui.tsx";
 
 export function Sent() {
   const { t } = useHelpI18n();
@@ -104,6 +104,8 @@ export function ConfirmLink({ token }: { token: string | null }) {
   const { settings } = useHelpData();
   const heading = useFocusHeading<HTMLHeadingElement>();
   const [state, setState] = useState<"reading" | "ask" | "busy" | "done" | "expired" | "offline">("reading");
+  /** The request the press opened for this reader; null when it opened none (the mail's link still will). */
+  const [opened, setOpened] = useState<string | null>(null);
   useEffect(() => {
     if (token === null) {
       setState("expired");
@@ -120,7 +122,12 @@ export function ConfirmLink({ token }: { token: string | null }) {
     if (token === null) return;
     setState("busy");
     try {
-      setState((await port.confirm(token)) ? "done" : "expired");
+      const out = await port.confirm(token);
+      if (out.ok) {
+        setOpened(out.code);
+        if (out.code !== null) readerChanged();
+      }
+      setState(out.ok ? "done" : "expired");
     } catch {
       setState("offline");
     }
@@ -144,6 +151,12 @@ export function ConfirmLink({ token }: { token: string | null }) {
           <h1 ref={heading} tabIndex={-1} className="h1 rule after-tile">
             {t("gotTitle")}
           </h1>
+          {opened === null ? null : (
+            <p className="req-line">
+              <span>{t("requestLabel")}</span>
+              <CodeChip code={opened} large />
+            </p>
+          )}
           <h2 className="next-h">{t("nextTitle")}</h2>
           <ul className="next">
             {(["next1", "next2", "next3"] as const).map((k) => (
@@ -156,6 +169,12 @@ export function ConfirmLink({ token }: { token: string | null }) {
             ))}
           </ul>
           <div className="btnrow">
+            {opened === null ? null : (
+              <Go to={{ view: "thread", code: opened }} className="btn primary">
+                {t("openRequest")}
+                <ArrowRight size={17} aria-hidden="true" className="flip" />
+              </Go>
+            )}
             <Go to={{ view: "home" }} className="btn">
               {t("nfBtn")}
             </Go>

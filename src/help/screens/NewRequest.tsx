@@ -9,6 +9,7 @@ import { CircleAlert, FileText, Mail, Send } from "lucide-react";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 
 import { articleRoute, useHelpData } from "../data.tsx";
+import { AttachField, useAttachments } from "../attach.tsx";
 import { useHelpI18n, type HelpKey } from "../i18n.tsx";
 import type { ArticleLine, FormOutcome, Topic } from "../port.ts";
 import { emptyDraft, go, useHelp, usePort, type Draft } from "../store.ts";
@@ -16,7 +17,7 @@ import { FieldError, Go, PrivacyLine, Tile, useFocusHeading } from "../ui.tsx";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-type FieldName = "product" | "subject" | "body" | "name" | "email";
+type FieldName = "product" | "subject" | "body" | "files" | "name" | "email";
 
 function TopicStep({ onPick }: { onPick: (t: Topic) => void }) {
   const { t } = useHelpI18n();
@@ -93,6 +94,7 @@ const REFUSAL: Record<Extract<FormOutcome, { ok: false }>["reason"], HelpKey> = 
   column: "formRefused",
   language: "formRefused",
   address: "formAddress",
+  files: "formFiles",
   unreachable: "offLead",
 };
 
@@ -132,6 +134,14 @@ export function NewRequest({ topic: topicParam }: { topic: string | null }) {
   const summary = useRef<HTMLDivElement | null>(null);
   const heading = useFocusHeading<HTMLHeadingElement>();
   const setDraft = (patch: Partial<Draft>) => setDraftState((d) => ({ ...d, ...patch }));
+  const attachments = useAttachments(stored?.files ?? []);
+  const sentFiles = attachments.items.flatMap((i) => (i.state === "sent" ? [i.file] : []));
+  const sentKey = sentFiles.map((f) => f.id).join(" ");
+  // The files the desk took ride in the draft, so a trip to an article keeps them.
+  useEffect(() => {
+    setDraftState((d) => (d.files.map((f) => f.id).join(" ") === sentKey ? d : { ...d, files: sentFiles }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- keyed on the ids
+  }, [sentKey]);
   // The draft outlives the page (a wrong address, a trip to an article): kept after each change, never during a render.
   const started = useRef(false);
   useEffect(() => {
@@ -154,6 +164,7 @@ export function NewRequest({ topic: topicParam }: { topic: string | null }) {
     if (draft.body.trim() === "") e.body = "errWhat";
     if (guest && draft.name.trim() === "") e.name = "errName";
     if (guest && !EMAIL.test(draft.email.trim())) e.email = "errEmail";
+    if (attachments.sending) e.files = "filesSending";
     return e;
   };
   const submit = async (ev: FormEvent) => {
@@ -179,6 +190,7 @@ export function NewRequest({ topic: topicParam }: { topic: string | null }) {
         orderRef: topic.asksOrder && draft.orderRef.trim() !== "" ? draft.orderRef.trim() : null,
         serial: topic.asksSerial && draft.serial.trim() !== "" ? draft.serial.trim() : null,
         language: locale,
+        files: attachments.ids,
         retryKey: draft.retryKey,
       });
     } catch {
@@ -202,7 +214,7 @@ export function NewRequest({ topic: topicParam }: { topic: string | null }) {
   const err = (f: FieldName) => errors[f];
   const described = (...ids: (string | false)[]) => ids.filter((x): x is string => x !== false).join(" ") || undefined;
   const errList = (Object.entries(errors) as [FieldName, HelpKey][]).filter(([, v]) => v !== undefined);
-  const target: Record<FieldName, string> = { product: `${id}-product`, subject: `${id}-subject`, body: `${id}-body`, name: `${id}-name`, email: `${id}-email` };
+  const target: Record<FieldName, string> = { product: `${id}-product`, subject: `${id}-subject`, body: `${id}-body`, files: `${id}-files`, name: `${id}-name`, email: `${id}-email` };
 
   return (
     <form className="page w720" noValidate onSubmit={(e) => void submit(e)}>
@@ -331,6 +343,7 @@ export function NewRequest({ topic: topicParam }: { topic: string | null }) {
           />
           {err("body") === undefined ? null : <FieldError id={`${id}-ew`}>{t(err("body") as HelpKey)}</FieldError>}
         </div>
+        <AttachField attachments={attachments} addId={target.files} error={err("files") === undefined ? null : t(err("files") as HelpKey)} />
         {guest ? (
           <div className="who">
             <div className="field">

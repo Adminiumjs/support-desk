@@ -29,6 +29,7 @@ import {
   type ArticleLine,
   type Category,
   type ComponentState,
+  type ConfirmOutcome,
   type DeskSettings,
   type FormInput,
   type FormOutcome,
@@ -42,13 +43,30 @@ import {
   type Thread,
   type ThreadFile,
   type Topic,
+  type UploadOutcome,
+  type UploadRefusal,
 } from "./port.ts";
+
+/** A request a confirm press opened: a short session on the app's key of purpose `key`. */
+interface WireOpened {
+  code: string;
+  key: string;
+  session: string;
+  expiresAt: number;
+}
+
+/** A downloaded file, as the public client hands it. */
+interface WireFile {
+  blob: Blob;
+  filename: string | null;
+  inline: boolean;
+}
 
 /** The desk calls, as the public client carries them from Adminium 0.4.0-rc.4. */
 interface DeskCalls {
   requests(): Promise<WireRequest[]>;
   request(code: string): Promise<{ request: WireRequest; messages: WireMessage[] } | null>;
-  reply(code: string, input: { body: string; retryKey: string }): Promise<{ code: string | null; followsUp: string | null; created: boolean }>;
+  reply(code: string, input: { body: string; retryKey: string; files?: string[] }): Promise<{ code: string | null; followsUp: string | null; created: boolean }>;
   solve(code: string): Promise<{ state: string }>;
   reopen(code: string): Promise<{ state: string }>;
   send(form: Record<string, unknown>): Promise<{ ok: true; code: string | null; created: boolean; waitsForConfirm: boolean } | { ok: false; reason: string }>;
@@ -59,6 +77,11 @@ interface DeskCalls {
   peekConfirm(token: string): Promise<boolean>;
   confirm(token: string): Promise<boolean>;
   renewLink(code: string): Promise<void>;
+  /** From Adminium 0.4.0-rc.4: the customer's files, the confirm that opens, and a help article's file. */
+  confirmAndOpen?(token: string): Promise<{ request: WireOpened | null } | null>;
+  uploadFile?(file: Blob, options?: { name?: string }): Promise<{ id: string; name: string; size: number; kind: string }>;
+  file?(code: string, id: string): Promise<WireFile>;
+  helpFile?(id: string): Promise<WireFile>;
 }
 
 interface WireRequest {
@@ -74,6 +97,8 @@ interface WireRequest {
   reopenUntil: string | null;
   canSolve: boolean;
   replyFollowsUp: boolean;
+  /** Absent from servers before Adminium 0.4.0-rc.4. */
+  productId?: string | null;
 }
 
 interface WireMessage {
@@ -119,7 +144,7 @@ const request = (w: WireRequest): RequestLine => ({
   subject: w.subject,
   state: asCustomerState(w.state),
   topicId: w.topicId,
-  productId: null,
+  productId: w.productId ?? null,
   createdAt: w.createdAt,
   updatedAt: w.updatedAt,
   solvedAt: w.solvedAt,
@@ -156,6 +181,19 @@ function visitorKey(): string {
 }
 
 const COMPONENT_STATES: readonly ComponentState[] = ["working", "degraded", "outage", "maintenance"];
+
+const UPLOAD_REFUSALS: readonly UploadRefusal[] = ["kind", "too-big", "found", "cap", "quota"];
+
+/** Why the desk didn't take a file, from the error its route answered. */
+export function uploadRefusalOf(error: unknown): UploadRefusal {
+  if (!(error instanceof PublicApiError)) return "unreachable";
+  const reason = error.params["reason"];
+  if (error.code === "PUBLIC_UPLOAD_REFUSED" && typeof reason === "string" && (UPLOAD_REFUSALS as readonly string[]).includes(reason)) return reason as UploadRefusal;
+  if (error.code === "PUBLIC_NETWORK_UNAVAILABLE" || error.status >= 500) return error.status === 507 ? "quota" : "unreachable";
+  if (error.status === 413) return "too-big";
+  if (error.status === 415) return "kind";
+  return "off";
+}
 
 export interface PublicPortOptions {
   /** The main key's client. */
@@ -289,13 +327,22 @@ export function publicHelpPort({ client, linkClient, tables }: PublicPortOptions
         updatedAt: str(r["updated_at"]),
       }));
     },
-    // The server serves a file only to a reader who claimed its row, so an article's file can't be handed to anyone
-    // yet: none is listed rather than a download that fails.
-    async articleFiles(): Promise<ArticleFile[]> {
-      return [];
+    // An article's files are read through the desk's own route (a public, published article only); an Adminium
+    // without it lists none rather than a download that fails.
+    async articleFiles(articleId: string): Promise<ArticleFile[]> {
+      if (deskOf(client).helpFile === undefined) return [];
+      try {
+        return (await list("kb_article_files", "position"))
+          .filter((r) => id(r["article_id"]) === articleId && r["file"] !== null && r["file"] !== undefined)
+          .map((r) => ({ id: id(r["id"]), articleId, name: String(r["name"] ?? "file"), type: str(r["type"]), size: num(r["size"]) }));
+      } catch {
+        return [];
+      }
     },
-    async articleFileUrl(): Promise<string | null> {
-      return null;
+    async articleFileUrl(file: ArticleFile): Promise<string | null> {
+      const helpFile = deskOf(client).helpFile;
+      if (helpFile === undefined) return null;
+      return URL.createObjectURL((await helpFile(file.id)).blob);
     },
     async search(query: string, language: string): Promise<ArticleLine[]> {
       return deskOf(client).search(query, { language });
@@ -408,12 +455,16 @@ export function publicHelpPort({ client, linkClient, tables }: PublicPortOptions
       if (got === null) return null;
       return { request: request(got.request), messages: got.messages.map((m) => ({ ...m, files: m.files })) };
     },
-    async threadFileUrl(_code: string, file: ThreadFile): Promise<string | null> {
-      const got = await asker().file(ref("ticket_files"), file.id, "file_id");
+    async threadFileUrl(code: string, file: ThreadFile): Promise<string | null> {
+      // The desk's own route serves a file of a message the thread shows to whoever reads the request.
+      const got = await asReader(() => {
+        const calls = desk();
+        return calls.file === undefined ? asker().file(ref("ticket_files"), file.id, "file_id") : calls.file(code, file.id);
+      });
       return URL.createObjectURL(got.blob);
     },
-    async reply(code: string, body: string, retryKey: string) {
-      const out = await asReader(() => desk().reply(code, { body, retryKey }));
+    async reply(code: string, body: string, retryKey: string, files: string[]) {
+      const out = await asReader(() => desk().reply(code, { body, retryKey, ...(files.length === 0 ? {} : { files }) }));
       return { code: out.code, followsUp: out.followsUp };
     },
     async solve(code: string): Promise<void> {
@@ -436,6 +487,7 @@ export function publicHelpPort({ client, linkClient, tables }: PublicPortOptions
           topicId: input.topicId,
           columns,
           language: input.language,
+          ...(input.files.length === 0 ? {} : { files: input.files }),
           retryKey: input.retryKey,
         });
         if (!out.ok) return { ok: false, reason: out.reason as Exclude<FormOutcome, { ok: true }>["reason"] };
@@ -445,9 +497,31 @@ export function publicHelpPort({ client, linkClient, tables }: PublicPortOptions
         throw error;
       }
     },
+    async uploadFile(file: File): Promise<UploadOutcome> {
+      const calls = desk();
+      if (calls.uploadFile === undefined) return { ok: false, reason: "off" };
+      try {
+        // Under the reader's session; a link's ended one only means the human check is owed, which the client solves.
+        return { ok: true, file: await calls.uploadFile(file, { name: file.name }) };
+      } catch (error) {
+        return { ok: false, reason: uploadRefusalOf(error) };
+      }
+    },
     confirmAgain: (retryKey: string) => deskOf(client).confirmAgain(retryKey),
     withdraw: (retryKey: string) => deskOf(client).withdraw(retryKey),
     peekConfirm: (token: string) => deskOf(client).peekConfirm(token),
-    confirm: (token: string) => deskOf(client).confirm(token),
+    async confirm(token: string): Promise<ConfirmOutcome> {
+      const calls = deskOf(client);
+      if (calls.confirmAndOpen === undefined) return (await calls.confirm(token)) ? { ok: true, code: null } : { ok: false };
+      const out = await calls.confirmAndOpen(token);
+      if (out === null) return { ok: false };
+      const opened = out.request;
+      // The session is the ticket key's (its own link's): read the request there, as that link would open it.
+      if (opened === null || opened.key !== "ticket" || linkClient === null) return { ok: true, code: null };
+      linkClient.adoptSession({ token: opened.session, expiresAt: opened.expiresAt, level: "verified" });
+      reader = { kind: "link", code: opened.code };
+      link = null;
+      return { ok: true, code: opened.code };
+    },
   };
 }

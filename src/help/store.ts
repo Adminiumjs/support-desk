@@ -5,7 +5,7 @@
  */
 import { create } from "zustand";
 
-import type { HelpPort } from "./port.ts";
+import type { HelpPort, SentFile } from "./port.ts";
 import { baseOf, parseRoute, pathOf, type Route } from "./route.ts";
 
 export type ThemeChoice = "system" | "light" | "dark";
@@ -20,6 +20,8 @@ export interface Draft {
   email: string;
   orderRef: string;
   serial: string;
+  /** Files the desk took for this form, kept while the reader is away (a day on the server). */
+  files: SentFile[];
   retryKey: string;
 }
 
@@ -54,7 +56,7 @@ export function newRetryKey(): string {
   return Array.from(bytes, (b) => "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_"[b % 64]).join("");
 }
 
-export const emptyDraft = (): Draft => ({ topicId: null, productId: null, subject: "", body: "", name: "", email: "", orderRef: "", serial: "", retryKey: newRetryKey() });
+export const emptyDraft = (): Draft => ({ topicId: null, productId: null, subject: "", body: "", name: "", email: "", orderRef: "", serial: "", files: [], retryKey: newRetryKey() });
 
 function storedPrefs(): Pick<HelpState, "theme" | "textSize" | "reduceMotion"> {
   const motion = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;

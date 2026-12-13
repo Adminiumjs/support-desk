@@ -455,3 +455,23 @@ html:not([data-motion="reduce"]) .skel { animation: hc-pulse 1.4s ease-in-out in
 .popover [role="option"][aria-selected="true"] { color: var(--accent); font-weight: 800; }
 .popover [role="option"]:hover, .popover [role="option"].active { background: var(--surface-3); }
 .rel { position: relative; }
+
+/* A request's files: the form's field, the reply's button, and the files picked (each with why, when not taken). */
+.attach-head { display: flex; flex-direction: column; gap: 2px; }
+.attach-head .label { font-size: 0.875rem; font-weight: 700; }
+.attach-add { align-self: flex-start; }
+.attach-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.attach-item { display: flex; flex-direction: column; gap: 4px; min-width: 0; max-width: 100%; }
+.attach-chip { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; min-height: 40px; padding-block: 4px; padding-inline: 12px 4px; border-radius: var(--radius-control); border: 1px solid var(--border); background: var(--surface); color: var(--fg); font-size: 0.8438rem; font-weight: 600; }
+.attach-chip > svg:first-child { flex-shrink: 0; color: var(--fg-muted); }
+.attach-name { min-width: 0; max-width: 28ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.attach-chip .mono { font-size: 0.7188rem; color: var(--fg-subtle); white-space: nowrap; }
+.attach-item[data-state="refused"] .attach-chip { border-color: color-mix(in srgb, var(--danger) 45%, var(--border)); }
+.attach-item[data-state="refused"] .attach-chip > svg:first-child { color: var(--danger); }
+.attach-remove { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 32px; height: 32px; border: 0; border-radius: var(--radius-control); background: transparent; color: var(--fg-muted); cursor: pointer; }
+.attach-remove:hover { background: var(--surface-2); color: var(--fg); }
+.attach-why { font-size: 0.8125rem; }
+.reply-card .attach-list { margin-block-start: 10px; }
+.reply-card .bar .attach-btn { margin-inline-end: auto; }
+.reply-card .bar .attach-btn ~ .err { order: -1; flex-basis: 100%; margin-inline-end: 0; }
+.req-line { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 0.8125rem; color: var(--fg-subtle); }

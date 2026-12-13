@@ -151,7 +151,7 @@ export interface RequestLine {
   subject: string;
   state: CustomerState;
   topicId: string | null;
-  /** The product it is about, where the desk tells the customer (the sample does; the request routes don't yet). */
+  /** The product it is about, when the ticket names one (Adminium 0.4.0-rc.4 and later). */
   productId: string | null;
   createdAt: string | null;
   updatedAt: string | null;
@@ -203,12 +203,38 @@ export interface FormInput {
   orderRef: string | null;
   serial: string | null;
   language: string;
+  /** The files sent first with `uploadFile`, by their ids. */
+  files: string[];
   retryKey: string;
 }
 
 export type FormOutcome =
   | { ok: true; code: string | null; waitsForConfirm: boolean }
-  | { ok: false; reason: "off" | "mail" | "topic" | "column" | "language" | "address" | "unreachable" };
+  | { ok: false; reason: "off" | "mail" | "topic" | "column" | "language" | "address" | "files" | "unreachable" };
+
+/** A file sent ahead of the form or reply that names it: kept a day, until that write takes it. */
+export interface SentFile {
+  id: string;
+  name: string;
+  size: number;
+  /** What its bytes were found to be (`jpeg`, `pdf`, `zip`, …). */
+  kind: string;
+}
+
+/**
+ * A file the desk did not take, and why: `kind` a type it takes none of, `too-big` over its size, `found` the
+ * malware check flagged it, `cap` too many files from here today, `quota` no room left, `off` this help centre
+ * takes no files, `unreachable` the server didn't answer.
+ */
+export type UploadRefusal = "kind" | "too-big" | "found" | "cap" | "quota" | "off" | "unreachable";
+export type UploadOutcome = { ok: true; file: SentFile } | { ok: false; reason: UploadRefusal };
+
+/** The confirm press: ended, or confirmed, with the request's code when it opened for this reader. */
+export type ConfirmOutcome = { ok: false } | { ok: true; code: string | null };
+
+/** Most files one form or reply carries, and the most one file may weigh, as the desk takes them. */
+export const FILES_MOST = 20;
+export const FILE_MAX_BYTES = 20 * 1024 * 1024;
 
 /** A write the server refused because the request can't move that way now, or isn't theirs. */
 export class RequestRefused extends Error {
@@ -284,13 +310,16 @@ export interface HelpPort {
   requests(): Promise<RequestLine[]>;
   thread(code: string): Promise<Thread | null>;
   threadFileUrl(code: string, file: ThreadFile): Promise<string | null>;
-  reply(code: string, body: string, retryKey: string): Promise<{ code: string | null; followsUp: string | null }>;
+  reply(code: string, body: string, retryKey: string, files: string[]): Promise<{ code: string | null; followsUp: string | null }>;
   solve(code: string): Promise<void>;
   reopen(code: string): Promise<void>;
 
   send(input: FormInput): Promise<FormOutcome>;
+  /** One file for the next form or reply (a guest's costs a human check, solved here). */
+  uploadFile(file: File): Promise<UploadOutcome>;
   confirmAgain(retryKey: string): Promise<void>;
   withdraw(retryKey: string): Promise<boolean>;
   peekConfirm(token: string): Promise<boolean>;
-  confirm(token: string): Promise<boolean>;
+  /** The press; a request it opens is read as that request's own link reads it. */
+  confirm(token: string): Promise<ConfirmOutcome>;
 }

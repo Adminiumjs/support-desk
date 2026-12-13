@@ -4,9 +4,10 @@
  * solved, say it isn't fixed, start a linked request once it's closed). A
  * ticket's own mail link opens just that request, without a sign-in.
  */
-import { ArrowLeft, Check, ChevronRight, Clock, Download, Inbox, Link2, PenLine, Reply, SearchX, Send } from "lucide-react";
+import { ArrowLeft, Check, ChevronRight, Clock, Download, Inbox, Link2, Paperclip, PenLine, Reply, SearchX, Send } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 
+import { useAttachments } from "../attach.tsx";
 import { useHelpData } from "../data.tsx";
 import { useHelpI18n, type HelpKey } from "../i18n.tsx";
 import { RequestRefused, type CustomerState, type RequestLine, type Thread as ThreadData, type ThreadFile } from "../port.ts";
@@ -240,6 +241,7 @@ function ReplyBox({ thread, onDone }: { thread: ThreadData; onDone: (note: strin
   const [key, setKey] = useState(newRetryKey);
   const [err, setErr] = useState<HelpKey | null>(null);
   const [busy, setBusy] = useState(false);
+  const attachments = useAttachments();
   const send = async () => {
     if (busy) return;
     if (body.trim() === "") {
@@ -247,11 +249,13 @@ function ReplyBox({ thread, onDone }: { thread: ThreadData; onDone: (note: strin
       document.getElementById(`${id}-reply`)?.focus();
       return;
     }
+    if (attachments.sending) return setErr("filesSending");
     setBusy(true);
     try {
-      const got = await port.reply(r.code, body.trim(), key);
+      const got = await port.reply(r.code, body.trim(), key, attachments.ids);
       setBody("");
       setKey(newRetryKey());
+      attachments.clear();
       onDone(got.followsUp !== null && got.code !== null && got.code !== r.code ? t("replyFollowUp", { code: got.code }) : t("replySent"), got.code ?? r.code);
     } catch (e) {
       setErr(e instanceof RequestRefused ? "stateChanged" : "offLead");
@@ -279,7 +283,13 @@ function ReplyBox({ thread, onDone }: { thread: ThreadData; onDone: (note: strin
         value={body}
         onChange={(e) => (setBody(e.target.value), setErr(null))}
       />
+      {attachments.input}
+      {attachments.list}
       <div className="bar">
+        <button type="button" className="btn quiet attach-btn" onClick={attachments.open}>
+          <Paperclip size={16} aria-hidden="true" />
+          {t("attachFile")}
+        </button>
         {err === null ? null : <FieldError id={`${id}-err`}>{t(err)}</FieldError>}
         {r.canSolve ? (
           <button type="button" className="btn quiet" onClick={() => void solve()}>

@@ -19,13 +19,18 @@ import {
   RequestRefused,
   type ArticleLine,
   type ComponentState,
+  type ConfirmOutcome,
+  FILE_MAX_BYTES,
   type FormInput,
   type FormOutcome,
   type HelpPort,
   type Reader,
   type RequestLine,
+  type SentFile,
   type Thread,
+  type ThreadFile,
   type ThreadMessage,
+  type UploadOutcome,
 } from "./port.ts";
 import type { HelpSample } from "./sample-data.ts";
 import { SAMPLE_ACCESSIBILITY, SAMPLE_ANNOUNCEMENT, SAMPLE_LEGAL, SAMPLE_LEGAL_GERMAN } from "./sample-legal.ts";
@@ -63,8 +68,28 @@ export function sampleHelpPort(options: SampleOptions = {}): HelpPort {
   const messages: (ThreadMessage & { code: string })[] = DATA.messages.map((m) => ({ ...m, files: [] }));
   let reader: Reader = options.signedIn === true ? { kind: "customer", name: DATA.customer.name, email: DATA.customer.email } : { kind: "guest" };
   let nextCode = Math.max(...DATA.requests.map((r) => Number(r.code.replace(/\D/g, "")))) + 7;
-  const pending = new Set<string>();
+  /** A guest's requests waiting for the confirm press, by their retry keys. */
+  const pending = new Map<string, FormInput>();
   const sent = new Map<string, string>();
+  /** Files sent ahead of a form or reply, for this page only: nothing leaves it. */
+  const uploads = new Map<string, SentFile>();
+  const filesOf = (ids: readonly string[]): ThreadFile[] =>
+    ids.flatMap((id) => {
+      const f = uploads.get(id);
+      if (f === undefined) return [];
+      uploads.delete(id);
+      return [{ id: f.id, name: f.name, type: null, size: f.size, scanned: "not-scanned" }];
+    });
+  const sendFiles = (ids: readonly string[]): boolean => ids.every((id) => uploads.has(id));
+
+  /** A request started from a form, with its first message and files. */
+  const open = (input: FormInput): string => {
+    const code = `HH-${String(nextCode++)}`;
+    const at = new Date(now).toISOString();
+    requests.unshift({ code, subject: input.subject, state: "new", topicId: input.topicId, productId: input.productId, followUpOf: null, createdAt: at, updatedAt: at, solvedAt: null, closedAt: null });
+    messages.push({ id: `m-${String(messages.length + 1)}`, code, side: "customer", author: null, body: input.body, at, files: filesOf(input.files) });
+    return code;
+  };
 
   const line = (r: (typeof requests)[number]): RequestLine => {
     const state = asCustomerState(r.state);
@@ -176,20 +201,21 @@ export function sampleHelpPort(options: SampleOptions = {}): HelpPort {
       };
     },
     threadFileUrl: async () => null,
-    async reply(code, body, retryKey) {
+    async reply(code, body, retryKey, files) {
       const r = mine(code);
       if (r === null) throw new RequestRefused("gone");
       const done = sent.get(retryKey);
       if (done !== undefined) return { code: done, followsUp: done === code ? null : code };
+      if (!sendFiles(files)) throw new RequestRefused("state");
       const at = stamp();
       if (line(r).replyFollowsUp) {
         const fresh = `HH-${String(nextCode++)}`;
         requests.unshift({ ...r, code: fresh, state: "open", followUpOf: code, createdAt: at, updatedAt: at, solvedAt: null, closedAt: null });
-        messages.push({ id: `m-${String(messages.length + 1)}`, code: fresh, side: "customer", author: null, body, at, files: [] });
+        messages.push({ id: `m-${String(messages.length + 1)}`, code: fresh, side: "customer", author: null, body, at, files: filesOf(files) });
         sent.set(retryKey, fresh);
         return { code: fresh, followsUp: code };
       }
-      messages.push({ id: `m-${String(messages.length + 1)}`, code, side: "customer", author: null, body, at, files: [] });
+      messages.push({ id: `m-${String(messages.length + 1)}`, code, side: "customer", author: null, body, at, files: filesOf(files) });
       if (r.state === "waiting" || r.state === "solved") r.state = "open";
       r.solvedAt = r.state === "open" ? null : r.solvedAt;
       r.updatedAt = at;
@@ -216,21 +242,31 @@ export function sampleHelpPort(options: SampleOptions = {}): HelpPort {
     async send(input: FormInput): Promise<FormOutcome> {
       if (!DATA.settings.webFormOn) return { ok: false, reason: "off" };
       if (!DATA.topics.some((t) => t.id === input.topicId)) return { ok: false, reason: "topic" };
-      if (reader.kind === "customer") {
-        const code = `HH-${String(nextCode++)}`;
-        const at = new Date(now).toISOString();
-        requests.unshift({ code, subject: input.subject, state: "new", topicId: input.topicId, productId: input.productId, followUpOf: null, createdAt: at, updatedAt: at, solvedAt: null, closedAt: null });
-        messages.push({ id: `m-${String(messages.length + 1)}`, code, side: "customer", author: null, body: input.body, at, files: [] });
-        return { ok: true, code, waitsForConfirm: false };
-      }
-      pending.add(input.retryKey);
+      if (!sendFiles(input.files)) return { ok: false, reason: "files" };
+      if (reader.kind === "customer") return { ok: true, code: open(input), waitsForConfirm: false };
+      pending.set(input.retryKey, input);
       return { ok: true, code: null, waitsForConfirm: true };
+    },
+    async uploadFile(file: File): Promise<UploadOutcome> {
+      if (file.size > FILE_MAX_BYTES) return { ok: false, reason: "too-big" };
+      const kept: SentFile = { id: `up-${String(uploads.size + 1)}-${String(Date.now())}`, name: file.name, size: file.size, kind: file.type.split("/")[1] ?? "file" };
+      uploads.set(kept.id, kept);
+      return { ok: true, file: kept };
     },
     async confirmAgain() {},
     async withdraw(retryKey) {
       return pending.delete(retryKey);
     },
     peekConfirm: async (token) => token === SAMPLE_TOKEN,
-    confirm: async (token) => token === SAMPLE_TOKEN,
+    async confirm(token): Promise<ConfirmOutcome> {
+      if (token !== SAMPLE_TOKEN) return { ok: false };
+      // The newest waiting request starts, and opens for the one who pressed, as its own link would.
+      const waiting = [...pending.values()].pop();
+      if (waiting === undefined) return { ok: true, code: null };
+      pending.delete(waiting.retryKey);
+      const code = open(waiting);
+      if (reader.kind !== "customer") reader = { kind: "link", code };
+      return { ok: true, code };
+    },
   };
 }

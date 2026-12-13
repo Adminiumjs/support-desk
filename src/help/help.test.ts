@@ -13,7 +13,7 @@ import { helpSampleText, HELP_SAMPLE_FILE } from "../../scripts/write-sample.ts"
 import { configBase } from "./config.ts";
 import { articleBlocks, readMinutes, snippetOf, wordCount } from "./markdown.ts";
 import { RequestRefused } from "./port.ts";
-import { deskOf, hoursLines, publicHelpPort, sortBy } from "./public-port.ts";
+import { deskOf, hoursLines, publicHelpPort, sortBy, uploadRefusalOf } from "./public-port.ts";
 import { baseOf, parseRoute, pathOf, type Route } from "./route.ts";
 import { SAMPLE_CODE, SAMPLE_TOKEN, sampleHelpPort } from "./sample-port.ts";
 
@@ -110,7 +110,7 @@ describe("the sample the help centre shows in Preview", () => {
     expect(mine.length).toBeGreaterThan(0);
     const waiting = mine.find((r) => r.state === "waiting");
     expect(waiting).toBeDefined();
-    await port.reply(waiting!.code, "It holds now.", "retry-1");
+    await port.reply(waiting!.code, "It holds now.", "retry-1", []);
     const thread = await port.thread(waiting!.code);
     expect(thread?.request.state).toBe("open");
     expect(thread?.messages.at(-1)?.body).toBe("It holds now.");
@@ -120,7 +120,29 @@ describe("the sample the help centre shows in Preview", () => {
     const port = sampleHelpPort();
     expect(await port.peekConfirm("wrong")).toBe(false);
     expect(await port.peekConfirm(SAMPLE_TOKEN)).toBe(true);
-    expect(await port.confirm(SAMPLE_TOKEN)).toBe(true);
+    // A press with nothing waiting confirms and opens nothing.
+    expect(await port.confirm(SAMPLE_TOKEN)).toEqual({ ok: true, code: null });
+    expect(await port.confirm("wrong")).toEqual({ ok: false });
+  });
+
+  it("starts the waiting request at the press, with its files, and opens it for the one who pressed", async () => {
+    const port = sampleHelpPort();
+    const file = new File(["photo"], "thermostat.jpg", { type: "image/jpeg" });
+    const up = await port.uploadFile(file);
+    expect(up).toMatchObject({ ok: true, file: { name: "thermostat.jpg", size: 5 } });
+    if (!up.ok) return;
+    const input = { topicId: "topic:connectivity", productId: null, orderRef: null, serial: null, subject: "Schedule", body: "Forgets the evening", name: "Ruth", email: "ruth@example.net", language: "en-US", files: [up.file.id], retryKey: "k-press" };
+    expect(await port.send({ ...input, files: ["made-up"] })).toEqual({ ok: false, reason: "files" });
+    expect(await port.send(input)).toEqual({ ok: true, code: null, waitsForConfirm: true });
+    const pressed = await port.confirm(SAMPLE_TOKEN);
+    expect(pressed.ok && pressed.code).toMatch(/^HH-\d+$/);
+    const code = (pressed as { code: string }).code;
+    expect(port.reader()).toEqual({ kind: "link", code });
+    const thread = await port.thread(code);
+    expect(thread?.messages[0]?.files.map((f) => f.name)).toEqual(["thermostat.jpg"]);
+    // A file is taken once: the next form can't name it again.
+    expect(await port.send({ ...input, retryKey: "k-2" })).toEqual({ ok: false, reason: "files" });
+    expect(await port.uploadFile(new File([new Uint8Array(21 * 1024 * 1024)], "big.zip"))).toEqual({ ok: false, reason: "too-big" });
   });
 });
 
@@ -169,7 +191,7 @@ describe("the public port", () => {
     const linkClient = fakeClient({ requests: async () => [{ code: "HH-9" }], reply }, { openShared, isClaimed: () => false });
     const port = publicHelpPort({ client: fakeClient({}, { isClaimed: () => false }), linkClient, tables: {} });
     expect(await port.openRequestLink("link-code")).toEqual({ ok: true, code: "HH-9" });
-    await port.reply("HH-9", "Thanks", "retry-7");
+    await port.reply("HH-9", "Thanks", "retry-7", []);
     expect(openShared).toHaveBeenCalledTimes(2);
     expect(reply.mock.calls.map((c) => (c[1] as { retryKey: string }).retryKey)).toEqual(["retry-7", "retry-7"]);
   });
@@ -183,7 +205,7 @@ describe("the public port", () => {
   it("sends a guest's form with their name and address, a customer's without, and maps an unreachable server", async () => {
     const send = vi.fn().mockResolvedValue({ ok: true, code: null, created: true, waitsForConfirm: true });
     const guest = publicHelpPort({ client: fakeClient({ send }, { isClaimed: () => false }), linkClient: null, tables: {} });
-    const input = { topicId: "t1", productId: "p1", orderRef: "", serial: "SN-1", subject: "S", body: "B", name: "Sam", email: "sam@example.com", language: "en-US", retryKey: "k1" };
+    const input = { topicId: "t1", productId: "p1", orderRef: "", serial: "SN-1", subject: "S", body: "B", name: "Sam", email: "sam@example.com", language: "en-US", files: [] as string[], retryKey: "k1" };
     expect(await guest.send(input)).toEqual({ ok: true, code: null, waitsForConfirm: true });
     expect(send.mock.calls[0]?.[0]).toMatchObject({ name: "Sam", email: "sam@example.com", columns: { product_id: "p1", serial: "SN-1" } });
     expect(send.mock.calls[0]?.[0].columns).not.toHaveProperty("order_ref");
@@ -192,6 +214,58 @@ describe("the public port", () => {
     expect(send.mock.calls[1]?.[0]).not.toHaveProperty("email");
     const down = publicHelpPort({ client: fakeClient({ send: vi.fn().mockRejectedValue(new PublicApiError("PUBLIC_NETWORK_UNAVAILABLE" as never, 0, "down")) }), linkClient: null, tables: {} });
     expect(await down.send(input)).toEqual({ ok: false, reason: "unreachable" });
+  });
+
+  it("sends files ahead of the form and the reply, names them, and says why one wasn't taken", async () => {
+    const uploadFile = vi.fn().mockResolvedValueOnce({ id: "u1", name: "a.pdf", size: 3, kind: "pdf" }).mockRejectedValueOnce(new PublicApiError("PUBLIC_UPLOAD_REFUSED" as never, 422, "found", undefined, { reason: "found" }));
+    const send = vi.fn().mockResolvedValue({ ok: true, code: "HH-1", created: true, waitsForConfirm: false });
+    const reply = vi.fn().mockResolvedValue({ code: "HH-1", followsUp: null, created: false });
+    const port = publicHelpPort({ client: fakeClient({ uploadFile, send, reply }), linkClient: null, tables: {} });
+    expect(await port.uploadFile(new File(["pdf"], "a.pdf"))).toEqual({ ok: true, file: { id: "u1", name: "a.pdf", size: 3, kind: "pdf" } });
+    expect(uploadFile.mock.calls[0]?.[1]).toEqual({ name: "a.pdf" });
+    expect(await port.uploadFile(new File(["x"], "x.exe"))).toEqual({ ok: false, reason: "found" });
+    await port.send({ topicId: "t1", productId: null, orderRef: null, serial: null, subject: "S", body: "B", name: "", email: "", language: "en-US", files: ["u1"], retryKey: "k" });
+    expect(send.mock.calls[0]?.[0]).toMatchObject({ files: ["u1"] });
+    await port.send({ topicId: "t1", productId: null, orderRef: null, serial: null, subject: "S", body: "B", name: "", email: "", language: "en-US", files: [], retryKey: "k2" });
+    expect(send.mock.calls[1]?.[0]).not.toHaveProperty("files");
+    await port.reply("HH-1", "Here", "r1", ["u2"]);
+    expect(reply.mock.calls[0]?.[1]).toEqual({ body: "Here", retryKey: "r1", files: ["u2"] });
+    // An Adminium before the desk's files takes none, and says so.
+    const old = publicHelpPort({ client: fakeClient({}), linkClient: null, tables: {} });
+    expect(await old.uploadFile(new File(["x"], "x.png"))).toEqual({ ok: false, reason: "off" });
+    expect(uploadRefusalOf(new PublicApiError("PUBLIC_NETWORK_UNAVAILABLE" as never, 0, "down"))).toBe("unreachable");
+    expect(uploadRefusalOf(new PublicApiError("PUBLIC_UPLOAD_REFUSED" as never, 413, "big", undefined, { reason: "too-big" }))).toBe("too-big");
+    expect(uploadRefusalOf(new PublicApiError("PUBLIC_UPLOAD_REFUSED" as never, 507, "full", undefined, { reason: "quota" }))).toBe("quota");
+  });
+
+  it("opens the request a confirm press proved on the ticket key, and reads it there", async () => {
+    const confirmAndOpen = vi.fn().mockResolvedValue({ request: { code: "HH-3535", key: "ticket", session: "s".repeat(43), expiresAt: 9_999 } });
+    const adoptSession = vi.fn();
+    const linkRequests = vi.fn().mockResolvedValue([{ code: "HH-3535", subject: "S", state: "new", topicId: null, createdAt: null, updatedAt: null, solvedAt: null, closedAt: null, followsUp: null, reopenUntil: null, canSolve: false, replyFollowsUp: false, productId: "p2" }]);
+    const linkClient = fakeClient({ requests: linkRequests }, { adoptSession, isClaimed: () => false });
+    const port = publicHelpPort({ client: fakeClient({ confirmAndOpen }, { isClaimed: () => false }), linkClient, tables: {} });
+    expect(await port.confirm("t")).toEqual({ ok: true, code: "HH-3535" });
+    expect(adoptSession).toHaveBeenCalledWith({ token: "s".repeat(43), expiresAt: 9_999, level: "verified" });
+    expect(port.reader()).toEqual({ kind: "link", code: "HH-3535" });
+    expect((await port.requests())[0]?.productId).toBe("p2");
+    // Confirmed with nothing to open, ended, and an Adminium that answers only true or false.
+    confirmAndOpen.mockResolvedValueOnce({ request: null }).mockResolvedValueOnce(null);
+    expect(await port.confirm("t")).toEqual({ ok: true, code: null });
+    expect(await port.confirm("t")).toEqual({ ok: false });
+    const old = publicHelpPort({ client: fakeClient({ confirm: async () => true }), linkClient, tables: {} });
+    expect(await old.confirm("t")).toEqual({ ok: true, code: null });
+  });
+
+  it("lists a published article's files and downloads them through the desk's help route", async () => {
+    const helpFile = vi.fn().mockResolvedValue({ blob: new Blob(["manual"]), filename: "Manual.pdf", inline: false });
+    const list = vi.fn(async (ref: string) => ({ data: ref === "kb_article_files" ? [{ id: 4, article_id: 9, name: "Manual.pdf", type: "application/pdf", size: 6, file: { id: "f" } }, { id: 5, article_id: 8, name: "Other", file: { id: "g" } }, { id: 6, article_id: 9, name: "Empty", file: null }] : [] }));
+    const port = publicHelpPort({ client: fakeClient({ helpFile }, { list }), linkClient: null, tables: {} });
+    const files = await port.articleFiles("9");
+    expect(files).toEqual([{ id: "4", articleId: "9", name: "Manual.pdf", type: "application/pdf", size: 6 }]);
+    expect(await port.articleFileUrl(files[0]!)).toMatch(/^blob:/);
+    expect(helpFile).toHaveBeenCalledWith("4");
+    const old = publicHelpPort({ client: fakeClient({}, { list }), linkClient: null, tables: {} });
+    expect(await old.articleFiles("9")).toEqual([]);
   });
 
   it("keeps a visitor's first answer to an article: a second is not an error", async () => {
