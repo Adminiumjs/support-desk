@@ -1085,5 +1085,10 @@
   "wlTurnedOff": "La charge est désactivée.",
   "clockHow": "Comment c’est calculé",
   "timeHint": "Heure sur 24 h, par exemple 09:00.",
-  "spanOverlapErr": "Les horaires d’un même jour ne peuvent pas se chevaucher."
+  "spanOverlapErr": "Les horaires d’un même jour ne peuvent pas se chevaucher.",
+  "why_code_DESK_ADDRESS_UNCONFIRMED": "Cette adresse vient d’un chat et n’est pas confirmée. Demandez une confirmation. Une note reste possible.",
+  "why_code_DESK_CONFIRM_LIMIT": "Une confirmation a déjà été demandée trois fois aujourd’hui. Redemandez demain.",
+  "why_code_DESK_CONFIRM_LIMIT_ADDRESS": "Cette adresse a reçu assez d’e-mails de confirmation aujourd’hui. Redemandez demain.",
+  "spamSender": "Les prochains e-mails de l’expéditeur sont aussi retenus comme spam, quelle que soit la boîte de réception.",
+  "spamOnlyThis": "Ce ticket seulement. Les prochains e-mails de l’expéditeur arrivent comme d’habitude."
 }

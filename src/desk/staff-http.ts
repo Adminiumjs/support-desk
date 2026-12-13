@@ -56,8 +56,9 @@ export function staffHttp(config: StaffDeskConfig, fetchImpl: typeof fetch) {
     }
     if (res.ok) return doc;
     const error = record(record(doc)["error"]);
-    const reason = text(record(error["details"])["reason"]);
-    throw new DeskError(res.status, reason ?? text(error["code"]) ?? "ERROR", text(error["message"]) ?? "");
+    const details = record(error["details"]);
+    const reason = text(details["reason"]);
+    throw new DeskError(res.status, reason ?? text(error["code"]) ?? "ERROR", text(error["message"]) ?? "", details);
   }
   /** One page of a table's rows, as this person's grants and row limits read them. */
   const rows = async (ref: string, q: Record<string, string | number> = {}): Promise<Row[]> => {

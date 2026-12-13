@@ -219,8 +219,9 @@ export function staffDeskPort(
       return send(method, path, body, false);
     }
     // A refusal names its reason in its details when the code is a general one (a 403's FORBIDDEN, a 422's VALIDATION_FAILED).
-    const reason = text(record(error["details"])["reason"]);
-    throw new DeskError(res.status, reason ?? code, text(error["message"]) ?? code);
+    const details = record(error["details"]);
+    const reason = text(details["reason"]);
+    throw new DeskError(res.status, reason ?? code, text(error["message"]) ?? code, details);
   }
 
   const list = async (ref: string, q: Record<string, string | number> = {}): Promise<Row[]> => {

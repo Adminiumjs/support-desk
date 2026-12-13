@@ -1085,5 +1085,10 @@
   "wlTurnedOff": "工作量已關閉。",
   "clockHow": "計算方式",
   "timeHint": "24 小時制，例如 09:00。",
-  "spanOverlapErr": "同一天的營業時段不能重疊。"
+  "spanOverlapErr": "同一天的營業時段不能重疊。",
+  "why_code_DESK_ADDRESS_UNCONFIRMED": "這個地址來自聊天，尚未確認。請對方確認。仍可新增備註。",
+  "why_code_DESK_CONFIRM_LIMIT": "今天已經請對方確認過三次。請明天再試。",
+  "why_code_DESK_CONFIRM_LIMIT_ADDRESS": "這個地址今天收到的確認信已達上限。請明天再試。",
+  "spamSender": "對方之後的信件也會當作垃圾郵件暫留，無論寄到哪個收件匣。",
+  "spamOnlyThis": "僅此工單。對方之後的信件照常進來。"
 }

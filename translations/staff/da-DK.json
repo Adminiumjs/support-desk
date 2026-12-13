@@ -1085,5 +1085,10 @@
   "wlTurnedOff": "Arbejdsbyrde er slået fra.",
   "clockHow": "Sådan blev det regnet ud",
   "timeHint": "24-timers tid, fx 09:00.",
-  "spanOverlapErr": "Åbningstider på samme dag må ikke overlappe."
+  "spanOverlapErr": "Åbningstider på samme dag må ikke overlappe.",
+  "why_code_DESK_ADDRESS_UNCONFIRMED": "Adressen kom fra en chat og er ikke bekræftet. Bed om bekræftelse. En note virker stadig.",
+  "why_code_DESK_CONFIRM_LIMIT": "De er blevet bedt om at bekræfte tre gange i dag. Spørg igen i morgen.",
+  "why_code_DESK_CONFIRM_LIMIT_ADDRESS": "Den adresse har fået nok bekræftelsesmails i dag. Spørg igen i morgen.",
+  "spamSender": "Afsenderens senere mails holdes også tilbage som spam, uanset indbakke.",
+  "spamOnlyThis": "Kun denne sag. Afsenderens senere mails kommer ind som normalt."
 }

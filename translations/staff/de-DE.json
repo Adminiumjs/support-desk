@@ -1085,5 +1085,10 @@
   "wlTurnedOff": "Auslastung ist aus.",
   "clockHow": "Wie das berechnet wurde",
   "timeHint": "24-Stunden-Zeit, etwa 09:00.",
-  "spanOverlapErr": "Öffnungszeiten eines Tages dürfen sich nicht überschneiden."
+  "spanOverlapErr": "Öffnungszeiten eines Tages dürfen sich nicht überschneiden.",
+  "why_code_DESK_ADDRESS_UNCONFIRMED": "Die Adresse stammt aus einem Chat und ist nicht bestätigt. Bitten Sie um Bestätigung. Eine Notiz geht trotzdem.",
+  "why_code_DESK_CONFIRM_LIMIT": "Heute wurde schon dreimal um Bestätigung gebeten. Bitten Sie morgen erneut.",
+  "why_code_DESK_CONFIRM_LIMIT_ADDRESS": "An diese Adresse gingen heute genug Bestätigungsmails. Bitten Sie morgen erneut.",
+  "spamSender": "Spätere Mails des Absenders werden ebenfalls als Spam zurückgehalten, in jedem Posteingang.",
+  "spamOnlyThis": "Nur dieses Ticket. Spätere Mails des Absenders kommen wie gewohnt an."
 }

@@ -1085,5 +1085,10 @@
   "wlTurnedOff": "Workload is off.",
   "clockHow": "How this was worked out",
   "timeHint": "24-hour time, like 09:00.",
-  "spanOverlapErr": "Opening hours on one day can’t overlap."
+  "spanOverlapErr": "Opening hours on one day can’t overlap.",
+  "why_code_DESK_ADDRESS_UNCONFIRMED": "Their address came from a chat and isn’t confirmed. Ask them to confirm it. A note still works.",
+  "why_code_DESK_CONFIRM_LIMIT": "They’ve been asked to confirm three times today. Ask again tomorrow.",
+  "why_code_DESK_CONFIRM_LIMIT_ADDRESS": "That address has had enough confirm mails today. Ask again tomorrow.",
+  "spamSender": "Their later mail is held as spam too, whichever inbox it reaches.",
+  "spamOnlyThis": "Only this ticket. Their later mail still comes in as usual."
 }

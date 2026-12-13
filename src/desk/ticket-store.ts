@@ -270,6 +270,12 @@ export async function sendReply(): Promise<{ refusedSteps: string[] } | null> {
       set({ busy: null, reviewed: false, held: { base: version, now: now?.ticket.threadVersion ?? version + 1, fresh } });
       return null;
     }
+    if (error instanceof DeskError && error.code === "DESK_ADDRESS_UNCONFIRMED") {
+      // The address was a chat's and nobody confirmed it: read the ticket again, and its blocked line offers the ask.
+      await readTicket(true);
+      set({ busy: null, problem: null });
+      return null;
+    }
     set({ busy: null, problem: error instanceof DeskError ? { kind: "refused", code: error.code } : error instanceof LostReply ? { kind: "maybe" } : { kind: "lost" } });
     return null;
   }
@@ -396,7 +402,11 @@ export async function followUp(): Promise<{ code: string; created: boolean } | s
 }
 
 /** A refusal's code, or LOST when nobody knows whether it happened. */
-const codeOf = (error: unknown): string => (error instanceof DeskError ? error.code : "LOST");
+/** A refusal's code for its words: a day's cap on confirm mails says whether it is the ticket's or the address's. */
+const codeOf = (error: unknown): string => {
+  if (!(error instanceof DeskError)) return "LOST";
+  return error.code === "DESK_CONFIRM_LIMIT" && error.details["per"] === "address" ? "DESK_CONFIRM_LIMIT_ADDRESS" : error.code;
+};
 
 /** Marked as spam: out of the queue, under held mail, nothing sent to anybody. Null when done, else the refusal. */
 export async function markSpam(): Promise<string | null> {

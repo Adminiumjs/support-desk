@@ -104,6 +104,13 @@ const whenOf = (i18n: DeskI18n, iso: string): string => `${i18n.day(iso)} ${i18n
 const firstOf = (name: string | null, i18n: DeskI18n): string => (name?.trim().split(/\s+/)[0] ?? "") || i18n.t("noName");
 
 /** A refusal's words, from the server's code. */
+/** Ask the customer to confirm their address, and say how it went. */
+function askSaying(email: string | null, business: string, t: DeskI18n["t"]): Promise<void> {
+  return askToConfirm().then((done) => {
+    showToast(typeof done === "string" ? t("refusedLine", { why: whyOf(done, t) }) : t("confirmSent", { email: email ?? "", business }));
+  });
+}
+
 export function whyOf(code: string, t: DeskI18n["t"]): string {
   const key = `why_code_${code}` as DeskKey;
   const said = t(key);
@@ -400,7 +407,7 @@ function Banners({ view }: { view: TicketView }): ReactNode {
         : [],
     });
   }
-  const notAsked = tk.source === "chat" && tk.addressState === "unverified";
+  const notAsked = tk.source === "chat" && tk.addressState !== "confirmed" && tk.addressState !== "pending";
   if (notAsked) {
     // The last time somebody asked them to confirm, and when the next ask is taken.
     const asked = view.events.filter((e) => e.kind === "link" && e.data["by"] === "confirm-ask").reduce<string | null>((last, e) => (last === null || e.at > last ? e.at : last), null);
@@ -422,10 +429,7 @@ function Banners({ view }: { view: TicketView }): ReactNode {
                 primary: true,
                 disabled: waiting,
                 icon: <Mail size={15} aria-hidden />,
-                on: () =>
-                  void askToConfirm().then((done) => {
-                    showToast(typeof done === "string" ? t("refusedLine", { why: whyOf(done, t) }) : t("confirmSent", { email: tk.email ?? "", business: setup?.business ?? "" }));
-                  }),
+                on: () => void askSaying(tk.email, setup?.business ?? "", t),
               },
             ]
           : []),
@@ -984,6 +988,9 @@ function Composer({ view }: { view: TicketView }): ReactNode {
   const cf = firstOf(tk.name, i18n);
   const block = replyBlock(view);
   const blocked = block !== null || me?.works !== true;
+  const setup = useDesk((st) => st.setup);
+  // Their address came from a chat: asking them to confirm it is what lets a reply go.
+  const mayAsk = block === "chat" && me?.works === true && tk.email !== null && tk.state !== "closed";
   const reason = block === "guest" ? t("guestReason", { name: cf }) : block === "chat" ? t("chatReason", { name: cf }) : block === "merged" ? t("mergedReason", { code: tk.mergedInto?.code ?? "" }) : block === "spam" ? t("spamReason") : block === "erased" ? t("erasedReason") : block === "closed" ? t("closedReason") : "";
   const reply = useRef<HTMLTextAreaElement>(null);
   const note = useRef<HTMLTextAreaElement>(null);
@@ -1076,7 +1083,13 @@ function Composer({ view }: { view: TicketView }): ReactNode {
             {blocked && reason !== "" && (
               <div className="tk-blocked">
                 <Ban size={15} aria-hidden />
-                {reason}
+                <span>{reason}</span>
+                {mayAsk && (
+                  <button type="button" className="tk-btn tk-blocked-act" onClick={() => void askSaying(tk.email, setup?.business ?? "", t)}>
+                    <Mail size={14} aria-hidden />
+                    {t("askConfirm")}
+                  </button>
+                )}
               </div>
             )}
             <div className="tk-to">

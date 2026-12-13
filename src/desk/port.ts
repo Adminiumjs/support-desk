@@ -403,11 +403,14 @@ export interface DeskPort {
 export class DeskError extends Error {
   readonly status: number;
   readonly code: string;
-  constructor(status: number, code: string, message = code) {
+  /** The refusal's details as the server gave them (a cap's `per`, say); empty when it gave none. */
+  readonly details: Readonly<Record<string, unknown>>;
+  constructor(status: number, code: string, message = code, details: Readonly<Record<string, unknown>> = {}) {
     super(message);
     this.name = "DeskError";
     this.status = status;
     this.code = code;
+    this.details = details;
   }
 }
 

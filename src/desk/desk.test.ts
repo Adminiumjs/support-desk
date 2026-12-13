@@ -287,9 +287,19 @@ describe("spam, Cc and the ask to confirm", () => {
     await expect(port.confirmAsk(confirmed.ticket.id)).rejects.toMatchObject({ code: "DESK_ADDRESS_CONFIRMED" });
   });
 
+  it("refuses a reply to a chat whose address nobody confirmed, and blocks the box the same way", async () => {
+    const port = sampleDeskPort();
+    const view = await port.ticket("HH-3528");
+    expect(replyBlock(view)).toBe("chat");
+    // Any address a chat gave that isn't confirmed, not only one marked unverified.
+    expect(replyBlock({ ...view, ticket: { ...view.ticket, addressState: null } })).toBe("chat");
+    expect(replyBlock({ ...view, ticket: { ...view.ticket, addressState: "confirmed" } })).toBeNull();
+    await expect(port.reply(view.ticket.id, { body: "Hello", version: view.ticket.threadVersion, then: "waiting", files: [], cc: [] } as never)).rejects.toMatchObject({ status: 409, code: "DESK_ADDRESS_UNCONFIRMED" });
+  });
+
   it("names every refusal the new verbs can give", () => {
     const t = makeT("en-US");
-    for (const code of ["DESK_TICKET_SPAM", "DESK_TICKET_NOT_SPAM", "DESK_CC_ADDRESS", "DESK_CC_OWN_ADDRESS", "DESK_CC_TICKET_ADDRESS", "DESK_CC_FULL", "DESK_ADDRESS_CONFIRMED", "DESK_NO_ADDRESS", "DESK_ASKED_JUST_NOW", "DESK_LINK_STOPPED", "DESK_MAIL_UNAVAILABLE", "NO_DESK_RELEASE_ACCESS", "DESK_HELD_DECIDED"])
+    for (const code of ["DESK_ADDRESS_UNCONFIRMED", "DESK_CONFIRM_LIMIT", "DESK_CONFIRM_LIMIT_ADDRESS", "DESK_TICKET_SPAM", "DESK_TICKET_NOT_SPAM", "DESK_CC_ADDRESS", "DESK_CC_OWN_ADDRESS", "DESK_CC_TICKET_ADDRESS", "DESK_CC_FULL", "DESK_ADDRESS_CONFIRMED", "DESK_NO_ADDRESS", "DESK_ASKED_JUST_NOW", "DESK_LINK_STOPPED", "DESK_MAIL_UNAVAILABLE", "NO_DESK_RELEASE_ACCESS", "DESK_HELD_DECIDED"])
       expect(t(`why_code_${code}` as DeskKey)).not.toBe(`why_code_${code}`);
   });
 });

@@ -61,7 +61,8 @@ export function replyBlock(view: TicketView): "guest" | "chat" | "merged" | "spa
   if (t.spamAt !== null) return "spam";
   if (view.customer?.erased === true || t.linkStopped) return "erased";
   if (t.addressState === "pending") return "guest";
-  if (t.source === "chat" && t.addressState === "unverified") return "chat";
+  // A chat's address is only what was typed: no reply goes to it until it is confirmed (the server refuses one).
+  if (t.source === "chat" && t.addressState !== "confirmed") return "chat";
   if (t.state === "closed") return "closed";
   return null;
 }

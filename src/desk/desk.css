@@ -474,6 +474,9 @@ html[lang^="ar"] body { font-family: system-ui, "Segoe UI", Tahoma, sans-serif; 
 .tk-box.blocked > :not(.tk-blocked) { opacity: 0.55; }
 .tk-box.note { border: 1px dashed var(--note-border); background: var(--note-soft); box-shadow: none; }
 .tk-blocked { display: flex; align-items: center; gap: 8px; padding: 12px 14px; color: var(--fg-muted); font-weight: 700; background: var(--surface-2); border-radius: 14px 14px 0 0; border-block-end: 1px solid var(--border); }
+.tk-blocked { flex-wrap: wrap; }
+.tk-blocked > span { flex: 1 1 200px; }
+.tk-blocked-act { min-height: 36px; }
 .tk-to { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 8px 14px; border-block-end: 1px solid var(--border); font-family: var(--mono); font-weight: 500; font-size: 12px; color: var(--fg-muted); min-height: 34px; }
 .tk-box textarea { display: block; width: 100%; padding: 12px 14px; border: none; outline: none; resize: vertical; background: transparent; color: var(--fg); font: inherit; font-size: 13.5px; line-height: 1.55; }
 .tk-box textarea:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; border-radius: 4px; }

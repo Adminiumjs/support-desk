@@ -1085,5 +1085,10 @@
   "wlTurnedOff": "Vytížení je vypnuté.",
   "clockHow": "Jak se to spočítalo",
   "timeHint": "Čas ve 24hodinovém formátu, třeba 09:00.",
-  "spanOverlapErr": "Otevírací doby jednoho dne se nesmí překrývat."
+  "spanOverlapErr": "Otevírací doby jednoho dne se nesmí překrývat.",
+  "why_code_DESK_ADDRESS_UNCONFIRMED": "Adresa pochází z chatu a není potvrzená. Požádejte o potvrzení. Poznámka funguje i tak.",
+  "why_code_DESK_CONFIRM_LIMIT": "O potvrzení se dnes žádalo už třikrát. Požádejte znovu zítra.",
+  "why_code_DESK_CONFIRM_LIMIT_ADDRESS": "Na tuto adresu dnes odešlo dost potvrzovacích e-mailů. Požádejte znovu zítra.",
+  "spamSender": "Další e-maily od odesílatele se také zadrží jako spam, v kterékoli schránce.",
+  "spamOnlyThis": "Jen tento tiket. Další e-maily od odesílatele přijdou jako obvykle."
 }

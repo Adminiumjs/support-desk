@@ -403,6 +403,8 @@ export function sampleDeskPort(options: SampleOptions = {}): DeskPort & { data: 
       if (view.ticket.mergedInto !== null) throw new DeskError(409, "DESK_TICKET_MERGED");
       if (t.spamAt) throw new DeskError(409, "DESK_TICKET_SPAM");
       if (t.addressState === "pending") throw new DeskError(409, "DESK_ADDRESS_PENDING");
+      // A chat's address is only what was typed: nothing goes to it until it is confirmed.
+      if (view.ticket.source === "chat" && view.ticket.addressState !== "confirmed") throw new DeskError(409, "DESK_ADDRESS_UNCONFIRMED");
       if (t.state === "closed") throw new DeskError(409, "DESK_TICKET_CLOSED");
       if (input.version !== view.ticket.threadVersion) throw new DeskError(409, "DESK_NEW_MESSAGE");
       return later(() => {

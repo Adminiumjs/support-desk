@@ -60,7 +60,7 @@ function SpamDialog({ view }: { view: TicketView }): ReactNode {
     <Frame title={t("spamTitle", { code: tk.code })} onClose={closeTicketDialog}>
       <p className="dialog-lead">{t("spamLead")}</p>
       <ul className="dialog-items">
-        {(["spam1", "spam2", "spam3"] as const).map((k) => (
+        {(["spam1", "spam2", "spam3", me?.rights.release === true ? "spamSender" : "spamOnlyThis"] as const).map((k) => (
           <li key={k} className="dialog-item static">
             <Check size={16} aria-hidden />
             <span className="dialog-item-text">{t(k)}</span>
