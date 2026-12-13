@@ -1083,5 +1083,7 @@
   "wlOffLead": "Un administrateur du desk peut l’activer.",
   "wlTurnedOn": "La charge est activée.",
   "wlTurnedOff": "La charge est désactivée.",
-  "clockHow": "Comment c’est calculé"
+  "clockHow": "Comment c’est calculé",
+  "timeHint": "Heure sur 24 h, par exemple 09:00.",
+  "spanOverlapErr": "Les horaires d’un même jour ne peuvent pas se chevaucher."
 }

@@ -56,6 +56,10 @@ export interface DeskI18n {
   minutes(n: number): string;
   /** "Tue 17 Nov" in the desk's zone. */
   day(iso: string | null): string;
+  /** "17 Nov" in the desk's zone: a chart's axis, where a weekday would crowd its neighbours. */
+  short(iso: string | null): string;
+  /** A share as a percent in the reader's figures: 77 is "77%". */
+  percent(n: number): string;
   /** "10:40" in the desk's zone. */
   time(iso: string | null): string;
   /** "Tue 17 Nov · 10:40". */
@@ -95,9 +99,11 @@ export function makeI18n(locale: LocaleTag, zone: string, setLocale: (tag: Local
     }
   };
   const dayF = fmt({ weekday: "short", day: "numeric", month: "short" });
+  const shortF = fmt({ day: "numeric", month: "short" });
   const timeF = fmt({ hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
   const ymd = fmt({ year: "numeric", month: "2-digit", day: "2-digit" });
   const nf = new Intl.NumberFormat(tag);
+  const pf = new Intl.NumberFormat(tag, { style: "percent", maximumFractionDigits: 0 });
   const when = (iso: string | null, f: Intl.DateTimeFormat) => {
     if (iso === null || iso === "") return "";
     const d = new Date(iso);
@@ -118,6 +124,8 @@ export function makeI18n(locale: LocaleTag, zone: string, setLocale: (tag: Local
       return t("dur_hm", { h: nf.format(h), m: nf.format(m) });
     },
     day: (iso) => when(iso, dayF),
+    short: (iso) => when(iso, shortF),
+    percent: (n) => pf.format(n / 100),
     time: (iso) => when(iso, timeF),
     stamp: (iso) => (iso === null ? "" : `${when(iso, dayF)} · ${when(iso, timeF)}`),
     opened: (iso, now) => (iso !== null && when(iso, ymd) === ymd.format(new Date(now)) ? when(iso, timeF) : when(iso, dayF)),

@@ -64,7 +64,7 @@ function figures(f: ReportFigures, i18n: DeskI18n) {
     { label: t("kResMed"), value: median(f.resolution, i18n) },
     { label: t("kResMet"), value: metOf(f.resolution, i18n) },
     f.rating.shown && f.rating.pct !== null
-      ? { label: t("kCsat"), value: `${i18n.number(f.rating.pct)}%`, sub: t("ofAnswers", { n: i18n.number(f.rating.answers) }, f.rating.answers) }
+      ? { label: t("kCsat"), value: i18n.percent(f.rating.pct), sub: t("ofAnswers", { n: i18n.number(f.rating.answers) }, f.rating.answers) }
       : { label: t("kCsat"), value: t("hidden"), sub: t("csatFloor", { n: i18n.number(f.rating.answers) }, f.rating.answers) },
     ...(f.dataProtection.answered === 0 ? [] : [{ label: t("kPrivacy"), value: t("privacyMet", { a: i18n.number(f.dataProtection.met), b: i18n.number(f.dataProtection.answered) }) }]),
   ];
@@ -92,7 +92,7 @@ function Window({ days }: { days: number }): ReactNode {
           { label: t("kSolved"), tone: "pos" },
         ]}
         // Each bar is the seven days up to its end; labelled by its own first day.
-        points={r.weeks.map((w) => ({ key: w.from, label: i18n.day(new Date(Date.parse(w.from) + 1).toISOString()), a: w.created, b: w.solved }))}
+        points={r.weeks.map((w) => ({ key: w.from, label: i18n.short(new Date(Date.parse(w.from) + 1).toISOString()), a: w.created, b: w.solved }))}
       />
       <Table
         title={t("topTopics")}
@@ -109,7 +109,7 @@ function Window({ days }: { days: number }): ReactNode {
         columns={[{ label: t("d_team") }, { label: t("kCreated"), width: "80px", end: true }, { label: t("kSolved"), width: "80px", end: true }, { label: t("kFirstMet"), width: "130px", end: true }]}
         rows={r.byTeam.map((b) => ({
           key: b.team,
-          cells: [<Two key="n" strong text={b.name} />, <Mono key="c">{i18n.number(b.created)}</Mono>, <Mono key="s">{i18n.number(b.solved)}</Mono>, <Mono key="f">{b.firstReply.metPct === null ? "—" : `${i18n.number(b.firstReply.metPct)}%`}</Mono>],
+          cells: [<Two key="n" strong text={b.name} />, <Mono key="c">{i18n.number(b.created)}</Mono>, <Mono key="s">{i18n.number(b.solved)}</Mono>, <Mono key="f">{b.firstReply.metPct === null ? "—" : i18n.percent(b.firstReply.metPct)}</Mono>],
         }))}
         foot={r.teamsWithheld > 0 ? t("teamsWithheld", { n: i18n.number(r.teamsWithheld) }, r.teamsWithheld) : undefined}
       />

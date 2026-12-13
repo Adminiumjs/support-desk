@@ -173,7 +173,7 @@ export function LookPane({ settings, worn, onSaved }: { settings: DeskSettings; 
         </fieldset>
       ))}
       {others.length > 0 && (
-        <div className="bk-span">
+        <div className="bk-add-row">
           <SelectField label={t("lkAddLang")} value={adding} onChange={setAdding} options={[{ value: "", label: t("pickOne") }, ...others.map((tag) => ({ value: tag, label: LOCALES[tag].native }))]} hint={t("lkAddLangHint")} />
           <Btn
             small

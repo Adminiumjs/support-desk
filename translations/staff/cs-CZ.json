@@ -1083,5 +1083,7 @@
   "wlOffLead": "Zapnout ho může správce desku.",
   "wlTurnedOn": "Vytížení je zapnuté.",
   "wlTurnedOff": "Vytížení je vypnuté.",
-  "clockHow": "Jak se to spočítalo"
+  "clockHow": "Jak se to spočítalo",
+  "timeHint": "Čas ve 24hodinovém formátu, třeba 09:00.",
+  "spanOverlapErr": "Otevírací doby jednoho dne se nesmí překrývat."
 }

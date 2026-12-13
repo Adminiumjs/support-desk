@@ -229,7 +229,8 @@ export function deskSampleOf(bundle: Bundle, world: Doc): DeskSample {
     business: text((world["COMPANY"] as Doc | undefined)?.["name"]) ?? "Hearth",
     roles: ROLES,
     agents,
-    teams: named("teams"),
+    // The install seeds a "Support" team for its first inbox; the server lists it beside the sample's own.
+    teams: [...named("teams"), { id: "support", name: "Support" }],
     inboxes: ((world["INBOXES"] as Doc[]) ?? []).map((i) => ({ id: String(i["id"]), name: String(i["name"]) })),
     topics: named("topics"),
     tags: named("tags"),

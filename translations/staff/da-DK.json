@@ -1083,5 +1083,7 @@
   "wlOffLead": "En desk-administrator kan slå den til.",
   "wlTurnedOn": "Arbejdsbyrde er slået til.",
   "wlTurnedOff": "Arbejdsbyrde er slået fra.",
-  "clockHow": "Sådan blev det regnet ud"
+  "clockHow": "Sådan blev det regnet ud",
+  "timeHint": "24-timers tid, fx 09:00.",
+  "spanOverlapErr": "Åbningstider på samme dag må ikke overlappe."
 }

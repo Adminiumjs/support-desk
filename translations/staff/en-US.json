@@ -1083,5 +1083,7 @@
   "wlOffLead": "A desk admin can turn it on.",
   "wlTurnedOn": "Workload is on.",
   "wlTurnedOff": "Workload is off.",
-  "clockHow": "How this was worked out"
+  "clockHow": "How this was worked out",
+  "timeHint": "24-hour time, like 09:00.",
+  "spanOverlapErr": "Opening hours on one day can’t overlap."
 }

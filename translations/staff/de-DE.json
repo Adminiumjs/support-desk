@@ -1083,5 +1083,7 @@
   "wlOffLead": "Ein Desk-Admin kann sie einschalten.",
   "wlTurnedOn": "Auslastung ist an.",
   "wlTurnedOff": "Auslastung ist aus.",
-  "clockHow": "Wie das berechnet wurde"
+  "clockHow": "Wie das berechnet wurde",
+  "timeHint": "24-Stunden-Zeit, etwa 09:00.",
+  "spanOverlapErr": "Öffnungszeiten eines Tages dürfen sich nicht überschneiden."
 }

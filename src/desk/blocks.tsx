@@ -433,11 +433,13 @@ export interface Choice {
   label: string;
 }
 
-export function SelectField({ label, value, onChange, options, groups, hint }: { label: string; value: string; onChange: (v: string) => void; options?: Choice[]; groups?: { label: string; options: Choice[] }[]; hint?: string }): ReactNode {
+export function SelectField({ label, value, onChange, options, groups, hint, quiet = false }: { label: string; value: string; onChange: (v: string) => void; options?: Choice[]; groups?: { label: string; options: Choice[] }[]; hint?: string; /** A field in a table's cell: its column says what it is, so its own name is heard, not shown. */ quiet?: boolean }): ReactNode {
   const id = useId();
   return (
     <div className="bk-field">
-      <label htmlFor={id}>{label}</label>
+      <label htmlFor={id} className={quiet ? "sr" : undefined}>
+        {label}
+      </label>
       <select id={id} value={value} aria-describedby={describedBy(id, hint)} onChange={(e) => onChange(e.target.value)}>
         {options?.map((o) => (
           <option key={o.value} value={o.value}>
@@ -591,13 +593,27 @@ export function DateField({ label, value, onChange, hint, error, min }: { label:
 }
 
 /** A time of day, hours and minutes: the browser's own time control. */
-export function TimeField({ label, value, onChange, error }: { label: string; value: string; onChange: (v: string) => void; error?: string }): ReactNode {
+/** A time of day as the comp writes it, 24-hour "09:00", whatever clock the browser's own control would show. */
+export function TimeField({ label, value, onChange, error, hint }: { label: string; value: string; onChange: (v: string) => void; error?: string; hint?: string }): ReactNode {
   const id = useId();
   return (
     <div className="bk-field">
       <label htmlFor={id}>{label}</label>
-      <input id={id} type="time" step={300} value={value} className="mono" aria-invalid={error !== undefined && error !== "" ? true : undefined} aria-describedby={describedBy(id, undefined, error)} onChange={(e) => onChange(e.target.value)} />
-      <FieldFoot id={id} error={error} />
+      <input
+        id={id}
+        type="text"
+        inputMode="numeric"
+        autoComplete="off"
+        maxLength={5}
+        placeholder="09:00"
+        dir="ltr"
+        value={value}
+        className="mono"
+        aria-invalid={error !== undefined && error !== "" ? true : undefined}
+        aria-describedby={describedBy(id, hint, error)}
+        onChange={(e) => onChange(e.target.value)}
+      />
+      <FieldFoot id={id} hint={hint} error={error} />
     </div>
   );
 }

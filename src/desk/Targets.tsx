@@ -136,8 +136,8 @@ function Targets(): ReactNode {
         </Form>
       )}
       <List title={t("pauseRules")}>
-        <Row icon={Pause} title={t("pr1", { st: t("st_on_hold") })} />
-        <Row icon={Play} title={t("pr2", { st: t("st_waiting") })} />
+        <Row icon={Pause} title={t("pr1", { st: t("st_waiting") })} />
+        <Row icon={Play} title={t("pr2", { st: t("st_on_hold") })} />
         <Row icon={Check} title={t("pr3")} />
         <Row icon={Clock} title={t("pr4", { hours: sets[0]?.name ?? "" })} />
         <Row icon={Timer} title={t("pr5", { n: i18n.number(settings.atRiskShare) })} />
@@ -152,6 +152,20 @@ function Targets(): ReactNode {
 
 const PAGE = 10;
 const okTime = (s: string) => /^([01]\d|2[0-3]):[0-5]\d$/.test(s);
+/** Whether any two of a day's spans share a minute. */
+export function spansOverlap(spans: { starts: string; ends: string }[]): boolean {
+  const sorted = [...spans].sort((a, b) => a.starts.localeCompare(b.starts));
+  return sorted.some((s, i) => i > 0 && s.starts < (sorted[i - 1]?.ends ?? ""));
+}
+/** A new span for a day: an hour after the last one closes, for two hours, or the morning when it has none. */
+export function nextSpan(spans: { starts: string; ends: string }[]): { starts: string; ends: string } {
+  const last = [...spans].filter((s) => okTime(s.ends)).sort((a, b) => a.ends.localeCompare(b.ends)).at(-1);
+  if (last === undefined) return { starts: "09:00", ends: "17:00" };
+  const [h = 0, m = 0] = last.ends.split(":").map(Number);
+  const at = (n: number) => `${String(Math.floor(n / 60)).padStart(2, "0")}:${String(n % 60).padStart(2, "0")}`;
+  const from = Math.min(h * 60 + m + 60, 22 * 60);
+  return { starts: at(from), ends: at(Math.min(from + 120, 23 * 60 + 55)) };
+}
 
 /** "Fri 25 Dec 2026": the weekday and the month always shown. */
 const longDate = (day: string, i18n: DeskI18n): string => new Intl.DateTimeFormat(i18n.locale === "ar-EG" ? "ar-EG-u-nu-latn" : i18n.locale, { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(`${day}T12:00:00Z`));
@@ -203,12 +217,14 @@ function HoursOf({ hoursId }: { hoursId: string }): ReactNode {
   };
 
   const spanBad = (s: { starts: string; ends: string }) => !okTime(s.starts) || !okTime(s.ends) || s.starts >= s.ends;
-  const dayBad = day !== null && !day.closed && (day.spans.length === 0 || day.spans.some(spanBad));
+  // Two spans of one day may touch but never overlap: a minute is counted once.
+  const overlaps = day !== null && !day.closed && spansOverlap(day.spans);
+  const dayBad = day !== null && !day.closed && (day.spans.length === 0 || day.spans.some(spanBad) || overlaps);
   const saveDay = () => {
     setDayTried(true);
     if (day === null) return;
     if (dayBad) {
-      useDesk.setState({ said: t("timeErr") });
+      useDesk.setState({ said: overlaps ? t("spanOverlapErr") : t("timeErr") });
       return;
     }
     setBusy(true);
@@ -275,7 +291,7 @@ function HoursOf({ hoursId }: { hoursId: string }): ReactNode {
           title={t("editDayTitle", { day: t(`day_${day.day}`) })}
           span="half"
           actions={[
-            ...(day.closed ? [] : [{ label: t("addSpan"), icon: Plus, onClick: () => setDay({ ...day, spans: [...day.spans, { starts: "13:00", ends: "17:00" }] }) }]),
+            ...(day.closed ? [] : [{ label: t("addSpan"), icon: Plus, onClick: () => setDay({ ...day, spans: [...day.spans, nextSpan(day.spans)] }) }]),
             { label: t("cancel"), onClick: () => setDay(null) },
             { label: t("save"), primary: true, onClick: saveDay, disabled: busy },
           ]}
@@ -285,8 +301,8 @@ function HoursOf({ hoursId }: { hoursId: string }): ReactNode {
           {!day.closed &&
             day.spans.map((s, i) => (
               <div key={i} className="bk-span">
-                <TimeField label={t("dayOpen")} value={s.starts} onChange={(v) => setDay({ ...day, spans: day.spans.map((x, j) => (j === i ? { ...x, starts: v } : x)) })} error={dayTried && spanBad(s) ? t("timeErr") : ""} />
-                <TimeField label={t("dayClose")} value={s.ends} onChange={(v) => setDay({ ...day, spans: day.spans.map((x, j) => (j === i ? { ...x, ends: v } : x)) })} />
+                <TimeField label={t("dayOpen")} hint={t("timeHint")} value={s.starts} onChange={(v) => setDay({ ...day, spans: day.spans.map((x, j) => (j === i ? { ...x, starts: v } : x)) })} error={dayTried && spanBad(s) ? t("timeErr") : ""} />
+                <TimeField label={t("dayClose")} hint={t("timeHint")} error={dayTried && !spanBad(s) && overlaps ? t("spanOverlapErr") : ""} value={s.ends} onChange={(v) => setDay({ ...day, spans: day.spans.map((x, j) => (j === i ? { ...x, ends: v } : x)) })} />
                 {day.spans.length > 1 && <Btn small a={{ label: t("removeSpan"), icon: X, onClick: () => setDay({ ...day, spans: day.spans.filter((_, j) => j !== i) }) }} />}
               </div>
             ))}
@@ -297,16 +313,17 @@ function HoursOf({ hoursId }: { hoursId: string }): ReactNode {
         title={t("hClosed")}
         label={t("hClosed")}
         span="half"
-        columns={[{ label: t("hDate"), width: "150px" }, { label: t("hName") }, { label: t("hSource"), width: "150px" }, { label: "", width: "90px", end: true }]}
+        columns={[{ label: t("hDate"), width: "150px" }, { label: t("hName") }, { label: t("hSource"), width: "170px" }]}
         rows={shown.map((c) => ({
           key: c.id,
           cells: [
             <Mono key="d">{longDate(c.day, i18n)}</Mono>,
             <Two key="n" text={c.name} />,
-            <Pill key="s" tone={c.source === "holiday-calendars" ? "info" : "neutral"}>
-              {c.source === "holiday-calendars" ? t("srcAddon") : t("srcTyped")}
-            </Pill>,
-            c.source === "typed" ? <Btn key="r" small a={{ label: t("remove"), name: t("removeOf", { name: c.name }), icon: Trash2, onClick: () => remove(c.id, c.day), disabled: busy }} /> : <span key="r" />,
+            // A typed day can be taken back where its source is named; a calendar's day comes back with the calendar.
+            <span key="s" className="bk-stack">
+              <Pill tone={c.source === "holiday-calendars" ? "info" : "neutral"}>{c.source === "holiday-calendars" ? t("srcAddon") : t("srcTyped")}</Pill>
+              {c.source === "typed" && <Btn small a={{ label: t("remove"), name: t("removeOf", { name: c.name }), icon: Trash2, onClick: () => remove(c.id, c.day), disabled: busy }} />}
+            </span>,
           ],
         }))}
         foot={
@@ -471,7 +488,7 @@ function Status(): ReactNode {
                 <Two strong text={c.name} />
                 <Pill tone={csTone(c.state)}>{t(`cs_${c.state}`)}</Pill>
               </span>,
-              <SelectField key="s" label={t("statStateOf", { name: c.name })} value={now} onChange={(v) => setPending({ ...pending, [c.id]: v as ComponentState })} options={COMPONENT_STATES.map((x) => ({ value: x, label: t(`cs_${x}`) }))} />,
+              <SelectField key="s" quiet label={t("statStateOf", { name: c.name })} value={now} onChange={(v) => setPending({ ...pending, [c.id]: v as ComponentState })} options={COMPONENT_STATES.map((x) => ({ value: x, label: t(`cs_${x}`) }))} />,
             ],
           };
         })}

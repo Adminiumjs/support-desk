@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
 
+import { clipSpans } from "./clock-explain.ts";
 import { makeI18n } from "./i18n.tsx";
 import { conditionOf, conditionWords, fromSomebodyElse, heldText, mayBeForged, thenWords } from "./Inboxes.tsx";
 import { linkOk, shownAccent } from "./Look.tsx";
 import type { HeldLine } from "./setup-port.ts";
-import { hmOf, minutesOf } from "./Targets.tsx";
+import { hmOf, minutesOf, nextSpan, spansOverlap } from "./Targets.tsx";
 
 const held = (over: Partial<HeldLine>): HeldLine => ({
   id: "h",
@@ -96,5 +97,27 @@ describe("the look", () => {
     expect(pale.light?.toLowerCase()).not.toBe("#ffee00");
     const none = shownAccent("hearth", "", "");
     expect(none.light).toBeNull();
+  });
+});
+
+describe("a day's opening hours", () => {
+  it("may touch but never overlap", () => {
+    expect(spansOverlap([{ starts: "08:30", ends: "12:00" }, { starts: "12:00", ends: "17:30" }])).toBe(false);
+    expect(spansOverlap([{ starts: "13:00", ends: "17:00" }, { starts: "08:30", ends: "17:30" }])).toBe(true);
+  });
+
+  it("adds a span an hour after the last closes", () => {
+    expect(nextSpan([])).toEqual({ starts: "09:00", ends: "17:00" });
+    expect(nextSpan([{ starts: "08:30", ends: "12:00" }])).toEqual({ starts: "13:00", ends: "15:00" });
+    expect(nextSpan([{ starts: "08:30", ends: "23:30" }])).toEqual({ starts: "22:00", ends: "23:55" });
+  });
+});
+
+describe("a round's pauses", () => {
+  it("keeps only what fell inside the round", () => {
+    // Waits before it started and after it stopped are dropped; one across its stop ends there.
+    expect(clipSpans([[0, 5], [8, 12], [15, 30], [40, null]], 10, 20)).toEqual([[10, 12], [15, 20]]);
+    // While it runs, a wait still going stays open.
+    expect(clipSpans([[5, null]], 10, null)).toEqual([[10, null]]);
   });
 });

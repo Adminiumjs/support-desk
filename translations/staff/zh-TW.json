@@ -1083,5 +1083,7 @@
   "wlOffLead": "客服台管理員可以開啟。",
   "wlTurnedOn": "工作量已開啟。",
   "wlTurnedOff": "工作量已關閉。",
-  "clockHow": "計算方式"
+  "clockHow": "計算方式",
+  "timeHint": "24 小時制，例如 09:00。",
+  "spanOverlapErr": "同一天的營業時段不能重疊。"
 }
