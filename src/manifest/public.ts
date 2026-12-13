@@ -98,7 +98,9 @@ export const PUBLIC_ACCESS = [
     table: "tickets",
     key: "ticket",
     methods: ["GET"],
-    select: REQUEST,
+    // Not the subject, which is personal: the server lends a proved reader's right to a row opened by its own long
+    // code only through `unlockBy`, not yet through a token claim.
+    select: REQUEST.filter((column) => column !== "subject"),
     filters: [{ column: "portal_open", op: "eq", value: true }],
     claim: { by: "token", column: "link_code", expires: "link_expires_at", stopped: "link_stopped" },
   },

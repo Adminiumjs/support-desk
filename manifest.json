@@ -10157,7 +10157,6 @@
       "select": [
         "id",
         "code",
-        "subject",
         "customer_state",
         "topic_id",
         "product_id",
