@@ -14,6 +14,8 @@ import SAMPLE from "./help-sample.json" with { type: "json" };
 import { hoursLines } from "./public-port.ts";
 import {
   asCustomerState,
+  NO_LEGAL,
+  NO_OWNER_LOOK,
   RequestRefused,
   type ArticleLine,
   type ComponentState,
@@ -26,6 +28,7 @@ import {
   type ThreadMessage,
 } from "./port.ts";
 import type { HelpSample } from "./sample-data.ts";
+import { SAMPLE_ACCESSIBILITY, SAMPLE_ANNOUNCEMENT, SAMPLE_LEGAL } from "./sample-legal.ts";
 
 const DATA = SAMPLE as HelpSample;
 const DAY = 86_400_000;
@@ -43,7 +46,16 @@ const words = (q: string): string[] =>
     .filter((w) => w !== "")
     .slice(0, 6);
 
-export function sampleHelpPort(options: { signedIn?: boolean } = {}): HelpPort {
+export interface SampleOptions {
+  signedIn?: boolean;
+  /** The built-in look the sample wears (`?look=` in Preview). */
+  look?: string | null;
+  /** The owner's texts as a fresh install has them: none written. */
+  noLegal?: boolean;
+  emptyAccessibility?: boolean;
+}
+
+export function sampleHelpPort(options: SampleOptions = {}): HelpPort {
   const now = Date.parse(DATA.now);
   const requests = DATA.requests.map((r) => ({ ...r }));
   const messages: (ThreadMessage & { code: string })[] = DATA.messages.map((m) => ({ ...m, files: [] }));
@@ -82,7 +94,14 @@ export function sampleHelpPort(options: { signedIn?: boolean } = {}): HelpPort {
 
   return {
     kind: "sample",
-    settings: async () => ({ ...DATA.settings, hours: hoursLines(DATA.hours) }),
+    settings: async () => ({
+      ...DATA.settings,
+      hours: hoursLines(DATA.hours),
+      look: { ...NO_OWNER_LOOK, look: options.look ?? null },
+      announcement: SAMPLE_ANNOUNCEMENT,
+      accessibility: options.emptyAccessibility === true ? null : SAMPLE_ACCESSIBILITY,
+    }),
+    legal: async () => (options.noLegal === true ? NO_LEGAL : SAMPLE_LEGAL),
     topics: async () => DATA.topics,
     products: async () => DATA.products,
     categories: async () => DATA.categories,

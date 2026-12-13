@@ -37,6 +37,32 @@ export interface DeskSettings {
   reopenDays: number;
   /** The support hours line, already in words ("Mon–Fri 09:00–17:00"), or null while none is set. */
   hours: HoursLine[] | null;
+  /** How the owner set the help centre's look (each null: the look's own). */
+  look: OwnerLook;
+  /** The owner's one line above the header; null while it is empty. */
+  announcement: Announcement | null;
+  /** The accessibility statement, the app's own page; null while it is empty (not linked, not shown). */
+  accessibility: { body: string; updatedAt: string | null } | null;
+}
+
+/** The owner's choices for the look, as `desk_settings` keeps them. */
+export interface OwnerLook {
+  /** `hearth` (Front Desk), `editorial` or `lantern`; null is Front Desk. */
+  look: string | null;
+  logo: string | null;
+  accent: string | null;
+  accentDark: string | null;
+  shape: string | null;
+  headingFace: string | null;
+  textFace: string | null;
+}
+
+export const NO_OWNER_LOOK: OwnerLook = { look: null, logo: null, accent: null, accentDark: null, shape: null, headingFace: null, textFace: null };
+
+/** The announcement: its words, and an optional link to a help centre route or a checked https: or mailto: address. */
+export interface Announcement {
+  text: string;
+  link: { label: string; to: string } | null;
 }
 
 /** One run of working days and their times, as the footer prints it. */
@@ -193,6 +219,33 @@ export class RequestRefused extends Error {
   }
 }
 
+/** The kinds of legal text the help centre shows (nothing is sold: no terms, no withdrawal). */
+export const LEGAL_KINDS = ["legal_notice", "privacy"] as const;
+export type LegalKind = (typeof LEGAL_KINDS)[number];
+
+/** The business the texts name, as Adminium serves it (every field optional). */
+export interface LegalIdentity {
+  name?: string;
+  address?: string;
+  email?: string;
+  phone?: string;
+  representative?: string;
+  vatId?: string;
+  register?: string;
+}
+
+export interface LegalTexts {
+  /** The newest published version's number; null while nothing is published. */
+  version: number | null;
+  /** When that version was published (ISO); null with none. */
+  publishedAt: string | null;
+  /** Each text the owner wrote, by kind (an empty one is not there). */
+  texts: Partial<Record<LegalKind, string>>;
+  identity: LegalIdentity | null;
+}
+
+export const NO_LEGAL: LegalTexts = { version: null, publishedAt: null, texts: {}, identity: null };
+
 export interface HelpPort {
   /** `sample` draws Hearth's made-up rows; `public` is a real help centre. */
   readonly kind: "sample" | "public";
@@ -210,6 +263,8 @@ export interface HelpPort {
   vote(articleId: string, helpful: boolean): Promise<void>;
   components(): Promise<StatusComponent[]>;
   incidents(): Promise<Incident[]>;
+  /** The install's legal texts as Adminium keeps them (written in Studio › Legal texts); none for any failure. */
+  legal(): Promise<LegalTexts>;
 
   reader(): Reader;
   /** Ask for the emailed sign-in link and code. Always answered the same, whoever the address belongs to. */

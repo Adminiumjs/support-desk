@@ -6,7 +6,7 @@
  */
 import { createContext, useContext } from "react";
 
-import type { Article, Category, DeskSettings, Incident, Product, Topic } from "./port.ts";
+import type { Article, Category, DeskSettings, Incident, LegalTexts, Product, Topic } from "./port.ts";
 
 export interface HelpData {
   settings: DeskSettings;
@@ -16,6 +16,8 @@ export interface HelpData {
   articles: Article[];
   /** Live incidents, for the banner; empty while status is off or none is open. */
   incidents: Incident[];
+  /** The install's legal texts (the band, the legal pages, the privacy lines' link). */
+  legal: LegalTexts;
 }
 
 export const HelpDataContext = createContext<HelpData | null>(null);

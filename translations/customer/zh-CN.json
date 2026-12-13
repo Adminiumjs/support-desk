@@ -243,11 +243,7 @@
   "privacyCode": "我们仅使用您的邮箱地址为您登录；详见{privacy}",
   "privacyLink": "隐私政策",
 
-  "legal_legal-notice": "法律声明",
-  "legal_privacy": "隐私政策",
-  "legal_accessibility": "无障碍声明",
   "helpHome": "帮助中心首页",
-  "fillsIn": "此页面尚未撰写。",
 
   "nfTitle": "找不到该页面",
   "nfLead": "链接可能已过时或输入有误。",
@@ -255,5 +251,20 @@
   "offTitle": "目前无法连接客服",
   "offLead": "请检查网络连接后重试。",
   "tryAgain": "重试",
-  "loading": "正在加载"
+  "loading": "正在加载",
+
+  "bandLabel": "法律信息",
+  "bandA11y": "无障碍",
+  "a11yTitle": "无障碍声明",
+  "versionLabel": "版本",
+  "a11yUpdated": "更新于 {date}",
+  "a11yEmptyTitle": "写好之前不会显示",
+  "a11yEmptyLead": "在您写好无障碍声明之前，客户看不到此页面，页脚也不会链接到它。",
+  "business": "经营者",
+  "bizRepresentative": "代表人",
+  "bizEmail": "电子邮件",
+  "bizPhone": "电话",
+  "bizVat": "增值税号",
+  "bizRegister": "注册信息",
+  "annLabel": "公告"
 }

@@ -56,6 +56,8 @@ export interface HelpI18n {
   date(iso: string | null): string;
   /** "Fri 13 Nov · 18:40" */
   stamp(iso: string | null): string;
+  /** "1 December 2026": a published text's date, no weekday. */
+  longDate(iso: string | null): string;
   /** "09:00" in the reader's language. */
   time(hhmm: string): string;
   /** A weekday's short name, 1 = Monday. */
@@ -104,6 +106,7 @@ export function makeI18n(locale: LocaleTag, setLocale: (tag: LocaleTag) => void,
     day: (iso) => when(iso, day),
     date: (iso) => when(iso, date),
     stamp: (iso) => (iso === null ? "" : `${when(iso, day)} · ${when(iso, clock)}`),
+    longDate: (iso) => when(iso, fmt({ day: "numeric", month: "long", year: "numeric" })),
     // A working time is the calendar's own wall time ("08:30"): printed as it is, never moved to another zone.
     time: (hhmm) => hhmm,
     weekday: (n) => fmt({ weekday: "short" }).format(new Date(2026, 0, 4 + n)),

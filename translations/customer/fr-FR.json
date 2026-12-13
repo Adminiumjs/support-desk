@@ -243,11 +243,7 @@
   "privacyCode": "Nous utilisons votre adresse uniquement pour vous connecter ; voir {privacy}",
   "privacyLink": "Confidentialité",
 
-  "legal_legal-notice": "Mentions légales",
-  "legal_privacy": "Confidentialité",
-  "legal_accessibility": "Déclaration d’accessibilité",
   "helpHome": "Accueil de l’aide",
-  "fillsIn": "Cette page n’est pas encore rédigée.",
 
   "nfTitle": "Nous ne trouvons pas cette page",
   "nfLead": "Le lien est peut-être ancien ou mal saisi.",
@@ -255,5 +251,20 @@
   "offTitle": "Impossible de joindre le support pour le moment",
   "offLead": "Vérifiez votre connexion, puis réessayez.",
   "tryAgain": "Réessayer",
-  "loading": "Chargement"
+  "loading": "Chargement",
+
+  "bandLabel": "Informations légales",
+  "bandA11y": "Accessibilité",
+  "a11yTitle": "Déclaration d’accessibilité",
+  "versionLabel": "Version",
+  "a11yUpdated": "Mise à jour le {date}",
+  "a11yEmptyTitle": "Masquée tant que vous ne l’avez pas rédigée",
+  "a11yEmptyLead": "Les clients ne voient pas cette page, et le pied de page n’y renvoie pas, tant que vous n’avez pas rédigé votre déclaration d’accessibilité.",
+  "business": "L’entreprise",
+  "bizRepresentative": "Représentée par",
+  "bizEmail": "E-mail",
+  "bizPhone": "Téléphone",
+  "bizVat": "Numéro de TVA",
+  "bizRegister": "Immatriculation",
+  "annLabel": "Annonce"
 }

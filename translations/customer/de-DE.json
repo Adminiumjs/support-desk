@@ -243,11 +243,7 @@
   "privacyCode": "Wir verwenden Ihre Adresse nur, um Sie anzumelden; siehe {privacy}",
   "privacyLink": "Datenschutz",
 
-  "legal_legal-notice": "Impressum",
-  "legal_privacy": "Datenschutz",
-  "legal_accessibility": "Erklärung zur Barrierefreiheit",
   "helpHome": "Startseite der Hilfe",
-  "fillsIn": "Diese Seite ist noch nicht geschrieben.",
 
   "nfTitle": "Wir können diese Seite nicht finden",
   "nfLead": "Der Link ist vielleicht veraltet oder falsch geschrieben.",
@@ -255,5 +251,20 @@
   "offTitle": "Wir können den Support gerade nicht erreichen",
   "offLead": "Prüfen Sie Ihre Verbindung und versuchen Sie es dann noch einmal.",
   "tryAgain": "Erneut versuchen",
-  "loading": "Wird geladen"
+  "loading": "Wird geladen",
+
+  "bandLabel": "Rechtliches",
+  "bandA11y": "Barrierefreiheit",
+  "a11yTitle": "Erklärung zur Barrierefreiheit",
+  "versionLabel": "Version",
+  "a11yUpdated": "Aktualisiert am {date}",
+  "a11yEmptyTitle": "Verborgen, bis Sie sie schreiben",
+  "a11yEmptyLead": "Kunden sehen diese Seite nicht, und die Fußzeile verlinkt sie nicht, bis Sie Ihre Erklärung zur Barrierefreiheit schreiben.",
+  "business": "Das Unternehmen",
+  "bizRepresentative": "Vertreten durch",
+  "bizEmail": "E-Mail",
+  "bizPhone": "Telefon",
+  "bizVat": "USt-IdNr.",
+  "bizRegister": "Registereintrag",
+  "annLabel": "Hinweis"
 }

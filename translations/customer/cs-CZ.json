@@ -243,11 +243,7 @@
   "privacyCode": "Vaši adresu použijeme jen k vašemu přihlášení; viz {privacy}",
   "privacyLink": "Ochrana osobních údajů",
 
-  "legal_legal-notice": "Právní informace",
-  "legal_privacy": "Ochrana osobních údajů",
-  "legal_accessibility": "Prohlášení o přístupnosti",
   "helpHome": "Úvod nápovědy",
-  "fillsIn": "Tato stránka zatím není napsaná.",
 
   "nfTitle": "Tuto stránku nemůžeme najít",
   "nfLead": "Odkaz může být starý nebo chybně napsaný.",
@@ -255,5 +251,20 @@
   "offTitle": "Podpora je teď nedostupná",
   "offLead": "Zkontrolujte připojení a zkuste to znovu.",
   "tryAgain": "Zkusit znovu",
-  "loading": "Načítání"
+  "loading": "Načítání",
+
+  "bandLabel": "Právní informace",
+  "bandA11y": "Přístupnost",
+  "a11yTitle": "Prohlášení o přístupnosti",
+  "versionLabel": "Verze",
+  "a11yUpdated": "Aktualizováno {date}",
+  "a11yEmptyTitle": "Skryto, dokud ho nenapíšete",
+  "a11yEmptyLead": "Zákazníci tuto stránku neuvidí a zápatí na ni neodkazuje, dokud nenapíšete své prohlášení o přístupnosti.",
+  "business": "Firma",
+  "bizRepresentative": "Zastoupena",
+  "bizEmail": "E-mail",
+  "bizPhone": "Telefon",
+  "bizVat": "DIČ",
+  "bizRegister": "Zápis v rejstříku",
+  "annLabel": "Oznámení"
 }

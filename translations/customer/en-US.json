@@ -243,11 +243,7 @@
   "privacyCode": "We use your address only to sign you in; see {privacy}",
   "privacyLink": "Privacy",
 
-  "legal_legal-notice": "Legal notice",
-  "legal_privacy": "Privacy",
-  "legal_accessibility": "Accessibility statement",
   "helpHome": "Help home",
-  "fillsIn": "This page isn't written yet.",
 
   "nfTitle": "We can't find that page",
   "nfLead": "The link may be old or mistyped.",
@@ -255,5 +251,20 @@
   "offTitle": "We can't reach Support right now",
   "offLead": "Check your connection, then try again.",
   "tryAgain": "Try again",
-  "loading": "Loading"
+  "loading": "Loading",
+
+  "bandLabel": "Legal",
+  "bandA11y": "Accessibility",
+  "a11yTitle": "Accessibility statement",
+  "versionLabel": "Version",
+  "a11yUpdated": "Updated {date}",
+  "a11yEmptyTitle": "Hidden until you write it",
+  "a11yEmptyLead": "Customers don't see this page, and the footer doesn't link to it, until you write your accessibility statement.",
+  "business": "The business",
+  "bizRepresentative": "Represented by",
+  "bizEmail": "E-mail",
+  "bizPhone": "Phone",
+  "bizVat": "VAT number",
+  "bizRegister": "Register",
+  "annLabel": "Announcement"
 }

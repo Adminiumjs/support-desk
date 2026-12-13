@@ -243,11 +243,7 @@
   "privacyCode": "Vi bruger kun din adresse til at logge dig ind; se {privacy}",
   "privacyLink": "Privatliv",
 
-  "legal_legal-notice": "Juridiske oplysninger",
-  "legal_privacy": "Privatlivspolitik",
-  "legal_accessibility": "Tilgængelighedserklæring",
   "helpHome": "Hjælp – forside",
-  "fillsIn": "Denne side er ikke skrevet endnu.",
 
   "nfTitle": "Vi kan ikke finde siden",
   "nfLead": "Linket kan være gammelt eller stavet forkert.",
@@ -255,5 +251,20 @@
   "offTitle": "Vi kan ikke få forbindelse til support lige nu",
   "offLead": "Tjek din forbindelse, og prøv igen.",
   "tryAgain": "Prøv igen",
-  "loading": "Indlæser"
+  "loading": "Indlæser",
+
+  "bandLabel": "Juridisk",
+  "bandA11y": "Tilgængelighed",
+  "a11yTitle": "Tilgængelighedserklæring",
+  "versionLabel": "Version",
+  "a11yUpdated": "Opdateret {date}",
+  "a11yEmptyTitle": "Skjult, indtil du skriver den",
+  "a11yEmptyLead": "Kunder ser ikke denne side, og sidefoden linker ikke til den, før du skriver din tilgængelighedserklæring.",
+  "business": "Virksomheden",
+  "bizRepresentative": "Repræsenteret af",
+  "bizEmail": "E-mail",
+  "bizPhone": "Telefon",
+  "bizVat": "Momsnummer",
+  "bizRegister": "Registrering",
+  "annLabel": "Meddelelse"
 }

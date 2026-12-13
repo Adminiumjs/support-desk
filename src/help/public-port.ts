@@ -19,7 +19,11 @@ import { PublicApiError, type PublicClient, type Row } from "@adminiumjs/public-
 
 import {
   asCustomerState,
+  LEGAL_KINDS,
+  NO_LEGAL,
   RequestRefused,
+  type Announcement,
+  type LegalTexts,
   type Article,
   type ArticleFile,
   type ArticleLine,
@@ -126,6 +130,16 @@ const request = (w: WireRequest): RequestLine => ({
   replyFollowsUp: w.replyFollowsUp,
 });
 
+/** The owner's one line, or null while it is empty. Its link is kept only as a route or a checked https: or mailto: address. */
+export function announcementOf(row: Row | undefined): Announcement | null {
+  const text = (str(row?.["announcement"]) ?? "").trim();
+  if (text === "") return null;
+  const to = (str(row?.["announcement_link"]) ?? "").trim();
+  const label = (str(row?.["announcement_link_label"]) ?? "").trim();
+  const safe = /^(https:\/\/|mailto:)/i.test(to) || /^[a-z][a-z-]{0,40}$/.test(to);
+  return { text, link: to === "" || label === "" || !safe ? null : { label, to } };
+}
+
 const VISITOR_KEY = "helpdesk-visitor";
 
 /** This browser's own random key for its article votes: no person, no address, just "one vote each". */
@@ -202,6 +216,17 @@ export function publicHelpPort({ client, linkClient, tables }: PublicPortOptions
         ratingsOn: row === undefined ? false : bool(row["ratings_on"]),
         reopenDays: num(row?.["reopen_days"]) ?? 7,
         hours,
+        look: {
+          look: str(row?.["look"]),
+          logo: str(row?.["logo"]),
+          accent: str(row?.["accent"]),
+          accentDark: str(row?.["accent_dark"]),
+          shape: str(row?.["shape"]),
+          headingFace: str(row?.["heading_face"]),
+          textFace: str(row?.["text_face"]),
+        },
+        announcement: announcementOf(row),
+        accessibility: (str(row?.["accessibility"]) ?? "").trim() === "" ? null : { body: String(row?.["accessibility"]), updatedAt: str(row?.["accessibility_at"]) },
       };
     },
     async topics(): Promise<Topic[]> {
@@ -254,6 +279,20 @@ export function publicHelpPort({ client, linkClient, tables }: PublicPortOptions
         // The visitor answered this article before: the first answer stands.
         if (error instanceof PublicApiError && error.status === 409) return;
         throw error;
+      }
+    },
+    async legal(): Promise<LegalTexts> {
+      try {
+        const read = await client.legal();
+        const texts: LegalTexts["texts"] = {};
+        for (const kind of LEGAL_KINDS) {
+          const body = read.texts[kind]?.body ?? "";
+          if (body.trim() !== "") texts[kind] = body;
+        }
+        return { version: read.version, publishedAt: read.publishedAt, texts, identity: read.identity };
+      } catch {
+        // An install on an older Adminium, or one that keeps no texts: no band, no page.
+        return NO_LEGAL;
       }
     },
     async components(): Promise<StatusComponent[]> {

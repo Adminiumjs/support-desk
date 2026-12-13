@@ -7,6 +7,7 @@ import { useCallback, useEffect, useRef, useState, type MouseEvent, type ReactNo
 
 import { useHelpI18n, type HelpKey } from "./i18n.tsx";
 import { RowIcon } from "./icons.tsx";
+import { usePrivacyWritten } from "./legal.ts";
 import type { CustomerState } from "./port.ts";
 import type { Route } from "./route.ts";
 import { go, hrefOf } from "./store.ts";
@@ -90,6 +91,8 @@ export function CodeChip({ code, large = false }: { code: string; large?: boolea
 /** "We use your address only to …; see Privacy": the line under every form that asks for an address. */
 export function PrivacyLine({ which, ruled = false, id }: { which: "privacySend" | "privacyConfirm" | "privacySignIn" | "privacyCode"; ruled?: boolean; id?: string }) {
   const { t } = useHelpI18n();
+  // While Privacy is unwritten, the line names it with no link (the band does the same).
+  const linked = usePrivacyWritten();
   const [before, after] = t(which, { privacy: "\u0000" }).split("\u0000");
   return (
     <p id={id} className={`privacy${ruled ? " ruled" : ""}`} data-legal="privacy-line">
@@ -98,7 +101,7 @@ export function PrivacyLine({ which, ruled = false, id }: { which: "privacySend"
       </span>
       <span>
         {before}
-        <Go to={{ view: "legal", page: "privacy" }}>{t("privacyLink")}</Go>
+        {linked ? <Go to={{ view: "legal", page: "privacy" }}>{t("privacyLink")}</Go> : t("privacyLink")}
         {after}
       </span>
     </p>

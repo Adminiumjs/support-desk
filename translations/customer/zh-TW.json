@@ -243,11 +243,7 @@
   "privacyCode": "我們僅會使用您的電子郵件地址來讓您登入；請參閱{privacy}",
   "privacyLink": "隱私權政策",
 
-  "legal_legal-notice": "法律聲明",
-  "legal_privacy": "隱私權政策",
-  "legal_accessibility": "無障礙聲明",
   "helpHome": "說明中心首頁",
-  "fillsIn": "此頁面尚未撰寫。",
 
   "nfTitle": "找不到這個頁面",
   "nfLead": "連結可能已過時或輸入錯誤。",
@@ -255,5 +251,20 @@
   "offTitle": "目前無法連線到客服",
   "offLead": "請檢查網路連線後再試一次。",
   "tryAgain": "再試一次",
-  "loading": "載入中"
+  "loading": "載入中",
+
+  "bandLabel": "法律資訊",
+  "bandA11y": "無障礙",
+  "a11yTitle": "無障礙聲明",
+  "versionLabel": "版本",
+  "a11yUpdated": "更新於 {date}",
+  "a11yEmptyTitle": "撰寫完成前不會顯示",
+  "a11yEmptyLead": "在您寫好無障礙聲明之前，客戶看不到此頁面，頁尾也不會連結到它。",
+  "business": "經營者",
+  "bizRepresentative": "代表人",
+  "bizEmail": "電子郵件",
+  "bizPhone": "電話",
+  "bizVat": "營業稅號",
+  "bizRegister": "登記資訊",
+  "annLabel": "公告"
 }
