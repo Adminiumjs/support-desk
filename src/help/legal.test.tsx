@@ -81,7 +81,7 @@ describe("the legal band and pages, drawn", () => {
     const data = await dataOf(port);
     const html = draw(data, <LegalPage page="legal-notice" />);
     expect(html).toContain('data-legal="version"');
-    expect(html).toContain("3 · December 1, 2026");
+    expect(html).toContain('<bdi dir="ltr">3</bdi> · <bdi>December 1, 2026</bdi>');
     expect(html).toContain('data-legal="legal_notice"');
     expect(html).toContain("<h2>");
     const hostile = { ...data, legal: { ...data.legal, texts: { legal_notice: "# Us\n\n<script>alert(1)</script> and [x](javascript:alert(1))" } } };

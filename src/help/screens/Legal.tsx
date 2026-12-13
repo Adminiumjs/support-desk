@@ -165,7 +165,7 @@ export function LegalPage({ page }: { page: Page }) {
   }
 
   const body = page === "accessibility" ? (data.settings.accessibility?.body ?? "") : (data.legal.texts[KIND_OF[page]] ?? "");
-  const version = page === "accessibility" || data.legal.version === null ? null : `${String(data.legal.version)} · ${longDate(data.legal.publishedAt)}`;
+  const version = page === "accessibility" || data.legal.version === null ? null : { n: String(data.legal.version), date: longDate(data.legal.publishedAt) };
   const updated = page === "accessibility" ? (data.settings.accessibility?.updatedAt ?? null) : null;
   return (
     <div className="page w780 legal">
@@ -178,8 +178,9 @@ export function LegalPage({ page }: { page: Page }) {
           <p className="legal-meta" data-legal="version">
             <Scale size={14} aria-hidden="true" />
             <span>{t("versionLabel")}</span>
-            <span dir="ltr" className="mono">
-              {version}
+            {/* The number and the date each in their own isolate: an Arabic month keeps its year after it. */}
+            <span className="mono">
+              <bdi dir="ltr">{version.n}</bdi> · <bdi>{version.date}</bdi>
             </span>
           </p>
         )}
