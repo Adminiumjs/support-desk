@@ -136,7 +136,12 @@ export function lineOf(v: unknown): Line {
   };
 }
 
-export function staffDeskPort(config: StaffDeskConfig, fetchImpl: typeof fetch = (...args) => fetch(...args)): DeskPort {
+export function staffDeskPort(
+  config: StaffDeskConfig,
+  fetchImpl: typeof fetch = (...args) => fetch(...args),
+  /** The config read again, for a fresh CSRF token after a new sign-in. */
+  reload: () => Promise<StaffDeskConfig | null> = () => loadStaffDeskConfig(fetchImpl),
+): DeskPort {
   const conn = encodeURIComponent(config.connectionId);
   const real = (ref: string): string => config.tables[ref] ?? ref;
   const desk = (rest: string) => `/desk/${conn}/${encodeURIComponent(real("tickets"))}${rest}`;
@@ -167,7 +172,7 @@ export function staffDeskPort(config: StaffDeskConfig, fetchImpl: typeof fetch =
     const code = text(error["code"]) ?? "ERROR";
     // A token from before a fresh sign-in is refused once: the fresh one is read and the call sent again.
     if (res.status === 403 && code === "CSRF_FAILED" && again) {
-      const fresh = await loadStaffDeskConfig(fetchImpl);
+      const fresh = await reload();
       if (fresh !== null && (fresh.user?.id ?? null) !== (config.user?.id ?? null)) throw new DeskError(401, "SESSION_CHANGED");
       if (fresh !== null) csrf = fresh.csrfToken;
       return send(method, path, body, false);
@@ -196,7 +201,8 @@ export function staffDeskPort(config: StaffDeskConfig, fetchImpl: typeof fetch =
         role: config.roles[0]?.name ?? "",
         teams: (Array.isArray(doc["teams"]) ? doc["teams"] : []).map(String),
         rights: Object.fromEntries(DESK_RIGHTS.map((r) => [r, rights[r] === true])) as Me["rights"],
-        works: agent !== null && agent["active"] === true,
+        // An active agent works tickets; so does a desk admin who is not one (the operator who set the desk up).
+        works: (agent !== null && agent["active"] === true) || rights["settings"] === true,
       };
     },
     async setup() {

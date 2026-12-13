@@ -17,6 +17,7 @@ import { manualPdf } from "../sample/manual.ts";
 import { FIRST_AT_RISK, QUEUES, REPORTS, TEAMS_90, TOPICS_90 } from "../sample/expected-figures.ts";
 import { OVERVIEW_LAYOUT } from "../manifest/overview.ts";
 import { SEEDS } from "../manifest/seeds.ts";
+import { loadStaffDeskConfig, staffDeskPort } from "../desk/staff-port.ts";
 import { DESK_TABLES, TABLES, TEAM_REACH_TABLES } from "../manifest/tables.ts";
 import { Caller, ENGINES, missing, ok, PORTS_PER_ENGINE, type Engine } from "./harness.ts";
 import { CLOCK, PORT_BASE, PREFIX, standUp, type Row, type Stand } from "./stand.ts";
@@ -192,6 +193,29 @@ describe.skipIf(why !== null)(`Hearth's desk${why === null ? "" : ` — skipped:
           const rows = await rowsAs(caller, ref);
           expect(rows.filter((r) => !codes.has(String(r["ticket_id"]))), ref).toEqual([]);
         }
+        // The desk's own screens, through the port they read with: who they are, and the queue as it narrows.
+        const fetchAs = caller.fetchAs();
+        const config = await loadStaffDeskConfig((input, init) => fetchAs(String(input).endsWith("surface-config.json") ? "/apps/helpdesk/staff/surface-config.json" : input, init), "/");
+        expect(config).not.toBeNull();
+        const port = staffDeskPort(config!, fetchAs, () => Promise.resolve(config));
+        const me = await port.me();
+        expect(me).toMatchObject({ agentId: String(agent["id"]), name: "Care agent", teams: [String(care["id"])], works: true });
+        expect(Object.values(me.rights).some(Boolean)).toBe(false);
+        const page = await port.queue("all", {}, null);
+        expect(page.lines.length).toBeGreaterThan(0);
+        expect(page.lines.every((l) => l.teamId === String(care["id"]))).toBe(true);
+        expect(page.lines.every((l) => l.clock === null || ["missed", "at_risk", "ok", "paused"].includes(l.clock.band))).toBe(true);
+        const urgent = await port.queue("all", { priority: "urgent" }, null);
+        expect(urgent.lines.every((l) => l.priority === "urgent")).toBe(true);
+        expect(urgent.counts).toEqual(page.counts);
+        const solved = await port.queue("solved", {}, null);
+        expect(solved.lines.every((l) => l.state === "solved")).toBe(true);
+        const setup = await port.setup();
+        expect(setup.teams.map((t) => t.name)).toContain("Customer care");
+        // A change they may not make is refused per ticket, with its code.
+        const other = setup.agents.find((a) => a.id !== String(agent["id"]));
+        if (other !== undefined) expect((await port.bulk([page.lines[0]!.id], { kind: "assign", assignee: other.id }))[0]).toMatchObject({ outcome: "refused" });
+
         // Held mail and merge moves are a lead's.
         expect([403, 404]).toContain((await caller.get(stand.data("held_mail"))).status);
 
