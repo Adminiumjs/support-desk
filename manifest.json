@@ -10270,7 +10270,7 @@
         },
         {
           "addOn": "live-chat",
-          "table": "chat_settings",
+          "table": "settings",
           "actions": [
             "read"
           ]
@@ -10519,7 +10519,7 @@
         },
         {
           "addOn": "live-chat",
-          "table": "chat_settings",
+          "table": "settings",
           "actions": [
             "read"
           ]

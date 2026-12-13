@@ -61,7 +61,7 @@ const CHAT_TABLES = [
   { addOn: "live-chat", table: "conversations", actions: ["read", "update"] },
   { addOn: "live-chat", table: "messages", actions: ["read"] },
   { addOn: "live-chat", table: "answers", actions: ["read"] },
-  { addOn: "live-chat", table: "chat_settings", actions: ["read"] },
+  { addOn: "live-chat", table: "settings", actions: ["read"] },
 ];
 
 const AGENT_GRANTS = [
