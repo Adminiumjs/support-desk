@@ -320,7 +320,17 @@ const ticketChatLines: Table = {
   ...named("Chat line", "Chat lines"),
   belongs: OFF_A_TICKET,
   unique: [["ticket_id", "chat_message_id"]],
-  columns: [id, ticketLink(), text("chat_message_id", 64, "Chat message"), choice("side", "Side", { visitor: "Visitor", agent: "Agent", system: "Automatic" }), mine(prose("body", "Line")), at("at", "When"), mergedFrom()],
+  columns: [
+    id,
+    ticketLink(),
+    text("chat_message_id", 64, "Chat message"),
+    choice("side", "Side", { visitor: "Visitor", agent: "Agent", system: "Automatic" }),
+    mine(prose("body", "Line")),
+    // The address the visitor typed, on each line of their chat: an erase or a download follows it, whichever ticket the chat joined.
+    mine(text("address", 254, "From", opt)),
+    at("at", "When"),
+    mergedFrom(),
+  ],
 };
 
 const ticketTags: Table = {
@@ -735,7 +745,8 @@ const ticketRatings: Table = {
     choice("score", "Answer", { good: "Yes, it helped", bad: "No, it didn't" }, { tones: { good: "pos", bad: "danger" } }),
     mine(prose("comment", "Comment", opt)),
     fk("team_id", "teams", "Team", opt),
-    at("answered_at", "Answered"),
+    // Stamped by the database when the customer's answer is written: a browser never says when.
+    at("answered_at", "Answered", { default: "now" }),
   ],
 };
 

@@ -42,6 +42,22 @@ const THREAD_ENTRIES = [
   { table: "ticket_files", methods: ["GET"], select: FILE, files: ["file_id"], visibleWith: { table: "tickets", via: "ticket_id" }, level: "verified" },
 ];
 
+/**
+ * "Did we help?": one answer per request (the table's unique ticket refuses a
+ * second), on a request the reader holds, while the desk asks. The answer is
+ * read back so the page knows it was given; nothing else of it is shown.
+ */
+const RATING_ENTRY = {
+  table: "ticket_ratings",
+  methods: ["GET", "POST"],
+  select: ["id", "ticket_id", "score"],
+  writable: ["ticket_id", "score", "comment"],
+  requires: ["ticket_id", "score"],
+  visibleWith: { table: "tickets", via: "ticket_id" },
+  requireSetting: [setting("ratings_on")],
+  level: "verified",
+} as const;
+
 export const PUBLIC_KEYS = {
   // A personal link opens one request: its key reads nothing but that row and its thread.
   ticket: {},
@@ -129,15 +145,18 @@ export const PUBLIC_ACCESS = [
     level: "verified",
   },
   ...THREAD_ENTRIES,
+  RATING_ENTRY,
 
   // ── one request, by its personal link ────────────────────────────────────
+  // The link is the request's own: mailed only to its confirmed address, so it may answer "Did we help?" for that request.
   {
     table: "tickets",
     key: "ticket",
     methods: ["GET"],
     select: REQUEST,
     filters: [{ column: "portal_open", op: "eq", value: true }],
-    claim: { by: "token", column: "link_code", expires: "link_expires_at", stopped: "link_stopped" },
+    claim: { by: "token", column: "link_code", expires: "link_expires_at", stopped: "link_stopped", own: true },
   },
+  { ...RATING_ENTRY, key: "ticket" },
   // Its thread is read through the desk's own request route, which answers the one request this key opened.
 ];

@@ -6312,6 +6312,25 @@
             }
           },
           {
+            "ref": "address",
+            "type": "text",
+            "maxLength": 254,
+            "label": {
+              "en-US": "From",
+              "de-DE": "Von",
+              "fr-FR": "De",
+              "da-DK": "Fra",
+              "cs-CZ": "Od",
+              "ar-EG": "من",
+              "zh-CN": "从",
+              "zh-TW": "從"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": true
+            }
+          },
+          {
             "ref": "at",
             "type": "timestamptz",
             "label": {
@@ -7623,7 +7642,8 @@
               "ar-EG": "تاريخ الإجابة",
               "zh-CN": "回答时间",
               "zh-TW": "回答時間"
-            }
+            },
+            "default": "now"
           }
         ]
       },
@@ -11399,6 +11419,38 @@
       "level": "verified"
     },
     {
+      "table": "ticket_ratings",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "select": [
+        "id",
+        "ticket_id",
+        "score"
+      ],
+      "writable": [
+        "ticket_id",
+        "score",
+        "comment"
+      ],
+      "requires": [
+        "ticket_id",
+        "score"
+      ],
+      "visibleWith": {
+        "table": "tickets",
+        "via": "ticket_id"
+      },
+      "requireSetting": [
+        {
+          "table": "desk_settings",
+          "column": "ratings_on"
+        }
+      ],
+      "level": "verified"
+    },
+    {
       "table": "tickets",
       "key": "ticket",
       "methods": [
@@ -11429,8 +11481,42 @@
         "by": "token",
         "column": "link_code",
         "expires": "link_expires_at",
-        "stopped": "link_stopped"
+        "stopped": "link_stopped",
+        "own": true
       }
+    },
+    {
+      "table": "ticket_ratings",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "select": [
+        "id",
+        "ticket_id",
+        "score"
+      ],
+      "writable": [
+        "ticket_id",
+        "score",
+        "comment"
+      ],
+      "requires": [
+        "ticket_id",
+        "score"
+      ],
+      "visibleWith": {
+        "table": "tickets",
+        "via": "ticket_id"
+      },
+      "requireSetting": [
+        {
+          "table": "desk_settings",
+          "column": "ratings_on"
+        }
+      ],
+      "level": "verified",
+      "key": "ticket"
     }
   ],
   "people": [
