@@ -20,7 +20,7 @@ import { ConfirmLink, Sent } from "./screens/Sent.tsx";
 import { Code, SignIn, SignInLink } from "./screens/SignIn.tsx";
 import { Status } from "./screens/Status.tsx";
 import { Footer, Header, IncidentBand, OwnerAnnouncement } from "./shell/Shell.tsx";
-import { HelpSkin } from "./skin/kit.tsx";
+import { HelpSkin, SKIN } from "./skin/kit.tsx";
 import { brandCss } from "./brand.ts";
 import { wornLook } from "./looks.ts";
 import { routeFromLocation, useHelp, usePort } from "./store.ts";
@@ -65,10 +65,15 @@ function Screen({ route }: { route: Route }): ReactNode {
   }
 }
 
-/** The look worn and the owner's held brand, on the page's root; taken off again when the help centre goes. */
+/**
+ * The look worn and the owner's held brand, on the page's root; taken off again when the help centre goes. A
+ * business's own skin package, when one is worn, is the look instead: no built-in look and no brand over it (the
+ * Look pane locks accent, faces and corners while a package is worn).
+ */
 function useLookOnRoot(look: OwnerLook | null): void {
-  const worn = wornLook(look?.look ?? null);
-  const css = look === null ? null : brandCss(look, worn);
+  const packageWorn = SKIN.useSkin() !== null;
+  const worn = packageWorn ? null : wornLook(look?.look ?? null);
+  const css = look === null || packageWorn ? null : brandCss(look, worn);
   useEffect(() => {
     const root = document.documentElement;
     if (worn === null) delete root.dataset["look"];

@@ -253,6 +253,8 @@ describe.skipIf(why !== null)(`a business's own skin on a built Adminium${why ==
             const b = await box(`${where} button:visible`);
             expect([b.height >= 24, b.width >= 24], host).toEqual([true, true]);
           }
+          // A package worn is the look: no built-in look on the root, whatever the desk picked.
+          expect(await page.getAttribute("html", "data-look")).toBeNull();
           // The skin's colours and faces reached the page; the main stays in the help centre's face.
           expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--accent").trim())).toBe(FERN.accent);
           expect(await face('[data-kit-slot="header"] .kit-skin, [data-kit-slot="header"]')).toContain("Archivo");
