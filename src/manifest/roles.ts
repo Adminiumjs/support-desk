@@ -41,20 +41,6 @@ const STATUS = ["status_components", "incidents", "incident_updates"];
 /** The ticket tables beside the team-reached ones: the customer record and the history a merge leaves. */
 const CUSTOMER = ["customers", "customer_emails"];
 
-/**
- * The website's chats, answered from the same role (when Live chat is added):
- * its page, the conversations to read and answer, and what a chat is made
- * of to read. Making a ticket from a chat needs no write on the ticket: the
- * desk makes it for an active agent of the desk.
- */
-const CHAT_PAGE = "page:@live-chat:view";
-const CHAT_TABLES = [
-  { addOn: "live-chat", table: "conversations", actions: ["read", "update"] },
-  { addOn: "live-chat", table: "messages", actions: ["read"] },
-  { addOn: "live-chat", table: "answers", actions: ["read"] },
-  { addOn: "live-chat", table: "chat_settings", actions: ["read"] },
-];
-
 const OWN = { reach: "own" } as const;
 /** A ticket table, read only where the person reaches the ticket: their team's, or one handed to them. */
 const teamRead = Object.fromEntries(TEAM_REACH_TABLES.map((table) => [table, { rows: { read: OWN } }]));
@@ -109,12 +95,11 @@ export const ROLES = [
       ...grant("saved_views", "read", "create", "update", "delete"),
       ...desk("assign", "merge", "release", "macros", "reports", "settings"),
       ...pageGrants("hd-overview", "hd-products"),
-      CHAT_PAGE,
     ],
     {
       limits: { saved_views: ownRows },
       // Copying a country's public holidays into the desk's closed days reads them from Holiday calendars.
-      tables: [{ addOn: "holiday-calendars", table: "holidays", actions: ["read"] }, ...CHAT_TABLES],
+      tables: [{ addOn: "holiday-calendars", table: "holidays", actions: ["read"] }],
     },
   ),
 ];
