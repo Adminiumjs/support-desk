@@ -42,6 +42,7 @@ import {
   type TicketEvent,
   type TicketFile,
   type TicketHead,
+  type TicketPerson,
   type TicketMessage,
   type TicketView,
 } from "./port.ts";
@@ -326,7 +327,7 @@ export function staffDeskPort(
       const words = q.trim();
       if (words.length < 2) return [];
       const [tickets, customers] = await Promise.all([
-        list("tickets", { q: words, limit: 6, order: "-created_at" }).catch(() => [] as Row[]),
+        list("tickets", { q: words, limit: 6, order: "created_at.desc" }).catch(() => [] as Row[]),
         list("customers", { q: words, limit: 4 }).catch(() => [] as Row[]),
       ]);
       return [
@@ -355,7 +356,7 @@ export function staffDeskPort(
         of("ticket_clocks", "round,id"),
         one("customers", customerId),
         customerId === null ? Promise.resolve([] as Row[]) : list("customer_emails", { where: where("customer_id", customerId) }).catch(() => [] as Row[]),
-        customerId === null ? Promise.resolve([] as Row[]) : list("tickets", { where: where("customer_id", customerId), order: "-created_at", limit: 6 }).catch(() => [] as Row[]),
+        customerId === null ? Promise.resolve([] as Row[]) : list("tickets", { where: where("customer_id", customerId), order: "created_at.desc", limit: 6 }).catch(() => [] as Row[]),
         one("tickets", row["merged_into"]),
         one("tickets", row["follow_up_of"]),
         one("teams", row["team_id"]),
@@ -406,6 +407,7 @@ export function staffDeskPort(
         customerId,
         threadVersion: Number(row["thread_version"] ?? 0),
         mergedInto: mergedInto === null ? null : { id: String(mergedInto["id"]), code: text(mergedInto["code"]) ?? String(mergedInto["id"]) },
+        spamAt: text(row["spam_at"]),
         followUpOf: followUpOf === null ? null : { id: String(followUpOf["id"]), code: text(followUpOf["code"]) ?? String(followUpOf["id"]) },
         createdAt: String(row["created_at"]),
         linkStopped: row["link_stopped"] === true || row["link_stopped"] === 1,
@@ -535,13 +537,16 @@ export function staffDeskPort(
       return { id: String(view["id"]), name: text(view["filename"]) ?? file.name, size: Number(view["sizeBytes"] ?? file.size) };
     },
     async mergeCandidates(ticket) {
-      const view = await this.ticket(ticket);
-      const t = view.ticket;
+      // The ticket by its id, as the merge picker names it (not its code).
+      const [row] = await list("tickets", { where: JSON.stringify({ column: "id", op: "eq", value: ticket }), limit: 1 });
+      if (row === undefined) throw new DeskError(404, "NOT_FOUND");
+      const t = { id: String(row["id"]), customerId: key(row["customer_id"]), email: text(row["email"]) };
       const where = t.customerId !== null ? { column: "customer_id", op: "eq", value: t.customerId } : t.email !== null ? { column: "email", op: "eq", value: t.email } : null;
       if (where === null) return [];
-      const rows = await list("tickets", { where: JSON.stringify(where), order: "-created_at", limit: 50 });
+      const rows = await list("tickets", { where: JSON.stringify(where), order: "created_at.desc", limit: 50 });
       return rows
-        .filter((r) => String(r["id"]) !== t.id && (r["merged_into"] === null || r["merged_into"] === undefined) && r["state"] !== "closed")
+        // A ticket marked as spam takes no merge until it is let back in.
+        .filter((r) => String(r["id"]) !== t.id && (r["merged_into"] === null || r["merged_into"] === undefined) && (r["spam_at"] === null || r["spam_at"] === undefined) && r["state"] !== "closed")
         .map((r) => ({ id: String(r["id"]), code: text(r["code"]) ?? "", subject: text(r["subject"]) ?? "", state: String(r["state"]) as DeskState, createdAt: String(r["created_at"]) }));
     },
     async merge(ticket, into) {
@@ -554,6 +559,23 @@ export function staffDeskPort(
     async split(ticket, messages, subject) {
       const doc = record(record(await send("POST", desk(`/tickets/${encodeURIComponent(ticket)}/split`), { messages, subject }))["data"]);
       return { code: text(doc["code"]) ?? "" };
+    },
+    async spam(ticket) {
+      await send("POST", desk(`/tickets/${encodeURIComponent(ticket)}/spam`));
+    },
+    async notSpam(ticket, always) {
+      await send("POST", desk(`/tickets/${encodeURIComponent(ticket)}/not-spam`), { always });
+    },
+    async cc(ticket, change) {
+      const doc = record(record(await send("POST", desk(`/tickets/${encodeURIComponent(ticket)}/cc`), change))["data"]);
+      return (Array.isArray(doc["people"]) ? doc["people"] : []).map((one): TicketPerson => {
+        const p = record(one);
+        return { id: String(p["id"]), address: text(p["address"]) ?? "", name: text(p["name"]), state: p["state"] === "pending" ? "pending" : "kept", addedAt: new Date(Date.now() + skew).toISOString() };
+      });
+    },
+    async confirmAsk(ticket) {
+      const doc = record(record(await send("POST", desk(`/tickets/${encodeURIComponent(ticket)}/confirm-ask`)))["data"]);
+      return { againAt: Number(doc["againAt"] ?? 0) };
     },
     async followUp(ticket) {
       const doc = record(record(await send("POST", desk(`/tickets/${encodeURIComponent(ticket)}/follow-up`), { subject: null }))["data"]);

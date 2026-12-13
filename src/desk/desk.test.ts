@@ -2,7 +2,8 @@
  * The desk's logic without a browser: the sample port keeps the server's
  * rules (who sees what, the order, whole counts, a bulk change's refusals),
  * the queue's words count in every language, a target chip reads its clock,
- * and the sample file is the one the world makes.
+ * and the sample file is the one the world makes. Spam, Cc and the ask to
+ * confirm refuse as the server does.
  */
 import { readFileSync } from "node:fs";
 
@@ -15,7 +16,7 @@ import { DESK_WORDS, makeI18n, makeT, pluralOrder, type DeskKey } from "./i18n.t
 import { askFor, type Line } from "./port.ts";
 import { sampleDeskPort } from "./sample-port.ts";
 import { initialsOf, tintOf, TINTS } from "./tiles.ts";
-import { isPicture } from "./ticket-read.ts";
+import { isPicture, replyBlock, ticketActions } from "./ticket-read.ts";
 import { chipOf, refusedWhy } from "./words.ts";
 
 describe("the sample desk", () => {
@@ -209,6 +210,89 @@ describe("a sample ticket", () => {
   });
 });
 
+describe("spam, Cc and the ask to confirm", () => {
+  const openOne = (port: ReturnType<typeof sampleDeskPort>) => port.data.tickets.find((t) => t.state === "open" && t.mergedInto === null && t.unconfirmedUntil === null && t.teamId === "care" && t.email !== null)!;
+
+  it("takes a ticket marked as spam out of the queue, refuses work on it, and lets it back in", async () => {
+    const port = sampleDeskPort();
+    const t = openOne(port);
+    const before = await port.queue("all", {}, null);
+    const me = await port.me();
+    expect(ticketActions(await port.ticket(t.code), me)).toContain("spam");
+    await port.spam(t.id);
+    const marked = await port.ticket(t.code);
+    expect(marked.ticket.spamAt).not.toBeNull();
+    expect(replyBlock(marked)).toBe("spam");
+    expect(ticketActions(marked, me)).toEqual([]);
+    expect(marked.events.at(-1)).toMatchObject({ kind: "held", data: { reason: "spam", by: "agent" } });
+    const after = await port.queue("all", {}, null);
+    expect(after.counts.all).toBe(before.counts.all - 1);
+    expect(after.lines.some((l) => l.id === t.id)).toBe(false);
+    await expect(port.reply(t.id, { body: "x", version: marked.ticket.threadVersion, then: null, files: [], retryKey: "k-00000003" })).rejects.toMatchObject({ code: "DESK_TICKET_SPAM" });
+    await expect(port.note(t.id, "x", [])).rejects.toMatchObject({ code: "DESK_TICKET_SPAM" });
+    await expect(port.change(t.id, { kind: "priority", priority: "high" })).rejects.toMatchObject({ code: "DESK_TICKET_SPAM" });
+    await expect(port.spam(t.id)).rejects.toMatchObject({ code: "DESK_TICKET_SPAM" });
+    await port.notSpam(t.id, true);
+    const back = await port.ticket(t.code);
+    expect(back.ticket.spamAt).toBeNull();
+    expect(back.events.at(-1)).toMatchObject({ kind: "released", data: { reason: "spam", allowed: true } });
+    expect((await port.queue("all", {}, null)).counts.all).toBe(before.counts.all);
+    await expect(port.notSpam(t.id, false)).rejects.toMatchObject({ code: "DESK_TICKET_NOT_SPAM" });
+  });
+
+  it("lets only a person with the release right say a ticket is not spam", async () => {
+    const port = sampleDeskPort({ viewer: "maya" });
+    const t = openOne(port);
+    await port.spam(t.id);
+    await expect(port.notSpam(t.id, false)).rejects.toMatchObject({ code: "NO_DESK_RELEASE_ACCESS" });
+  });
+
+  it("marks tickets as spam in bulk, refusing one marked already", async () => {
+    const port = sampleDeskPort();
+    const [a, b] = port.data.tickets.filter((t) => t.state === "open" && t.mergedInto === null && t.teamId === "care");
+    await port.spam(a!.id);
+    expect(await port.bulk([a!.id, b!.id], { kind: "spam" })).toEqual([
+      { ticket: a!.id, outcome: "refused", code: "DESK_TICKET_SPAM" },
+      { ticket: b!.id, outcome: "done", code: null },
+    ]);
+    // Undo: both back in, as Not spam; a person without the release right may not.
+    const maya = sampleDeskPort({ viewer: "maya" });
+    await maya.spam(a!.id);
+    expect(await maya.bulk([a!.id], { kind: "not_spam", always: false })).toEqual([{ ticket: a!.id, outcome: "refused", code: "NO_DESK_RELEASE_ACCESS" }]);
+    expect((await port.bulk([a!.id, b!.id], { kind: "not_spam", always: false })).map((o) => o.outcome)).toEqual(["done", "done"]);
+    expect(port.data.tickets.filter((t) => t.id === a!.id || t.id === b!.id).map((t) => t.spamAt)).toEqual([null, null]);
+  });
+
+  it("adds a Cc at once, refuses the desk's and the customer's own addresses, and takes one off", async () => {
+    const port = sampleDeskPort();
+    const t = openOne(port);
+    await expect(port.cc(t.id, { add: [{ address: "not an address", name: null }], keep: [], remove: [] })).rejects.toMatchObject({ code: "DESK_CC_ADDRESS" });
+    await expect(port.cc(t.id, { add: [{ address: "help+x@hearth.example", name: null }], keep: [], remove: [] })).rejects.toMatchObject({ code: "DESK_CC_OWN_ADDRESS" });
+    await expect(port.cc(t.id, { add: [{ address: t.email!.toUpperCase(), name: null }], keep: [], remove: [] })).rejects.toMatchObject({ code: "DESK_CC_TICKET_ADDRESS" });
+    const people = await port.cc(t.id, { add: [{ address: "office@example.org", name: null }], keep: [], remove: [] });
+    expect(people.map((p) => [p.address, p.state])).toEqual([["office@example.org", "kept"]]);
+    expect((await port.ticket(t.code)).events.at(-1)).toMatchObject({ kind: "cc", data: { added: 1 } });
+    expect(await port.cc(t.id, { add: [], keep: [], remove: [people[0]!.id] })).toEqual([]);
+  });
+
+  it("asks a chat's customer to confirm once in ten minutes, and never a confirmed address", async () => {
+    const port = sampleDeskPort();
+    const chat = port.data.tickets.find((t) => t.code === "HH-3528")!;
+    const asked = await port.confirmAsk(chat.id);
+    expect(asked.againAt).toBe(port.now() + 10 * 60_000);
+    expect((await port.ticket(chat.code)).events.at(-1)).toMatchObject({ kind: "link", data: { by: "confirm-ask" } });
+    await expect(port.confirmAsk(chat.id)).rejects.toMatchObject({ code: "DESK_ASKED_JUST_NOW" });
+    const confirmed = (await Promise.all(port.data.tickets.filter((t) => t.state === "open" && t.teamId === "care").map((t) => port.ticket(t.code)))).find((v) => v.ticket.addressState === "confirmed")!;
+    await expect(port.confirmAsk(confirmed.ticket.id)).rejects.toMatchObject({ code: "DESK_ADDRESS_CONFIRMED" });
+  });
+
+  it("names every refusal the new verbs can give", () => {
+    const t = makeT("en-US");
+    for (const code of ["DESK_TICKET_SPAM", "DESK_TICKET_NOT_SPAM", "DESK_CC_ADDRESS", "DESK_CC_OWN_ADDRESS", "DESK_CC_TICKET_ADDRESS", "DESK_CC_FULL", "DESK_ADDRESS_CONFIRMED", "DESK_NO_ADDRESS", "DESK_ASKED_JUST_NOW", "DESK_LINK_STOPPED", "DESK_MAIL_UNAVAILABLE", "NO_DESK_RELEASE_ACCESS", "DESK_HELD_DECIDED"])
+      expect(t(`why_code_${code}` as DeskKey)).not.toBe(`why_code_${code}`);
+  });
+});
+
 describe("the filters as the server takes them", () => {
   it("makes a done state its own view and lets an open one narrow the tab", () => {
     expect(askFor("mine", { state: "solved", team: "tech" })).toEqual({ view: "solved", filters: { team: "tech" } });
@@ -243,7 +327,7 @@ describe("the desk's words", () => {
 
   it("names every bulk refusal code, and a ticket that was not run", () => {
     const t = makeT("en-US");
-    for (const code of ["DESK_NOT_IN_TEAM", "DESK_MOVE_REFUSED", "DESK_ADDRESS_PENDING", "DESK_ASSIGN_RIGHT", "DESK_NOT_AN_AGENT", "DESK_TICKET_MERGED", "DESK_NO_SUCH_TAG", "NOT_FOUND"])
+    for (const code of ["DESK_NOT_IN_TEAM", "DESK_MOVE_REFUSED", "DESK_ADDRESS_PENDING", "DESK_ASSIGN_RIGHT", "DESK_NOT_AN_AGENT", "DESK_TICKET_MERGED", "DESK_TICKET_SPAM", "DESK_NO_SUCH_TAG", "NOT_FOUND"])
       expect(refusedWhy(code, "refused", t)).toBe(t(`why_code_${code}` as DeskKey));
     expect(refusedWhy(null, "not_run", t)).toBe(t("why_code_not_run"));
     expect(refusedWhy("SOMETHING_NEW", "refused", t)).toBe(t("why_code_other"));

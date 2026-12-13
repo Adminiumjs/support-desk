@@ -12,7 +12,7 @@
  */
 import { create } from "zustand";
 
-import { DeskError, LostReply, type DeskState, type FilledReply, type PastTicket, type Priority, type SavedReply, type TicketChange, type TicketView, type Uploaded } from "./port.ts";
+import { DeskError, LostReply, type DeskState, type FilledReply, type PastTicket, type Priority, type SavedReply, type TicketChange, type TicketView, type Uploaded, type CcChange } from "./port.ts";
 import { getPort, hearChanges, readQueue, showToast } from "./store.ts";
 
 export type HandState = "open" | "waiting" | "on_hold" | "solved";
@@ -25,7 +25,8 @@ export type TicketDialog =
   | { kind: "chat" }
   | { kind: "mergePick" }
   | { kind: "mergePreview"; into: PastTicket; view: TicketView | null }
-  | { kind: "mergeRefused"; into: PastTicket; code: string };
+  | { kind: "mergeRefused"; into: PastTicket; code: string }
+  | { kind: "spam" };
 
 export interface Draft {
   mode: "reply" | "note";
@@ -391,6 +392,68 @@ export async function followUp(): Promise<{ code: string; created: boolean } | s
     return made;
   } catch (error) {
     return error instanceof DeskError ? error.code : "LOST";
+  }
+}
+
+/** A refusal's code, or LOST when nobody knows whether it happened. */
+const codeOf = (error: unknown): string => (error instanceof DeskError ? error.code : "LOST");
+
+/** Marked as spam: out of the queue, under held mail, nothing sent to anybody. Null when done, else the refusal. */
+export async function markSpam(): Promise<string | null> {
+  const view = get().view;
+  if (view === null) return "NOT_FOUND";
+  try {
+    await getPort().spam(view.ticket.id);
+    set({ dialog: null });
+    await readTicket(true);
+    void readQueue(true);
+    return null;
+  } catch (error) {
+    set({ dialog: null });
+    return codeOf(error);
+  }
+}
+
+/** Let back in; with `always`, its sender is always let through from now on. */
+export async function letBackIn(always: boolean): Promise<string | null> {
+  const view = get().view;
+  if (view === null) return "NOT_FOUND";
+  try {
+    await getPort().notSpam(view.ticket.id, always);
+    await readTicket(true);
+    void readQueue(true);
+    return null;
+  } catch (error) {
+    return codeOf(error);
+  }
+}
+
+/** The ticket's Cc's changed: people added, a waiting one kept, people taken off. */
+export async function changeCc(change: CcChange): Promise<string | null> {
+  const view = get().view;
+  if (view === null) return "NOT_FOUND";
+  try {
+    const people = await getPort().cc(view.ticket.id, change);
+    // The people as the server keeps them; one already there keeps the day it was added.
+    const now = get().view;
+    if (now !== null && now.ticket.id === view.ticket.id) set({ view: { ...now, people: people.map((p) => ({ ...p, addedAt: now.people.find((x) => x.id === p.id)?.addedAt ?? p.addedAt })) } });
+    void readTicket(true);
+    return null;
+  } catch (error) {
+    return codeOf(error);
+  }
+}
+
+/** The confirm mail sent to the ticket's address. Answers when it may go again, or the refusal. */
+export async function askToConfirm(): Promise<{ againAt: number } | string> {
+  const view = get().view;
+  if (view === null) return "NOT_FOUND";
+  try {
+    const asked = await getPort().confirmAsk(view.ticket.id);
+    await readTicket(true);
+    return asked;
+  } catch (error) {
+    return codeOf(error);
   }
 }
 

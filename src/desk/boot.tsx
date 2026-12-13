@@ -49,6 +49,10 @@ function unreachablePort(): DeskPort {
     unmerge: no,
     split: no,
     followUp: no,
+    spam: no,
+    notSpam: no,
+    cc: no,
+    confirmAsk: no,
     listen: () => () => undefined,
   };
 }

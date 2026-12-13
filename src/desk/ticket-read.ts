@@ -48,9 +48,10 @@ export const waitsForAddress = (t: { addressState: string | null; source: string
 export type TicketAction = "assign" | "take" | "solve" | "merge" | "split" | "followUp" | "spam";
 
 /** Why reply is off on this ticket, or null when it is on: only a guest's, a chat's unconfirmed, a merged or an erased ticket blocks it. */
-export function replyBlock(view: TicketView): "guest" | "chat" | "merged" | "erased" | "closed" | null {
+export function replyBlock(view: TicketView): "guest" | "chat" | "merged" | "spam" | "erased" | "closed" | null {
   const t = view.ticket;
   if (t.mergedInto !== null) return "merged";
+  if (t.spamAt !== null) return "spam";
   if (view.customer?.erased === true || t.linkStopped) return "erased";
   if (t.addressState === "pending") return "guest";
   if (t.source === "chat" && t.addressState === "unverified") return "chat";
@@ -63,11 +64,12 @@ const OPEN: readonly DeskState[] = ["new", "open", "waiting", "on_hold"];
 /**
  * The actions offered on a ticket: Assign (or Take without the assign right),
  * Solve on an open ticket, Merge and Split with the merge right on an open one,
- * Follow up on a closed one. A merged ticket offers none.
+ * Follow up on a closed one, Mark as spam on an open one. A merged ticket
+ * offers none, nor does one marked as spam: its banner lets it back in.
  */
 export function ticketActions(view: TicketView, me: Me | null): TicketAction[] {
   const t = view.ticket;
-  if (t.mergedInto !== null || me === null || !me.works) return [];
+  if (t.mergedInto !== null || t.spamAt !== null || me === null || !me.works) return [];
   const right = (r: DeskRight) => me.rights[r];
   const open = OPEN.includes(t.state);
   const actions: TicketAction[] = [];
@@ -77,6 +79,7 @@ export function ticketActions(view: TicketView, me: Me | null): TicketAction[] {
   if (open && right("merge") && t.addressState !== "pending") actions.push("merge");
   if (open && right("merge") && view.messages.filter((m) => m.side !== "system").length > 1 && view.messages.some((m) => m.side === "customer")) actions.push("split");
   if (t.state === "closed") actions.push("followUp");
+  if (open) actions.push("spam");
   return actions;
 }
 
