@@ -32,6 +32,9 @@ import {
   Reply,
   Send,
   Shield,
+  ShieldAlert,
+  ShieldCheck,
+  Mail,
   Split,
   Star,
   Tag,
@@ -48,7 +51,7 @@ import {
   Link,
   UserX,
 } from "lucide-react";
-import { useEffect, useMemo, useRef, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { returnRecordFor } from "../add-ons/records.ts";
 import { AddOnSlot } from "../add-ons/slot.tsx";
 
@@ -57,16 +60,19 @@ import type { ClockRead, DeskState, LineClock, TicketEvent, TicketMessage, Ticke
 import { getPort, go, showToast, useDesk } from "./store.ts";
 import { initialsOf } from "./tiles.ts";
 import { TicketDialogs } from "./TicketDialogs.tsx";
-import { replyBlock, ticketActions, type TicketAction } from "./ticket-read.ts";
+import { isPicture, replyBlock, ticketActions, type TicketAction } from "./ticket-read.ts";
 import {
   addNote,
+  askToConfirm,
   attach,
   cancelSplit,
+  changeCc,
   changeTicket,
   closeTicketView,
   draftOf,
   discardHeld,
   followUp,
+  letBackIn,
   makeSplit,
   openTicketDialog,
   openTicketView,
@@ -89,7 +95,6 @@ import {
 } from "./ticket-store.ts";
 import { chipOf, STATE_TONE, type Chip, type Tone } from "./words.ts";
 
-const PREVIEW_TYPES = new Set(["image/jpeg", "image/png", "image/gif", "image/webp"]);
 const VIA = new Set(["email", "web", "portal", "chat", "staff"]);
 const AFTER: readonly HandState[] = ["open", "waiting", "on_hold", "solved"];
 
@@ -302,6 +307,7 @@ function Head({ view }: { view: TicketView }): ReactNode {
         return;
       }
       case "spam":
+        openTicketDialog({ kind: "spam" });
         return;
     }
   };
@@ -313,7 +319,7 @@ function Head({ view }: { view: TicketView }): ReactNode {
     merge: <Merge size={15} aria-hidden />,
     split: <Split size={15} aria-hidden />,
     followUp: <CornerDownRight size={15} aria-hidden className="flip" />,
-    spam: <Ban size={15} aria-hidden />,
+    spam: <ShieldAlert size={15} aria-hidden />,
   };
   const kbd: Partial<Record<TicketAction, string>> = { assign: "a", solve: "e" };
   return (
@@ -377,16 +383,62 @@ function Banners({ view }: { view: TicketView }): ReactNode {
   const chatName = typeof chatId === "string" ? chatId : null;
   const b: BannerSpec[] = [];
   if (tk.addressState === "pending") b.push({ key: "guest", tone: "info", icon: <MailQuestion size={17} aria-hidden />, title: t("guestTitle", { name: cf }), text: t("guestText") });
+  if (tk.spamAt !== null) {
+    const release = me?.rights.release === true;
+    b.push({
+      key: "spam",
+      tone: "neutral",
+      icon: <ShieldAlert size={17} aria-hidden />,
+      title: t("spamBanner"),
+      text: t("spamBannerText"),
+      actions: release
+        ? [
+            { label: t("notSpam"), primary: true, icon: <ShieldCheck size={15} aria-hidden />, on: () => void notSpamSaying(tk.code, false, tk.email, t) },
+            ...(tk.email !== null ? [{ label: t("alwaysAllow"), on: () => void notSpamSaying(tk.code, true, tk.email, t) }] : []),
+          ]
+        : [],
+    });
+  }
   const notAsked = tk.source === "chat" && tk.addressState === "unverified";
   if (notAsked) {
+    // The last time somebody asked them to confirm, and when the next ask is taken.
+    const asked = view.events.filter((e) => e.kind === "link" && e.data["by"] === "confirm-ask").reduce<string | null>((last, e) => (last === null || e.at > last ? e.at : last), null);
+    const againAt = asked === null ? null : Date.parse(asked) + CONFIRM_ASK_GAP_MS;
+    const waiting = againAt !== null && getPort().now() < againAt;
+    const canAsk = me?.works === true && tk.email !== null && !tk.linkStopped && tk.state !== "closed" && tk.spamAt === null;
     b.push({
       key: "chat",
       tone: "warn",
       icon: <TriangleAlert size={17} aria-hidden />,
       title: t("chatTitle"),
       text: t("chatText", { name: cf, email: tk.email ?? "" }),
-      actions: view.chat.length > 0 ? [{ label: t("readChat"), on: () => openTicketDialog({ kind: "chat" }), icon: <MessagesSquare size={15} aria-hidden /> }] : [],
+      actions: [
+        ...(view.chat.length > 0 ? [{ label: t("readChat"), on: () => openTicketDialog({ kind: "chat" }), icon: <MessagesSquare size={15} aria-hidden /> }] : []),
+        ...(canAsk
+          ? [
+              {
+                label: asked === null ? t("askConfirm") : t("confirmAgain"),
+                primary: true,
+                disabled: waiting,
+                icon: <Mail size={15} aria-hidden />,
+                on: () =>
+                  void askToConfirm().then((done) => {
+                    showToast(typeof done === "string" ? t("refusedLine", { why: whyOf(done, t) }) : t("confirmSent", { email: tk.email ?? "", business: setup?.business ?? "" }));
+                  }),
+              },
+            ]
+          : []),
+      ],
     });
+    if (asked !== null) {
+      b.push({
+        key: "confirm-sent",
+        tone: "info",
+        icon: <MailCheck size={17} aria-hidden />,
+        title: t("confirmSentTitle", { when: i18n.time(asked) }),
+        text: [t("confirmSentText"), waiting ? t("confirmWait", { when: i18n.time(new Date(againAt).toISOString()) }) : ""].filter(Boolean).join(" "),
+      });
+    }
   } else if (view.chat.length > 0) {
     b.push({
       key: "chat-added",
@@ -448,9 +500,24 @@ function Banners({ view }: { view: TicketView }): ReactNode {
   }
   const privacy = view.clocks.find((c) => c.basis === "calendar" && c.dueAt !== null);
   if (privacy !== undefined) b.push({ key: "dp", tone: "warn", icon: <Shield size={17} aria-hidden />, title: t("dpTitle"), text: t("dpDue", { when: whenOf(i18n, privacy.dueAt!) }) });
+  const ccOpen = me?.works === true && tk.mergedInto === null && tk.spamAt === null;
   for (const p of view.people) {
     const name = p.name ?? p.address;
-    b.push({ key: `cc-${p.id}`, tone: "neutral", icon: <Users size={17} aria-hidden />, title: p.state === "pending" ? t("ccPending", { name }) : t("ccLine", { name, when: i18n.day(p.addedAt) }), text: t("ccText") });
+    // A Cc the customer's mail added waits for a person: kept, it gets new messages; removed, it is gone.
+    const decide = p.state === "pending" && ccOpen;
+    b.push({
+      key: `cc-${p.id}`,
+      tone: "neutral",
+      icon: <Users size={17} aria-hidden />,
+      title: p.state === "pending" ? t("ccPending", { name }) : t("ccLine", { name, when: i18n.day(p.addedAt) }),
+      text: t("ccText"),
+      actions: decide
+        ? [
+            { label: t("ccKeep"), icon: <Check size={15} aria-hidden />, on: () => void changeCc({ add: [], keep: [p.id], remove: [] }).then((code) => showToast(code === null ? t("ccAdded", { email: p.address }) : t("refusedLine", { why: whyOf(code, t) }))) },
+            { label: t("ccDrop"), icon: <X size={15} aria-hidden />, on: () => void changeCc({ add: [], keep: [], remove: [p.id] }).then((code) => showToast(code === null ? t("ccRemoved", { email: p.address }) : t("refusedLine", { why: whyOf(code, t) }))) },
+          ]
+        : [],
+    });
   }
   if (split !== null) {
     b.push({
@@ -517,7 +584,7 @@ function eventLine(e: TicketEvent, i18n: DeskI18n, name: (id: string | null) => 
       return { text: e.byAgentId !== null ? t("evCreatedBy", { who }) : t("evCreated"), icon: <Plus size={13} aria-hidden /> };
     case "assigned":
       if (to === null || to === undefined) return { text: t("evUnassign", { who }), icon: <UserX size={13} aria-hidden /> };
-      return { text: e.byAgentId === null ? t("evAssignAuto", { to: name(x(to)) }) : t("evAssign", { who, to: name(x(to)) }), icon: <UserCheck size={13} aria-hidden /> };
+      return { text: e.byAgentId === null ? t("evAssignAuto", { to: name(x(to)) }) : x(to) === e.byAgentId ? t("evTook", { who }) : t("evAssign", { who, to: name(x(to)) }), icon: <UserCheck size={13} aria-hidden /> };
     case "state":
       return { text: e.byCustomer ? t("evStateCust", { to: st(e.to) }) : e.byAgentId === null ? t("evStateAuto", { to: st(e.to) }) : t("evState", { who, to: st(e.to) }), icon: <CircleDot size={13} aria-hidden /> };
     case "priority":
@@ -537,8 +604,9 @@ function eventLine(e: TicketEvent, i18n: DeskI18n, name: (id: string | null) => 
     case "follow_up":
       return { text: typeof to === "string" ? t("evFollowedBy", { x: to }) : t("evFollow", { x: x(from) }), icon: <CornerDownRight size={13} aria-hidden className="flip" /> };
     case "held":
-      return { text: t("evHeld"), icon: <Hand size={13} aria-hidden /> };
+      return e.data["reason"] === "spam" && e.data["by"] === "agent" ? { text: t("evSpam", { who }), icon: <ShieldAlert size={13} aria-hidden /> } : { text: t("evHeld"), icon: <Hand size={13} aria-hidden /> };
     case "released":
+      if (e.data["reason"] === "spam") return { text: t(e.data["allowed"] === true ? "evAllowed" : "evNotSpam", { who }), icon: <ShieldCheck size={13} aria-hidden /> };
       return { text: t("evReleased", { who }), icon: <MailOpen size={13} aria-hidden /> };
     case "bounced":
       // The message's own mail line says it bounced, and why.
@@ -546,7 +614,9 @@ function eventLine(e: TicketEvent, i18n: DeskI18n, name: (id: string | null) => 
     case "confirmed":
       return { text: t("evConfirmed"), icon: <BadgeCheck size={13} aria-hidden /> };
     case "link":
-      return e.data["by"] === "confirm" ? { text: t("evConfirmed"), icon: <BadgeCheck size={13} aria-hidden /> } : { text: t("evLink"), icon: <Link size={13} aria-hidden /> };
+      if (e.data["by"] === "confirm") return { text: t("evConfirmed"), icon: <BadgeCheck size={13} aria-hidden /> };
+      if (e.data["by"] === "confirm-ask") return { text: t("evConfirmAsk", { who }), icon: <Mail size={13} aria-hidden /> };
+      return { text: t("evLink"), icon: <Link size={13} aria-hidden /> };
     case "erased":
       return { text: t("evErased"), icon: <UserX size={13} aria-hidden /> };
     case "chat":
@@ -585,11 +655,8 @@ function Timeline({ view }: { view: TicketView }): ReactNode {
         out.push({ kind: "msg", key: `c-${line.id}`, at: line.at, m });
       }
     }
-    // The history names no customer; a state change nobody made, within a minute of a customer's message, was that message's doing.
-    const customerAt = view.messages.filter((m) => m.side === "customer").map((m) => Date.parse(m.createdAt));
-    const byCustomer = (e: TicketEvent) => e.kind === "state" && e.byAgentId === null && customerAt.some((at) => Math.abs(Date.parse(e.at) - at) < 60_000);
     for (const e of view.events) {
-      const line = eventLine(byCustomer(e) ? { ...e, byCustomer: true } : e, i18n, name, team);
+      const line = eventLine(e, i18n, name, team);
       if (line !== null) out.push({ kind: "sys", key: `e-${e.id}`, at: e.at, icon: line.icon, text: line.text });
     }
     return out.map((x, i) => ({ x, i })).sort((a, b) => a.x.at.localeCompare(b.x.at) || a.i - b.i).map(({ x }) => x);
@@ -723,8 +790,7 @@ function Files({ m }: { m: TicketMessage }): ReactNode {
   return (
     <div className="tk-files">
       {m.files.map((f) => {
-        // The server shows only a picture it read and wrote again (its `servedAs`); anything else is a download.
-        const picture = f.scan === "clean" && PREVIEW_TYPES.has(f.type);
+        const picture = isPicture(f);
         const href = `/api/v1/files/${encodeURIComponent(f.fileId)}/content`;
         if (picture) {
           return (
@@ -808,6 +874,105 @@ function MailState({ view, m }: { view: TicketView; m: TicketMessage }): ReactNo
   );
 }
 
+/** How long after one ask to confirm the next is taken, as the server counts it. */
+const CONFIRM_ASK_GAP_MS = 10 * 60_000;
+const PLAIN_ADDRESS = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/** Not spam, said in a toast: back in the queue, or the sender always let through. */
+export async function notSpamSaying(code: string, always: boolean, email: string | null, t: DeskI18n["t"]): Promise<void> {
+  const refused = await letBackIn(always);
+  if (refused !== null) showToast(t("refusedLine", { why: whyOf(refused, t) }));
+  else showToast(always && email !== null ? t("toastAllowed", { from: email }) : t("toastNotSpam", { code }));
+}
+
+/**
+ * The composer's Cc field: the ticket's Cc's, each with its remove, and an
+ * address to add. The desk keeps a Cc the moment it is added: it gets the
+ * messages from then on, never the earlier ones.
+ */
+function CcField({ view }: { view: TicketView }): ReactNode {
+  const { t } = useDeskI18n();
+  const [address, setAddress] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [said, setSaid] = useState("");
+  const add = async () => {
+    const a = address.trim();
+    if (!PLAIN_ADDRESS.test(a)) {
+      setError(t("ccInvalid"));
+      setSaid(t("ccInvalid"));
+      return;
+    }
+    setBusy(true);
+    const code = await changeCc({ add: [{ address: a, name: null }], keep: [], remove: [] });
+    setBusy(false);
+    if (code !== null) {
+      setError(whyOf(code, t));
+      return;
+    }
+    setAddress("");
+    setError(null);
+    setSaid(t("ccAdded", { email: a }));
+  };
+  const remove = async (id: string, email: string) => {
+    const code = await changeCc({ add: [], keep: [], remove: [id] });
+    setSaid(code === null ? t("ccRemoved", { email }) : t("refusedLine", { why: whyOf(code, t) }));
+  };
+  return (
+    <div id="tk-cc" className="tk-cc">
+      {view.people.length > 0 && (
+        <div className="tk-cc-list">
+          {view.people.map((p) => (
+            <span key={p.id} className="tk-attached-file">
+              <span dir="ltr">{p.address}</span>
+              <button type="button" aria-label={t("removeFile", { name: p.address })} onClick={() => void remove(p.id, p.address)}>
+                <X size={13} aria-hidden />
+              </button>
+            </span>
+          ))}
+        </div>
+      )}
+      <div className="tk-cc-row">
+        <label htmlFor="cc-in">{t("cc")}</label>
+        <input
+          id="cc-in"
+          type="email"
+          dir="ltr"
+          autoFocus
+          value={address}
+          placeholder={t("ccPh")}
+          aria-invalid={error !== null}
+          aria-describedby={error !== null ? "cc-err cc-hint" : "cc-hint"}
+          onChange={(e) => {
+            setAddress(e.target.value);
+            setError(null);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              void add();
+            }
+          }}
+        />
+        <button type="button" className="tk-cc-add" disabled={busy || address.trim() === ""} onClick={() => void add()}>
+          {t("ccAddBtn")}
+        </button>
+      </div>
+      {error !== null && (
+        <span id="cc-err" role="alert" className="tk-err inline">
+          {error}
+        </span>
+      )}
+      <span id="cc-hint" className="tk-cc-hint">
+        {t("ccHint")}
+      </span>
+      <span className="sr" aria-live="polite">
+        {said}
+      </span>
+    </div>
+  );
+}
+
 function Composer({ view }: { view: TicketView }): ReactNode {
   const i18n = useDeskI18n();
   const { t } = i18n;
@@ -818,9 +983,10 @@ function Composer({ view }: { view: TicketView }): ReactNode {
   const cf = firstOf(tk.name, i18n);
   const block = replyBlock(view);
   const blocked = block !== null || me?.works !== true;
-  const reason = block === "guest" ? t("guestReason", { name: cf }) : block === "chat" ? t("chatReason", { name: cf }) : block === "merged" ? t("mergedReason", { code: tk.mergedInto?.code ?? "" }) : block === "erased" ? t("erasedReason") : block === "closed" ? t("closedReason") : "";
+  const reason = block === "guest" ? t("guestReason", { name: cf }) : block === "chat" ? t("chatReason", { name: cf }) : block === "merged" ? t("mergedReason", { code: tk.mergedInto?.code ?? "" }) : block === "spam" ? t("spamReason") : block === "erased" ? t("erasedReason") : block === "closed" ? t("closedReason") : "";
   const reply = useRef<HTMLTextAreaElement>(null);
   const note = useRef<HTMLTextAreaElement>(null);
+  const [ccOpen, setCcOpen] = useState(false);
   const heldNow = s.held !== null && !s.reviewed;
   const send = async () => {
     const done = await sendReply();
@@ -914,7 +1080,12 @@ function Composer({ view }: { view: TicketView }): ReactNode {
             )}
             <div className="tk-to">
               <span>{t("toLine", { email: tk.email ?? "" })}</span>
+              <span className="tk-to-gap" />
+              <button type="button" className="tk-to-cc" disabled={blocked} aria-expanded={ccOpen} aria-controls="tk-cc" onClick={() => setCcOpen((o) => !o)}>
+                {t("addCc")}
+              </button>
             </div>
+            {ccOpen && !blocked && <CcField view={view} />}
             <textarea
               ref={reply}
               id="hd-reply"

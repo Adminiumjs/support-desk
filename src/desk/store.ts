@@ -44,6 +44,8 @@ export type Dialog =
 export interface Toast {
   text: string;
   id: number;
+  /** One action beside the words, such as Undo. */
+  action?: { label: string; on: () => void } | undefined;
 }
 
 /** What a bulk change said, for the toast: the screen words it. */
@@ -154,9 +156,9 @@ export function hearChanges(on: (change: Change | null) => void): () => void {
   };
 }
 
-export function showToast(text: string): void {
+export function showToast(text: string, action?: Toast["action"]): void {
   toasts += 1;
-  set({ toast: { text, id: toasts }, said: text });
+  set({ toast: { text, id: toasts, action }, said: text });
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => set({ toast: null }), 6000);
 }
@@ -357,23 +359,23 @@ export function openTicket(line: Line): void {
 }
 
 /** Run a bulk change on the selection; answers what to say, or null when nothing was done. */
-export async function runBulk(action: BulkAction): Promise<{ done: number; refused: BulkOutcome[]; lost: boolean }> {
-  const ids = get().selected;
+/** A bulk change of the selected tickets, or of `ids` (an Undo's, after the selection moved on). */
+export async function runBulk(action: BulkAction, ids: string[] = get().selected): Promise<{ done: number; doneIds: string[]; refused: BulkOutcome[]; lost: boolean }> {
   set({ dialog: null });
   try {
     const outcomes = await getPort().bulk(ids, action);
     const done = outcomes.filter((o) => o.outcome === "done").length;
     const refused = outcomes.filter((o) => o.outcome !== "done");
-    set({ selected: refused.map((o) => o.ticket) });
+    if (ids === get().selected) set({ selected: refused.map((o) => o.ticket) });
     await readQueue(true);
     // A change of one's own is no news: what was done reads as seen.
     const changed = new Set(outcomes.filter((o) => o.outcome === "done").map((o) => o.ticket));
     for (const line of get().lines) if (changed.has(line.id)) markSeen(line);
-    return { done, refused, lost: false };
+    return { done, doneIds: [...changed], refused, lost: false };
   } catch (error) {
-    if (error instanceof DeskError) return { done: 0, refused: ids.map((ticket) => ({ ticket, outcome: "refused", code: error.code })), lost: false };
+    if (error instanceof DeskError) return { done: 0, doneIds: [], refused: ids.map((ticket) => ({ ticket, outcome: "refused", code: error.code })), lost: false };
     await readQueue(true);
-    return { done: 0, refused: [], lost: true };
+    return { done: 0, doneIds: [], refused: [], lost: true };
   }
 }
 

@@ -142,7 +142,10 @@ export interface SavedView {
 export type BulkAction =
   | { kind: "assign"; assignee: string | null }
   | { kind: "state"; state: DeskState }
-  | { kind: "tags"; add: string[] };
+  | { kind: "tags"; add: string[] }
+  | { kind: "spam" }
+  /** Let back in, for a person with the release right; `always` lets the sender through from now on. */
+  | { kind: "not_spam"; always: boolean };
 
 /** How each ticket of a bulk change went: done, refused (with the server's code), or not run (the batch stopped). */
 export interface BulkOutcome {
@@ -171,6 +174,12 @@ export interface TicketFile {
   size: number;
   /** Only a file scanned clean draws as a picture; an infected one is never offered. */
   scan: "clean" | "not_scanned" | "infected" | "failed";
+  /**
+   * How the server serves a mail's file: `preview` only for a picture it read
+   * and wrote again, else `download`. Absent for a file that is not a mail's
+   * (an agent's upload), which goes by its type and scan.
+   */
+  served?: "preview" | "download";
 }
 
 export type MessageSide = "customer" | "agent" | "system";
@@ -207,6 +216,7 @@ export interface TicketEvent {
   kind: string;
   /** Who did it: an agent id, or null for the customer or the desk itself. */
   byAgentId: string | null;
+  /** A state the customer's own reply moved: the server says so in the event's `data.why`. */
   byCustomer: boolean;
   from: DeskState | null;
   to: DeskState | null;
@@ -278,6 +288,8 @@ export interface TicketHead {
   customerId: string | null;
   threadVersion: number;
   mergedInto: { id: string; code: string } | null;
+  /** When a person marked it as spam: out of every queue until someone who may release mail lets it back in. */
+  spamAt: string | null;
   followUpOf: { id: string; code: string } | null;
   createdAt: string;
   linkStopped: boolean;
@@ -328,6 +340,13 @@ export interface Uploaded {
   size: number;
 }
 
+/** A change to a ticket's Cc's. */
+export interface CcChange {
+  add: { address: string; name: string | null }[];
+  keep: string[];
+  remove: string[];
+}
+
 /** A single ticket's change, by verb. */
 export type TicketChange =
   | { kind: "state"; state: DeskState }
@@ -366,6 +385,14 @@ export interface DeskPort {
   unmerge(ticket: string): Promise<{ stayed: number }>;
   split(ticket: string, messages: string[], subject: string | null): Promise<{ code: string }>;
   followUp(ticket: string): Promise<{ code: string; created: boolean }>;
+  /** Marked as spam: out of the queue, under held mail, nothing sent to anybody. */
+  spam(ticket: string): Promise<void>;
+  /** Let back in (the release right); with `always`, its sender is always let through from now on. */
+  notSpam(ticket: string, always: boolean): Promise<void>;
+  /** The ticket's Cc's: people added, a waiting one kept, people taken off. Answers who is on it now. */
+  cc(ticket: string, change: CcChange): Promise<TicketPerson[]>;
+  /** The confirm mail sent to the ticket's address; answers when it may be sent again. */
+  confirmAsk(ticket: string): Promise<{ againAt: number }>;
   /** Hear changes; `back` runs when the stream returns after a drop. Answers the stop. */
   listen(on: (change: Change) => void, back: () => void): () => void;
 }

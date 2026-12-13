@@ -94,6 +94,19 @@ function moved(code: string, to: string): string | null {
 
 // A mail that failed the sender check (spam among them) is held for that check.
 const HELD_REASON: Record<string, string> = { different_sender: "different-sender", cc_reply: "from-cc", dmarc_fail: "sender-check", spam: "sender-check" };
+/**
+ * Why a state moved, in the words the server writes into the event's `data.why`
+ * (`desk/state.ts`): a person's own move, a customer's reply reopening it, the
+ * desk closing a solved request, or an agent's reply that did not arrive.
+ */
+function whyMoved(e: Doc): string {
+  if (STAFF_KEYS.has(e["by"] as string)) return "agent";
+  if (e["by"] === "customer") return "customer-reply";
+  if (e["to"] === "closed") return "closed-after";
+  if (e["from"] === "waiting" && e["to"] === "open") return "reply-undelivered";
+  return "desk";
+}
+
 const EVENT_KIND: Record<string, string> = {
   created: "created",
   state: "state",
@@ -310,7 +323,7 @@ export function sampleTables(): SampleTable[] {
           by_user_id: STAFF_KEYS.has(e["by"] as string) ? person(e["by"] as string) : null,
           from_state: state ? (e["from"] ?? null) : null,
           to_state: state ? (e["to"] ?? null) : null,
-          data: state ? null : (e["data"] ?? { from: e["from"] ?? null, to: e["to"] ?? null }),
+          data: e["kind"] === "state" ? { why: whyMoved(e) } : state ? null : (e["data"] ?? { from: e["from"] ?? null, to: e["to"] ?? null }),
           at: moment(e["at"] as string),
         };
       }),

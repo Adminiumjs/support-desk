@@ -333,6 +333,7 @@ html[lang^="ar"] body { font-family: system-ui, "Segoe UI", Tahoma, sans-serif; 
 .toast { position: fixed; bottom: 20px; inset-inline-start: 50%; transform: translateX(-50%); z-index: 50; display: flex; align-items: center; gap: 10px; padding-block: 10px; padding-inline: 16px 8px; border-radius: 12px; background: var(--fg); color: var(--bg); font-weight: 700; box-shadow: var(--shadow-float); animation: dk-rise 0.3s cubic-bezier(0.2, 0.7, 0.3, 1); max-width: calc(100vw - 32px); }
 [dir="rtl"] .toast { transform: translateX(50%); }
 .toast button { width: 32px; height: 32px; border: none; border-radius: 8px; background: transparent; color: var(--bg); display: flex; align-items: center; justify-content: center; }
+.toast button.toast-act { width: auto; padding-inline: 10px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 .scrim { position: fixed; inset: 0; z-index: 40; background: var(--scrim); display: flex; align-items: center; justify-content: center; padding: 16px; animation: dk-rise 0.16s ease-out; }
 .dialog { width: 520px; max-width: 100%; max-height: calc(100vh - 32px); overflow: auto; border-radius: 16px; background: var(--surface); color: var(--fg); box-shadow: var(--shadow-float); padding: 20px; display: flex; flex-direction: column; gap: 14px; font-family: var(--text); font-size: 13px; line-height: 1.45; }
 .dialog h2 { margin: 0; font-size: 17px; font-weight: 800; letter-spacing: -0.01em; }
@@ -349,6 +350,7 @@ html[lang^="ar"] body { font-family: system-ui, "Segoe UI", Tahoma, sans-serif; 
 .dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 .btn { min-height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--surface); font-weight: 700; }
 .btn.primary { border-color: transparent; background: var(--accent); color: var(--accent-fg); }
+.btn.primary.danger { background: var(--danger); }
 .keys { display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; margin: 0; align-items: center; }
 .keys-row { display: contents; }
 .keys dt { justify-self: start; }
@@ -475,6 +477,16 @@ html[lang^="ar"] body { font-family: system-ui, "Segoe UI", Tahoma, sans-serif; 
 .tk-to { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 8px 14px; border-block-end: 1px solid var(--border); font-family: var(--mono); font-weight: 500; font-size: 12px; color: var(--fg-muted); min-height: 34px; }
 .tk-box textarea { display: block; width: 100%; padding: 12px 14px; border: none; outline: none; resize: vertical; background: transparent; color: var(--fg); font: inherit; font-size: 13.5px; line-height: 1.55; }
 .tk-box textarea:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; border-radius: 4px; }
+.tk-to-gap { flex: 1; }
+.tk-to .tk-to-cc { min-height: var(--tap); padding: 0 8px; border: none; border-radius: 8px; background: transparent; color: var(--accent); font-family: var(--text); font-weight: 700; font-size: 12.5px; cursor: pointer; }
+.tk-to .tk-to-cc:disabled { color: var(--fg-subtle); cursor: default; }
+.tk-cc { display: flex; flex-direction: column; gap: 4px; padding: 8px 14px; border-block-end: 1px solid var(--border); }
+.tk-cc-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.tk-cc-row { display: flex; align-items: center; gap: 10px; }
+.tk-cc-row label { width: 28px; font-weight: 700; font-size: 12px; color: var(--fg-muted); }
+.tk-cc-row input { flex: 1; min-width: 0; min-height: 30px; border: none; outline: none; background: transparent; color: var(--fg); font-family: var(--mono); font-weight: 500; font-size: 12px; }
+.tk-cc .tk-cc-add { min-height: 30px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--fg); font-weight: 700; font-size: 12px; }
+.tk-cc-hint { font-size: 11.5px; color: var(--fg-subtle); }
 .tk-err { display: flex; align-items: center; gap: 6px; padding-block: 0 8px; padding-inline: 14px; font-size: 12.5px; font-weight: 700; color: var(--danger); }
 .tk-err.inline { padding: 0 4px; }
 .tk-attached { display: flex; flex-wrap: wrap; gap: 6px; padding-block: 0 10px; padding-inline: 14px; }

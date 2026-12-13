@@ -43,7 +43,7 @@ export function chipOf(line: Pick<Line, "clock" | "source" | "addressState">, i1
   return { label: t("chipLeft", { n: left }), icon: "clock", tone: "neutral", why: t("why_running", { clock: name, left, target: minutes(clock.target), due }) };
 }
 
-const CODES = new Set(["DESK_NOT_IN_TEAM", "DESK_MOVE_REFUSED", "DESK_ADDRESS_PENDING", "DESK_ASSIGN_RIGHT", "DESK_NOT_AN_AGENT", "DESK_TICKET_MERGED", "DESK_NO_SUCH_TAG", "NOT_FOUND"]);
+const CODES = new Set(["DESK_NOT_IN_TEAM", "DESK_MOVE_REFUSED", "DESK_ADDRESS_PENDING", "DESK_ASSIGN_RIGHT", "DESK_NOT_AN_AGENT", "DESK_TICKET_MERGED", "DESK_TICKET_SPAM", "DESK_NO_SUCH_TAG", "NOT_FOUND"]);
 
 /** Why one ticket of a bulk change was not changed, from its code. */
 export function refusedWhy(code: string | null, outcome: "refused" | "not_run" | "done", t: DeskI18n["t"]): string {

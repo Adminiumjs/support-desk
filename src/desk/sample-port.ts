@@ -8,7 +8,10 @@
  * refusals for a bulk change, by code. What a bulk change does lasts for the
  * page; nothing is sent anywhere.
  */
-import { STAFF_MOVES, fillPlaceholders, type DeskPlaceholder } from "../desk-core/index.ts";
+import { DESK_CC_MAX, STAFF_MOVES, fillPlaceholders, type DeskPlaceholder } from "../desk-core/index.ts";
+
+/** How long after one ask to confirm the next is refused, as the server counts it. */
+const CONFIRM_ASK_GAP_MS = 10 * 60_000;
 import sample from "./desk-sample.json" with { type: "json" };
 import type { DeskSample, DeskThreads, SampleTicket } from "./sample-data.ts";
 import {
@@ -81,13 +84,26 @@ export function sampleDeskPort(options: SampleOptions = {}): DeskPort & { data: 
   const views: SavedView[] = [{ id: "view:doorbell", name: "Doorbell tickets", filters: { product: "doorbell" } }];
   const listeners = new Set<(change: Change) => void>();
   const mergedMoves = new Map<string, { into: string; messages: string[]; notes: string[]; clocks: ClockRead[]; clock: SampleTicket["clock"] }>();
+  /** The clocks a spam mark stopped, run on again by Not spam: the customer was waiting all along. */
+  const spamClocks = new Map<string, { clocks: ClockRead[]; clock: SampleTicket["clock"]; band: SampleTicket["band"] }>();
+  /** Senders let always through, by address. */
+  const allowed = new Set<string>();
+  /** When each ticket's customer was last asked to confirm their address. */
+  const askedAt = new Map<string, number>();
   let made = 0;
 
   const later = <T>(value: () => T): Promise<T> =>
     new Promise((resolve, reject) => {
       const run = () => {
         if (options.offline === true) reject(new LostReply());
-        else resolve(value());
+        else {
+          // A refusal the answer throws rejects it, as the server's would.
+          try {
+            resolve(value());
+          } catch (error) {
+            reject(error);
+          }
+        }
       };
       if ((options.delay ?? 0) > 0) setTimeout(run, options.delay);
       else queueMicrotask(run);
@@ -101,7 +117,8 @@ export function sampleDeskPort(options: SampleOptions = {}): DeskPort & { data: 
     if (agent.role === "admin") return true;
     return (t.teamId !== null && agent.teams.includes(t.teamId)) || t.assigneeId === agent.id;
   };
-  const open = (t: SampleTicket) => t.mergedInto === null && !DONE_STATES.includes(t.state);
+  // A ticket marked as spam is out of every queue and count until it is let back in.
+  const open = (t: SampleTicket) => t.mergedInto === null && !t.spamAt && !DONE_STATES.includes(t.state);
   const listed = (t: SampleTicket) => t.unconfirmedUntil === null;
   const inView = (view: QueueView, t: SampleTicket): boolean => {
     switch (view) {
@@ -175,11 +192,35 @@ export function sampleDeskPort(options: SampleOptions = {}): DeskPort & { data: 
     view.events.push({ id: `live-${String(made)}`, kind, byAgentId: agent.id, byCustomer: false, from: null, to: null, data: {}, at: new Date(now).toISOString(), ...extra });
   };
 
+  /** Not spam: back in the queue, its stopped clocks running on; `always` lets its sender through from now on. */
+  const letIn = (t: SampleTicket, always: boolean) => {
+    const view = threadOf(t);
+    const kept = spamClocks.get(t.id);
+    t.spamAt = null;
+    if (kept !== undefined) {
+      t.clock = kept.clock;
+      t.band = kept.band;
+      if (view !== undefined) view.clocks = kept.clocks;
+      spamClocks.delete(t.id);
+    }
+    if (view !== undefined) view.ticket.spamAt = null;
+    if (always && t.email !== null) allowed.add(t.email.toLowerCase());
+    event(t, "released", { data: { as: "ticket", reason: "spam", ...(always ? { allowed: true } : {}) } });
+    stamp(t);
+  };
+
   /** One ticket's change, as the server's verb answers it: done, or refused with its code. */
   const act = (id: string, action: BulkAction | TicketChange): BulkOutcome => {
     const t = data.tickets.find((one) => one.id === id);
     if (t === undefined || !reaches(t)) return { ticket: id, outcome: "refused", code: "NOT_FOUND" };
     if (t.mergedInto !== null) return { ticket: id, outcome: "refused", code: "DESK_TICKET_MERGED" };
+    if (action.kind === "not_spam") {
+      if (!role.rights.includes("release")) return { ticket: id, outcome: "refused", code: "NO_DESK_RELEASE_ACCESS" };
+      if (!t.spamAt) return { ticket: id, outcome: "refused", code: "DESK_TICKET_NOT_SPAM" };
+      letIn(t, action.always);
+      return { ticket: id, outcome: "done", code: null };
+    }
+    if (t.spamAt) return { ticket: id, outcome: "refused", code: "DESK_TICKET_SPAM" };
     const done = (): BulkOutcome => {
       stamp(t);
       const view = threadOf(t);
@@ -208,6 +249,21 @@ export function sampleDeskPort(options: SampleOptions = {}): DeskPort & { data: 
       if (!(STAFF_MOVES[t.state] ?? []).includes(action.state)) return { ticket: id, outcome: "refused", code: "DESK_MOVE_REFUSED" };
       event(t, "state", { from: t.state, to: action.state });
       t.state = action.state;
+      return done();
+    }
+    if (action.kind === "spam") {
+      // Out of the queue, under held mail; its running clocks stop as void, and nobody is told.
+      const view = threadOf(t);
+      spamClocks.set(t.id, { clocks: structuredClone(view?.clocks ?? []), clock: t.clock, band: t.band });
+      t.spamAt = new Date(now).toISOString();
+      t.clock = null;
+      t.band = "paused";
+      if (view !== undefined) {
+        view.ticket.spamAt = t.spamAt;
+        for (const c of view.clocks) if (c.state === "ok" || c.state === "at_risk" || c.state === "paused") Object.assign(c, { state: "not_running", left: null, dueAt: null });
+      }
+      allowed.delete((t.email ?? "").toLowerCase());
+      event(t, "held", { data: { reason: "spam", by: "agent" } });
       return done();
     }
     if (action.kind === "priority") {
@@ -292,7 +348,7 @@ export function sampleDeskPort(options: SampleOptions = {}): DeskPort & { data: 
         const done = DONE_STATES.includes(view as never);
         const offset = cursor === undefined || cursor === null ? 0 : Number(cursor);
         const all = data.tickets
-          .filter((t) => reaches(t) && (done ? t.mergedInto === null && t.state === view : open(t) && inView(view, t)) && narrows(filters, t))
+          .filter((t) => reaches(t) && (done ? t.mergedInto === null && !t.spamAt && t.state === view : open(t) && inView(view, t)) && narrows(filters, t))
           .sort(done ? (a, b) => b.updatedAt?.localeCompare(a.updatedAt ?? "") ?? 0 : order);
         const page = all.slice(offset, offset + PAGE);
         return { now: data.now, view, lines: page.map(lineOf), next: offset + PAGE < all.length ? String(offset + PAGE) : null, counts: counts() };
@@ -344,6 +400,7 @@ export function sampleDeskPort(options: SampleOptions = {}): DeskPort & { data: 
       const t = ticketById(id);
       const view = (await loadThreads()).tickets[t.code]!;
       if (view.ticket.mergedInto !== null) throw new DeskError(409, "DESK_TICKET_MERGED");
+      if (t.spamAt) throw new DeskError(409, "DESK_TICKET_SPAM");
       if (t.addressState === "pending") throw new DeskError(409, "DESK_ADDRESS_PENDING");
       if (t.state === "closed") throw new DeskError(409, "DESK_TICKET_CLOSED");
       if (input.version !== view.ticket.threadVersion) throw new DeskError(409, "DESK_NEW_MESSAGE");
@@ -371,6 +428,8 @@ export function sampleDeskPort(options: SampleOptions = {}): DeskPort & { data: 
     note: async (id, body) => {
       const t = ticketById(id);
       const view = (await loadThreads()).tickets[t.code]!;
+      if (t.mergedInto !== null) throw new DeskError(409, "DESK_TICKET_MERGED");
+      if (t.spamAt) throw new DeskError(409, "DESK_TICKET_SPAM");
       return later(() => {
         made += 1;
         view.notes.push({ id: `note-${String(made)}`, authorId: agent.id, body, createdAt: new Date(now).toISOString(), mergedFrom: null, files: [] });
@@ -416,7 +475,7 @@ export function sampleDeskPort(options: SampleOptions = {}): DeskPort & { data: 
       const t = ticketById(id);
       return later(() =>
         data.tickets
-          .filter((o) => o.id !== t.id && o.mergedInto === null && reaches(o) && o.state !== "closed" && (t.customerId !== null ? o.customerId === t.customerId : o.email !== null && o.email === t.email))
+          .filter((o) => o.id !== t.id && o.mergedInto === null && !o.spamAt && reaches(o) && o.state !== "closed" && (t.customerId !== null ? o.customerId === t.customerId : o.email !== null && o.email === t.email))
           .map((o) => ({ id: o.id, code: o.code, subject: o.subject, state: o.state, createdAt: o.createdAt })),
       );
     },
@@ -427,6 +486,7 @@ export function sampleDeskPort(options: SampleOptions = {}): DeskPort & { data: 
       const target = ticketById(into);
       if (t.id === target.id) throw new DeskError(409, "DESK_MERGE_SELF");
       if (t.mergedInto !== null || target.mergedInto !== null) throw new DeskError(409, "DESK_TICKET_MERGED");
+      if (t.spamAt || target.spamAt) throw new DeskError(409, "DESK_TICKET_SPAM");
       if (target.state === "closed") throw new DeskError(409, "DESK_TICKET_CLOSED");
       if (t.addressState === "pending" || target.addressState === "pending") throw new DeskError(409, "DESK_ADDRESS_PENDING");
       if (t.customerId !== null && target.customerId !== null ? t.customerId !== target.customerId : t.email !== target.email) throw new DeskError(409, "DESK_TWO_CUSTOMERS");
@@ -488,6 +548,7 @@ export function sampleDeskPort(options: SampleOptions = {}): DeskPort & { data: 
       const all = await loadThreads();
       const t = ticketById(id);
       const view = all.tickets[t.code]!;
+      if (t.spamAt) throw new DeskError(409, "DESK_TICKET_SPAM");
       if (messages.some((m) => !view.messages.some((one) => one.id === m))) throw new DeskError(409, "DESK_NOT_ON_TICKET");
       if (view.messages.filter((m) => m.side !== "system").every((m) => messages.includes(m.id))) throw new DeskError(409, "DESK_SPLIT_ALL");
       return later(() => {
@@ -504,6 +565,7 @@ export function sampleDeskPort(options: SampleOptions = {}): DeskPort & { data: 
     followUp: async (id) => {
       const all = await loadThreads();
       const t = ticketById(id);
+      if (t.spamAt) throw new DeskError(409, "DESK_TICKET_SPAM");
       if (t.state !== "closed") throw new DeskError(409, "DESK_NOT_CLOSED");
       const open = data.tickets.find((o) => all.tickets[o.code]?.ticket.followUpOf?.id === t.id && !DONE_STATES.includes(o.state));
       if (open !== undefined) return later(() => ({ code: open.code, created: false }));
@@ -514,6 +576,64 @@ export function sampleDeskPort(options: SampleOptions = {}): DeskPort & { data: 
         made.view.ticket.assigneeId = made.t.assigneeId;
         event(t, "follow_up", { data: { from: null, to: made.t.code } });
         return { code: made.t.code, created: true };
+      });
+    },
+    spam: async (id) => {
+      await loadThreads();
+      return later(() => refuse(act(id, { kind: "spam" })));
+    },
+    notSpam: async (id, always) => {
+      await loadThreads();
+      if (!role.rights.includes("release")) throw new DeskError(403, "NO_DESK_RELEASE_ACCESS");
+      const t = ticketById(id);
+      if (!t.spamAt) throw new DeskError(409, "DESK_TICKET_NOT_SPAM");
+      return later(() => letIn(t, always));
+    },
+    cc: async (id, change) => {
+      const t = ticketById(id);
+      const view = (await loadThreads()).tickets[t.code]!;
+      if (t.mergedInto !== null) throw new DeskError(409, "DESK_TICKET_MERGED");
+      if (t.spamAt) throw new DeskError(409, "DESK_TICKET_SPAM");
+      for (const one of change.add) {
+        const address = one.address.trim().toLowerCase();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)) throw new DeskError(422, "DESK_CC_ADDRESS");
+        // The desk's own addresses, in any +tag spelling: mail to them would come back into a ticket.
+        if (/@hearth\.example$/.test(address) && /^(help|returns)(\+[^@]*)?@/.test(address)) throw new DeskError(422, "DESK_CC_OWN_ADDRESS");
+        if (address === (t.email ?? "").toLowerCase()) throw new DeskError(422, "DESK_CC_TICKET_ADDRESS");
+      }
+      const at = new Date(now).toISOString();
+      let people = view.people.filter((p) => !change.remove.includes(p.id)).map((p) => (change.keep.includes(p.id) ? { ...p, state: "kept" as const } : p));
+      for (const one of change.add) {
+        const address = one.address.trim();
+        if (people.some((p) => p.address.toLowerCase() === address.toLowerCase())) continue;
+        made += 1;
+        people = [...people, { id: `cc-${String(made)}`, address, name: one.name, state: "kept", addedAt: at }];
+      }
+      if (people.length > DESK_CC_MAX) throw new DeskError(422, "DESK_CC_FULL");
+      return later(() => {
+        const added = change.add.length;
+        const removed = view.people.filter((p) => change.remove.includes(p.id)).length;
+        view.people = people;
+        if (added + change.keep.length + removed > 0) event(t, "cc", { data: { added, kept: change.keep.length, removed } });
+        stamp(t);
+        return structuredClone(people);
+      });
+    },
+    confirmAsk: async (id) => {
+      const t = ticketById(id);
+      const view = (await loadThreads()).tickets[t.code]!;
+      if (t.mergedInto !== null) throw new DeskError(409, "DESK_TICKET_MERGED");
+      if (t.spamAt) throw new DeskError(409, "DESK_TICKET_SPAM");
+      if (t.state === "closed") throw new DeskError(409, "DESK_TICKET_CLOSED");
+      if (t.email === null) throw new DeskError(409, "DESK_NO_ADDRESS");
+      if (view.ticket.addressState === "confirmed") throw new DeskError(409, "DESK_ADDRESS_CONFIRMED");
+      const last = askedAt.get(t.id);
+      if (last !== undefined && now - last < CONFIRM_ASK_GAP_MS) throw new DeskError(409, "DESK_ASKED_JUST_NOW");
+      return later(() => {
+        askedAt.set(t.id, now);
+        event(t, "link", { data: { by: "confirm-ask" } });
+        stamp(t);
+        return { againAt: now + CONFIRM_ASK_GAP_MS };
       });
     },
     listen: (on) => {

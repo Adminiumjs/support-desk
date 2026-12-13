@@ -75,13 +75,14 @@ export function Dialogs(): ReactNode {
 }
 
 /** Run a bulk change and say how it went: a toast for what was done, a list for what was not. */
-async function bulk(action: BulkAction, said: (done: number) => string, t: ReturnType<typeof useDeskI18n>["t"]): Promise<void> {
+/** A bulk change, said in a toast; `undo`, when given, puts an Undo beside it for the tickets it changed. */
+export async function bulk(action: BulkAction, said: (done: number) => string, t: ReturnType<typeof useDeskI18n>["t"], undo?: (ids: string[]) => void): Promise<void> {
   const result = await runBulk(action);
   if (result.lost) {
     showToast(t("bulkLost"));
     return;
   }
-  if (result.done > 0) showToast(said(result.done));
+  if (result.done > 0) showToast(said(result.done), undo === undefined ? undefined : { label: t("undo"), on: () => undo(result.doneIds) });
   if (result.refused.length > 0) openDialog({ kind: "bulkResult", done: result.done, refused: result.refused });
 }
 
@@ -351,6 +352,18 @@ export function Toast(): ReactNode {
   return (
     <div className="toast dk-layer" key={toast.id}>
       <span>{toast.text}</span>
+      {toast.action !== undefined && (
+        <button
+          type="button"
+          className="toast-act"
+          onClick={() => {
+            useDesk.setState({ toast: null });
+            toast.action!.on();
+          }}
+        >
+          {toast.action.label}
+        </button>
+      )}
       <button type="button" aria-label={t("close")} onClick={() => useDesk.setState({ toast: null })}>
         <X size={15} aria-hidden />
       </button>

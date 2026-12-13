@@ -63,6 +63,8 @@ export interface SampleTicket {
   dueAt: string | null;
   unconfirmedUntil: string | null;
   mergedInto: string | null;
+  /** When a person marked it as spam on this page (the sample ships none). */
+  spamAt?: string | null;
   band: Band;
   clock: LineClock | null;
   tags: string[];
@@ -310,6 +312,7 @@ export function deskThreadsOf(bundle: Bundle): DeskThreads {
       customerId,
       threadVersion: Number(t["thread_version"] ?? 0),
       mergedInto: refId(t["merged_into"]) === null ? null : { id: refId(t["merged_into"])!, code: refId(t["merged_into"])! },
+      spamAt: null,
       followUpOf: refId(t["follow_up_of"]) === null ? null : { id: refId(t["follow_up_of"])!, code: refId(t["follow_up_of"])! },
       createdAt: String(t["created_at"]),
       linkStopped: t["link_stopped"] === true,
@@ -348,7 +351,7 @@ export function deskThreadsOf(bundle: Bundle): DeskThreads {
           id: `${id}-e${String(index + 1)}`,
           kind: String(e["kind"]),
           byAgentId: person === null ? null : (agentOfPerson.get(person) ?? person),
-          byCustomer: false,
+          byCustomer: e["kind"] === "state" && data["why"] === "customer-reply",
           from: (text(e["from_state"]) as DeskState | null) ?? null,
           to: (text(e["to_state"]) as DeskState | null) ?? null,
           data: Object.fromEntries(Object.entries(data).map(([k, v]) => [k, typeof v === "string" && agentOfPerson.has(v) ? agentOfPerson.get(v) : v])),

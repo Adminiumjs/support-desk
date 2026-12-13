@@ -16,6 +16,7 @@ import {
   FilterX,
   MessagesSquare,
   Pause,
+  ShieldAlert,
   SlidersHorizontal,
   Tag,
   Timer,
@@ -26,6 +27,7 @@ import {
 } from "lucide-react";
 import { useEffect, useId, useRef, type ReactNode } from "react";
 
+import { bulk } from "./Dialogs.tsx";
 import { useDeskI18n, type DeskKey } from "./i18n.tsx";
 import { DESK_STATES, FILTER_KEYS, PRIORITIES, QUEUE_TABS, type FilterKey, type Line, type QueueTab } from "./port.ts";
 import {
@@ -39,6 +41,7 @@ import {
   openTicket,
   removeView,
   retry,
+  runBulk,
   selectPage,
   setCursor,
   setFilter,
@@ -49,7 +52,7 @@ import {
   toggleSelect,
   useDesk,
 } from "./store.ts";
-import { chipOf, STATE_TONE, type ChipIcon } from "./words.ts";
+import { chipOf, refusedWhy, STATE_TONE, type ChipIcon } from "./words.ts";
 
 const CHIP_ICON: Record<ChipIcon, ReactNode> = {
   missed: <CircleAlert size={12} aria-hidden />,
@@ -479,6 +482,7 @@ function BulkBar(): ReactNode {
   const s = useDesk();
   const n = s.selected.length;
   const canAssign = s.me?.rights.assign === true;
+  const canRelease = s.me?.rights.release === true;
   const canTake = !canAssign && s.me?.agentId !== null && s.me?.works === true;
   return (
     <div role="toolbar" aria-label={t("bulkBar")} className="q-bulk">
@@ -504,6 +508,28 @@ function BulkBar(): ReactNode {
       <button type="button" onClick={() => openDialog({ kind: "tag" })}>
         <Tag size={15} aria-hidden />
         {t("bTag")}
+      </button>
+      <button
+        type="button"
+        onClick={() =>
+          void bulk(
+            { kind: "spam" },
+            (done) => t("toastBulkSpam", {}, done),
+            t,
+            // Undo is Not spam, which only a person who may let held mail in can say.
+            canRelease
+              ? (ids) =>
+                  void runBulk({ kind: "not_spam", always: false }, ids).then((back) => {
+                    if (back.lost) showToast(t("bulkLost"));
+                    else if (back.done > 0) showToast(t("toastBulkNotSpam", {}, back.done));
+                    else if (back.refused.length > 0) showToast(t("refusedLine", { why: refusedWhy(back.refused[0]!.code, back.refused[0]!.outcome, t) }));
+                  })
+              : undefined,
+          )
+        }
+      >
+        <ShieldAlert size={15} aria-hidden />
+        {t("bSpam")}
       </button>
       <button type="button" className="x" aria-label={t("clearSel")} onClick={clearSelection}>
         <X size={16} aria-hidden />

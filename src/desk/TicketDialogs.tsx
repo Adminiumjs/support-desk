@@ -1,19 +1,19 @@
 /**
  * The ticket's dialogs: assign, each rail row's list, the saved-reply picker
  * (filled by the server, inserted at the cursor), the chat it came from, and
- * merge (pick, preview, refused). A list offers only what the server would
+ * merge (pick, preview, refused), and Mark as spam. A list offers only what the server would
  * take: the hand states, the people of the ticket's team.
  */
-import { CircleAlert, CircleCheck, Eye, OctagonAlert, UserMinus, Zap } from "lucide-react";
+import { Check, CircleAlert, CircleCheck, Eye, OctagonAlert, UserMinus, Zap } from "lucide-react";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 
 import { Frame } from "./Dialogs.tsx";
 import { useDeskI18n, type DeskKey } from "./i18n.tsx";
 import { HAND_STATES, PRIORITIES, type FilledReply, type PastTicket, type Priority, type TicketView } from "./port.ts";
 import { getPort, showToast, useDesk } from "./store.ts";
-import { whyOf } from "./Ticket.tsx";
+import { notSpamSaying, whyOf } from "./Ticket.tsx";
 import { initialsOf } from "./tiles.ts";
-import { changeTicket, closeTicketDialog, insertReply, loadReplies, mergeInto, openTicketDialog, useTicket, type TicketDialog } from "./ticket-store.ts";
+import { changeTicket, closeTicketDialog, insertReply, loadReplies, markSpam, mergeInto, openTicketDialog, useTicket, type TicketDialog } from "./ticket-store.ts";
 
 export function TicketDialogs(): ReactNode {
   const dialog = useTicket((s) => s.dialog);
@@ -34,7 +34,49 @@ export function TicketDialogs(): ReactNode {
       return <MergePreview view={view} dialog={dialog} />;
     case "mergeRefused":
       return <MergeRefused view={view} dialog={dialog} />;
+    case "spam":
+      return <SpamDialog view={view} />;
   }
+}
+
+/** Mark as spam, said plainly: nobody is told and nothing goes. Undo is Not spam, for a person who may let mail back in. */
+function SpamDialog({ view }: { view: TicketView }): ReactNode {
+  const { t } = useDeskI18n();
+  const me = useDesk((s) => s.me);
+  const [busy, setBusy] = useState(false);
+  const tk = view.ticket;
+  const mark = async () => {
+    setBusy(true);
+    const code = await markSpam();
+    setBusy(false);
+    if (code !== null) {
+      showToast(t("refusedLine", { why: whyOf(code, t) }));
+      return;
+    }
+    const undo = me?.rights.release === true ? { label: t("undo"), on: () => void notSpamSaying(tk.code, false, tk.email, t) } : undefined;
+    showToast(t("toastSpam", { code: tk.code }), undo);
+  };
+  return (
+    <Frame title={t("spamTitle", { code: tk.code })} onClose={closeTicketDialog}>
+      <p className="dialog-lead">{t("spamLead")}</p>
+      <ul className="dialog-items">
+        {(["spam1", "spam2", "spam3"] as const).map((k) => (
+          <li key={k} className="dialog-item static">
+            <Check size={16} aria-hidden />
+            <span className="dialog-item-text">{t(k)}</span>
+          </li>
+        ))}
+      </ul>
+      <div className="dialog-actions">
+        <button type="button" className="btn" onClick={closeTicketDialog}>
+          {t("cancel")}
+        </button>
+        <button type="button" className="btn primary danger" disabled={busy} onClick={() => void mark()}>
+          {t("bSpam")}
+        </button>
+      </div>
+    </Frame>
+  );
 }
 
 const said = (code: string | null, ok: string, t: ReturnType<typeof useDeskI18n>["t"]) => showToast(code === null ? ok : t("refusedLine", { why: whyOf(code, t) }));

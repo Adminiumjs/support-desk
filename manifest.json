@@ -4108,6 +4108,21 @@
             "nullable": true
           },
           {
+            "ref": "spam_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Marked as spam",
+              "de-DE": "Als Spam markiert",
+              "fr-FR": "Marqué comme spam",
+              "da-DK": "Markeret som spam",
+              "cs-CZ": "Označeno jako spam",
+              "ar-EG": "مُعلَّمة كرسائل مزعجة",
+              "zh-CN": "已标记为垃圾邮件",
+              "zh-TW": "已標記為垃圾郵件"
+            },
+            "nullable": true
+          },
+          {
             "ref": "updated_at",
             "type": "timestamptz",
             "label": {
@@ -7005,7 +7020,8 @@
               "unconfirmed",
               "closed-unverified",
               "same-id-different-text",
-              "too-large"
+              "too-large",
+              "spam"
             ],
             "label": {
               "en-US": "Why it waits",
@@ -7099,6 +7115,16 @@
                     "ar-EG": "أكبر من أن تُقرأ",
                     "zh-CN": "太大，无法读取",
                     "zh-TW": "太大，無法讀取"
+                  },
+                  "spam": {
+                    "en-US": "Marked as spam",
+                    "de-DE": "Als Spam markiert",
+                    "fr-FR": "Marqué comme spam",
+                    "da-DK": "Markeret som spam",
+                    "cs-CZ": "Označeno jako spam",
+                    "ar-EG": "مُعلَّمة كرسائل مزعجة",
+                    "zh-CN": "已标记为垃圾邮件",
+                    "zh-TW": "已標記為垃圾郵件"
                   }
                 }
               }
