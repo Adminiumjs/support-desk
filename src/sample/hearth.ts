@@ -3,7 +3,8 @@
  *
  * The world is `hearth-world.json`, the rows of the plan's sample generator
  * (every figure the designs quote is worked from them, none typed again).
- * This module only turns its neutral rows into the sample format.
+ * This module only turns its neutral rows into the sample format, with the
+ * few rows the desk's designs add (`desk-extras.ts`).
  *
  * Dates are literal. Hearth's story is told as it stood on Tuesday 17
  * November 2026 at 10:40 in Bristol: every wall time below is that day's
@@ -26,6 +27,7 @@
 import { readFileSync } from "node:fs";
 
 import { sampleClocks } from "./clocks.ts";
+import { withDeskExtras } from "./desk-extras.ts";
 
 type Doc = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 type Row = Record<string, unknown>;
@@ -34,7 +36,8 @@ export interface SampleTable {
   rows: Row[];
 }
 
-export const WORLD = JSON.parse(readFileSync(new URL("./hearth-world.json", import.meta.url), "utf8")) as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+/** The generator's world, with the rows the desk's designs add (`desk-extras.ts`). */
+export const WORLD = withDeskExtras(JSON.parse(readFileSync(new URL("./hearth-world.json", import.meta.url), "utf8"))) as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 
 const ref = (label: string) => ({ "@ref": label });
 const person = (key: string | null | undefined) => (key ? { "@person": key } : null);
@@ -90,6 +93,7 @@ const EVENT_KIND: Record<string, string> = {
   split_to: "split",
   follow_up: "follow_up",
   released: "released",
+  bounced: "bounced",
   confirmed: "confirmed",
   chat: "chat",
   transcript: "transcript",
@@ -254,7 +258,7 @@ export function sampleTables(): SampleTable[] {
           source: m["source"] === "auto" ? "email" : m["source"],
           message_id: m["messageId"],
           inbound_event: m["inbound"],
-          delivery: side !== "customer" && mail ? "sent" : null,
+          delivery: side !== "customer" && mail ? (m["delivery"] ?? "sent") : null,
           received_at: side === "customer" && mail ? moment(m["at"] as string) : null,
           created_at: moment(m["at"] as string),
           merged_from: ticket(m["mergedFrom"] as string | null),
@@ -282,7 +286,7 @@ export function sampleTables(): SampleTable[] {
           by_user_id: STAFF_KEYS.has(e["by"] as string) ? person(e["by"] as string) : null,
           from_state: state ? (e["from"] ?? null) : null,
           to_state: state ? (e["to"] ?? null) : null,
-          data: state ? null : { from: e["from"] ?? null, to: e["to"] ?? null },
+          data: state ? null : (e["data"] ?? { from: e["from"] ?? null, to: e["to"] ?? null }),
           at: moment(e["at"] as string),
         };
       }),
