@@ -115,7 +115,7 @@ VENDOR="$HOST/src/add-ons/vendor"
 # For an add-on the target name is its manifest key AND the directory name under
 # vendor/, so a reader who sees `vendor/shipping-dhl/` knows exactly which
 # package to go and read.
-TARGETS=(host shipping-dhl)
+TARGETS=(host)
 
 # The shared contract, vendored ONCE. `testing/` is not here and must not be.
 FILES_host=(
@@ -129,14 +129,6 @@ FILES_host=(
 # list rather than a glob so that adding a file to a package is a decision here
 # too — a new module appearing in the demo bundle without anyone naming it is
 # how a server half ends up in a browser.
-FILES_shipping_dhl=(
-  add-on-facts.ts
-  label-store.ts clock.ts parcel.ts rates.ts label.ts seed.ts
-  demo-carrier.ts settings.ts runtime.ts index.ts
-  i18n/strings.ts i18n/t.ts
-  ui/atoms.tsx ui/labels.ts ui/DispatchAction.tsx ui/DeliveryMethods.tsx
-  ui/SettingsPanel.tsx ui/TrackingPanel.tsx ui/ReturnLabel.tsx
-)
 # Modules that must never be reachable from the browser half, and the
 # server ENTRY POINTS a manifest's `provides[].server` names. The delivery
 # add-on's `carrier.ts` and `http.ts` hold the real transport and the credential

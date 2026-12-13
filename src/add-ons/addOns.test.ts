@@ -105,7 +105,12 @@ lexiconGuard(hostKit, { bundleFor: (locale) => MESSAGES[locale as keyof typeof M
 brandGuard(hostKit);
 labelPairingSourceGuard(hostKit);
 payloadCastsGuard(hostKit);
-factsGuard(hostKit);
+/*
+ * The facts guard reads the declaration each vendored add-on brings, and fails on
+ * none, so it runs while the desk vendors one. It vendors none today (asserted
+ * below, so this cannot stay off unnoticed); the day one is vendored again, it runs.
+ */
+if (demoAddOns().length > 0) factsGuard(hostKit);
 vendoredGuard(hostKit);
 stylesGuard(hostKit);
 /*
@@ -138,74 +143,17 @@ tierGuard(hostKit);
 describe("support-desk · the add-ons it registers", () => {
   const registry = createRegistry(demoAddOns());
 
-  it("registers at least one, so every case below is deciding something", () => {
-    // THE GUARD ON THE GUARD: `every` over an empty list is true, and an empty
-    // registry is one bad merge in `registry.ts` away with nothing else red.
-    expect(registry.all.length).toBeGreaterThan(0);
-  });
-
-  it("merged every registered add-on's strings into all eight locales", () => {
-    const withStrings = registry.all.filter((addOn) => addOn.messages !== undefined);
-    expect(registeredAddOnMessageKeys()).toEqual(withStrings.map((a) => a.key).sort());
-    for (const locale of hostKit.localeTags) {
-      const bundle = MESSAGES[locale as keyof typeof MESSAGES];
-      expect(bundle["addon.shipping-dhl.line"], locale).toBeTypeOf("string");
-      // The inbound half's own copy travelled with the rest of the bundle.
-      expect(bundle["addon.shipping-dhl.returns.title"], locale).toBeTypeOf("string");
-    }
-  });
-
-  it("starts with nothing switched on, so the desk is finished without it", () => {
-    // The honest empty state, asserted rather than described: the first
-    // render after a boot draws every slot's empty state, and this step of the
-    // wizard is byte-identical to the screen this app shipped before the seam.
+  it("registers none: the desk is finished without one, and every slot draws its empty state", () => {
+    expect(registry.all).toEqual([]);
     for (const slot of HOSTED_SLOTS) {
       expect(registry.fillsFor(slot, new Set()), slot).toEqual([]);
     }
   });
 
-  it("seeds a default for every setting an add-on declares", () => {
-    for (const addOn of registry.all) {
-      const values = DEFAULT_ADD_ON_SETTINGS[addOn.key] ?? {};
-      for (const setting of addOn.settings) {
-        expect(values[setting.key], `${addOn.key}.${setting.key}`).toBeDefined();
-      }
-    }
-  });
-
   it("holds no secret, because there is nowhere in this app to put one", () => {
-    // Secrets never reach the browser, from the host's side: the default
-    // document this app boots with has no field for either of the carrier's
-    // two credentials.
     const flat = JSON.stringify(DEFAULT_ADD_ON_SETTINGS);
     expect(flat).not.toContain("api_key");
     expect(flat).not.toContain("account_number");
-  });
-
-  it("fills the record slot the returns wizard mounts", () => {
-    // The seam is only worth having if something crosses it: the carrier's
-    // prepaid-return-label fill reaches `record.actions`. It also fills three
-    // slots this app does not mount, and those never render — which is slot
-    // ids naming a surface, not an app, working as designed rather than a
-    // mismatch.
-    const all = new Set(registry.all.map((a) => a.key));
-    expect(registry.fillsFor("record.actions", all).map((f) => f.addOn)).toContain("shipping-dhl");
-  });
-
-  it("fills the customer tracking panel the same step mounts", () => {
-    const all = new Set(registry.all.map((a) => a.key));
-    expect(registry.fillsFor("order.dispatch.panel", all).map((f) => f.addOn)).toContain(
-      "shipping-dhl",
-    );
-  });
-
-  it("gives the settings drawer ONE panel, not every add-on's", () => {
-    const all = new Set(registry.all.map((a) => a.key));
-    expect(SLOT_FILL["settings.add-on.panel"]).toBe("per-add-on");
-    for (const addOn of registry.all) {
-      const mine = registry.fillsFor("settings.add-on.panel", all, addOn.key);
-      expect(mine.every((f) => f.addOn === addOn.key), addOn.key).toBe(true);
-    }
   });
 });
 

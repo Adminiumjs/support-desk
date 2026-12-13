@@ -27,7 +27,6 @@
  */
 
 import { registerAddOnMessages } from "../i18n/messages/index.ts";
-import { register as shippingDhl } from "./vendor/shipping-dhl/index.ts";
 import { defaultSettingsFor, type AddOn, type AddOnSettings } from "./vendor/host/index.ts";
 
 /**
@@ -37,13 +36,14 @@ import { defaultSettingsFor, type AddOn, type AddOnSettings } from "./vendor/hos
  * key is strictly better than a screen with a dotted key on it in exactly one
  * language.
  */
-const REGISTERED: readonly AddOn[] = [shippingDhl()];
+// None: the delivery company's add-on no longer attaches to the desk, which ships nothing and so books no parcel.
+const REGISTERED: readonly AddOn[] = [];
 for (const addOn of REGISTERED) {
   if (addOn.messages !== undefined) registerAddOnMessages(addOn.key, addOn.messages);
 }
 
 /**
- * Everything the manage drawer shows. One entry and no shelf rows beside it:
+ * Everything the manage drawer shows: today nothing. No shelf rows beside it either:
  * a customer help portal's drawer is a list of what is CONNECTED to this
  * business, not a marketplace page, and a row that cannot be switched on
  * would be an advertisement inside a support flow.
