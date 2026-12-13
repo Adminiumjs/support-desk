@@ -2,20 +2,23 @@
  * HEARTH'S DESK: THE SAMPLE, THE DOOR AND WHO SEES WHICH TICKETS.
  *
  * On each engine: the sample goes in whole (its kept tables by import, the
- * one writer besides the desk door), the generic data door refuses every
- * write to a ticket and the tables kept with it, an agent reads only their
- * team's tickets and those given to them, and removing the sample leaves only
- * the install's starting rows.
+ * one writer besides the desk door), the desk's Reports, queue and Overview
+ * cards read Hearth's figures from its clocks, the generic data door refuses
+ * every write to a ticket and the tables kept with it, an agent reads only
+ * their team's tickets and those given to them, and removing the sample
+ * leaves only the install's starting rows.
  */
 import { randomBytes } from "node:crypto";
 
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { sampleBundle } from "../sample/hearth.ts";
+import { FIRST_AT_RISK, QUEUES, REPORTS, TEAMS_90, TOPICS_90 } from "../sample/expected-figures.ts";
+import { OVERVIEW_LAYOUT } from "../manifest/overview.ts";
 import { SEEDS } from "../manifest/seeds.ts";
 import { DESK_TABLES, TABLES, TEAM_REACH_TABLES } from "../manifest/tables.ts";
 import { Caller, ENGINES, missing, ok, PORTS_PER_ENGINE, type Engine } from "./harness.ts";
-import { CLOCK, PORT_BASE, standUp, type Row, type Stand } from "./stand.ts";
+import { CLOCK, PORT_BASE, PREFIX, standUp, type Row, type Stand } from "./stand.ts";
 
 const why = missing();
 if (why !== null && process.env["ADMINIUM_REQUIRE_CONTRACT"] === "1") throw new Error(`the desk contract must run here, and cannot: ${why}`);
@@ -61,6 +64,72 @@ describe.skipIf(why !== null)(`Hearth's desk${why === null ? "" : ` — skipped:
         expect(new Date(String(first["created_at"])).toISOString()).toBe("2026-08-19T16:27:00.000Z");
         expect(tickets.filter((t) => t["state"] === "new").length).toBe(SAMPLE.tables.find((t) => t.ref === "tickets")!.rows.filter((r) => r["state"] === "new").length);
       }, 120_000);
+
+      describe("Hearth's figures, read from the sample's clocks", () => {
+        const DAY = 86_400_000;
+        const desk = () => `/api/v1/desk/${stand.connectionId}/${encodeURIComponent(`${PREFIX}tickets`)}`;
+        type Stat = { count: number; met: number; metPct: number | null; medianMinutes: number | null };
+        type Part = { created: number; solved: number; firstReply: Stat; nextReply: Stat; resolution: Stat; targetsMet: { met: number; of: number }; rating: { answers: number; pct: number | null } };
+        const read = (part: Part) => ({
+          created: part.created,
+          solved: part.solved,
+          first: [part.firstReply.medianMinutes, part.firstReply.met, part.firstReply.count],
+          next: [part.nextReply.met, part.nextReply.count],
+          resolution: [part.resolution.medianMinutes, part.resolution.met, part.resolution.count],
+          all: [part.targetsMet.met, part.targetsMet.of],
+          rating: [part.rating.answers, part.rating.pct],
+        });
+        /** One of the Overview's cards, as the install binds it. */
+        const card = async <T>(i: string): Promise<T> => {
+          const item = (OVERVIEW_LAYOUT.items as unknown as { i: string; config: { binding: Record<string, unknown> & { source: Record<string, unknown> } } }[]).find((one) => one.i === i)!;
+          const { binding } = item.config;
+          const descriptor = { ...binding, connectionId: stand.connectionId, source: { ...binding.source, name: `${PREFIX}${String(binding.source["name"])}` } };
+          return ok(await stand.staff.post<{ result: T }>("/api/v1/widget-data/query", { descriptor })).result;
+        };
+
+        // The story's moment, held still: a band moves by the minute.
+        beforeAll(async () => stand.server.setClock(CLOCK, true));
+        afterAll(async () => stand.server.setClock(CLOCK));
+
+        for (const days of [7, 30, 90] as const) {
+          it(`works out the ${String(days)} days' Reports`, async () => {
+            const at = (ms: number) => encodeURIComponent(new Date(ms).toISOString());
+            const reply = ok(await stand.staff.get<{ data: { figures: Part; byTeam: (Part & { name: string; firstReply: Stat; resolution: Stat })[]; byTopic: { name: string; count: number }[]; teamsWithheld: number } }>(`${desk()}/reports?from=${at(CLOCK - days * DAY)}&to=${at(CLOCK)}`)).data;
+            expect(read(reply.figures)).toEqual(REPORTS[days]);
+            if (days === 90) {
+              expect(reply.byTeam.map((t) => [t.name, t.created, t.solved, t.firstReply.metPct, t.resolution.metPct, t.rating.pct, t.rating.answers])).toEqual(TEAMS_90);
+              expect(reply.byTopic.slice(0, 5).map((t) => [t.name, t.count])).toEqual(TOPICS_90);
+              // The install's own starting team has nobody on it, so it gets no row of its own.
+              expect(reply.teamsWithheld).toBe(seeded("teams"));
+            }
+          }, 120_000);
+        }
+
+        it("reads the queue in the desk's order, the request waiting to be confirmed under its own view", async () => {
+          const reply = ok(await stand.staff.get<{ data: { lines: { band: string; dueAt: string | null; row: Row }[]; counts: Record<string, number> } }>(`${desk()}/queue?view=all&limit=100`)).data;
+          const [all, , unassigned, atRisk, missed, unconfirmed] = QUEUES["niamh"]!;
+          expect(reply.counts).toEqual({ all, mine: 0, unassigned, at_risk: atRisk, missed, unconfirmed });
+          const order = { missed: 0, at_risk: 1, ok: 2, paused: 3 } as Record<string, number>;
+          const bands = reply.lines.map((line) => order[line.band]!);
+          expect(bands).toEqual([...bands].sort((a, b) => a - b));
+          const first = reply.lines.find((line) => line.band === "at_risk")!;
+          expect([first.row["code"], first.dueAt === null ? null : new Date(first.dueAt).toISOString()]).toEqual([FIRST_AT_RISK.code, FIRST_AT_RISK.dueAt]);
+          const waiting = ok(await stand.staff.get<{ data: { lines: { row: Row }[] } }>(`${desk()}/queue?view=unconfirmed`)).data;
+          expect(waiting.lines.map((line) => line.row["code"])).toEqual(["HH-3535"]);
+        }, 120_000);
+
+        it("answers each of the Overview's desk cards", async () => {
+          const [all, , , atRisk, missed] = QUEUES["niamh"]!;
+          expect([(await card<{ value: number }>("open")).value, (await card<{ value: number }>("at-risk")).value, (await card<{ value: number }>("missed")).value]).toEqual([all, atRisk, missed]);
+          expect((await card<{ value: number | null }>("rating")).value).toBe(REPORTS[30].rating[1]);
+          const weeks = await card<{ series: { key: string; points: unknown[] }[] }>("weeks");
+          expect(weeks.series.map((one) => [one.key, one.points.length])).toEqual([["created", 8], ["solved", 8]]);
+          const topics = await card<{ total: number }>("topics");
+          expect(topics.total).toBe(REPORTS[30].created);
+          const needs = await card<{ rows: { kind: string; code?: string }[] }>("needs-you");
+          expect(needs.rows[0]).toMatchObject({ kind: "at-risk", code: FIRST_AT_RISK.code });
+        }, 120_000);
+      });
 
       it("refuses, at the generic door, every write to a ticket and the tables kept with it", async () => {
         const ticket = (await stand.rows("tickets"))[0]!;
