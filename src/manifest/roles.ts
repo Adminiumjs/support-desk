@@ -18,10 +18,10 @@
  * ticket changes only through the desk door, and what only some staff may do
  * there is a desk right (`desk:@:<right>`), never a table grant.
  *
- * Export and erase stay with Adminium's own privacy right (`privacy:@:people`).
- * Adminium refuses it on a role that never opens the dashboard, so no desk
- * role carries it yet: the desk's Export and Erase show only to a person the
- * desk's own answer says holds it.
+ * Export and erase are Adminium's own privacy right (`privacy:@:people`),
+ * which the desk admin carries: Adminium lets a screens-only role hold it when
+ * the app has a desk, and narrows it to this app's tables. The desk's Export
+ * and Erase show to whoever the desk's own answer says holds it.
  */
 import { titles } from "./labels.ts";
 import { TABLES, TEAM_REACH_TABLES } from "./tables.ts";
@@ -107,6 +107,7 @@ export const ROLES = [
       ...grant("macros", "read", "create", "update", "delete"),
       ...grant("saved_views", "read", "create", "update", "delete"),
       ...desk("assign", "merge", "release", "macros", "reports", "settings"),
+      "privacy:@:people",
       ...pageGrants("hd-overview", "hd-products", "hd-settings"),
     ],
     {

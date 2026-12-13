@@ -9584,15 +9584,15 @@
                   },
                   {
                     "name": "count",
-                    "label": "Held mails",
+                    "label": "How many",
                     "labels": {
-                      "de-DE": "Zurückgehaltene E-Mails",
-                      "fr-FR": "E-mails retenus",
-                      "da-DK": "Tilbageholdte mails",
-                      "cs-CZ": "Zadržené e-maily",
-                      "ar-EG": "رسائل محتجزة",
-                      "zh-CN": "暂扣邮件",
-                      "zh-TW": "暫扣郵件"
+                      "de-DE": "Anzahl",
+                      "fr-FR": "Combien",
+                      "da-DK": "Antal",
+                      "cs-CZ": "Kolik",
+                      "ar-EG": "العدد",
+                      "zh-CN": "数量",
+                      "zh-TW": "數量"
                     },
                     "logicalType": "integer"
                   },
@@ -10879,6 +10879,7 @@
         "desk:@:macros",
         "desk:@:reports",
         "desk:@:settings",
+        "privacy:@:people",
         "page:@hd-overview:view",
         "page:@hd-products:view",
         "page:@hd-settings:view"

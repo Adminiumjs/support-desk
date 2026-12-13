@@ -80,11 +80,11 @@ export const OVERVIEW_LAYOUT = {
     }, { subtitle: "No one assigned yet" }),
     card("needs-you", "mini-table", [0, 3, 6, 6], "Needs you", {
       limit: 6,
-      // A line says what it is; under it, the mailbox that stopped or how many mails are held.
+      // A line says what it is; under it, the mailbox that stopped, or how many: held mails, or confirmed requests nobody started.
       columns: [
         { name: "kind", label: "What", labels: others("What") },
         { name: "address", label: "Mailbox", labels: others("Mailbox") },
-        { name: "count", label: "Held mails", labels: others("Held mails"), logicalType: "integer" },
+        { name: "count", label: "How many", labels: others("How many"), logicalType: "integer" },
         { name: "code", label: "Ticket", labels: others("Ticket") },
         { name: "subject", label: "Subject", labels: others("Subject") },
         { name: "dueAt", label: "Due", labels: others("Due"), logicalType: "timestamptz" },
