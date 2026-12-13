@@ -86,6 +86,22 @@ export function sampleSetupPort(options: SetupSampleOptions = {}): SetupPort {
   const works = (role as { works?: boolean }).works !== false;
   const reaches = (t: { teamId: string | null; assigneeId: string | null }): boolean => works && (agent.role === "admin" || (t.teamId !== null && agent.teams.includes(t.teamId)) || t.assigneeId === agent.id);
   const nextId = (prefix: string): string => `${prefix}-live-${String(++made)}`;
+  // Held mail as the server shows it: a mail on a ticket to whoever reaches the ticket, one on none to whoever reaches its inbox.
+  const seesAll = agent.role === "admin";
+  const reachesHeld = (h: { ticket: string | null; inbox: string | null }): boolean => {
+    if (seesAll) return true;
+    if (h.ticket !== null) {
+      const t = ticketOf(h.ticket);
+      return t !== null && reaches(t);
+    }
+    return h.inbox !== null && sample.tickets.some((t) => t.inboxId === h.inbox && reaches(t));
+  };
+  /** Whether a held mail's sender is somebody other than the ticket's own address. */
+  const notTheirs = (h: { ticket: string | null; address: string | null; reason: string }): boolean => {
+    const t = h.ticket === null ? null : ticketOf(h.ticket);
+    if (t === null) return false;
+    return h.reason === "different-sender" || h.reason === "from-cc" || (h.address ?? "").toLowerCase() !== (t.email ?? "").toLowerCase();
+  };
   const hoursOf = (d: DeskSetupData, id: string): HoursView => {
     const set = d.hours.find((h) => h.id === id);
     if (set === undefined) throw new DeskError(404, "NOT_FOUND");
@@ -102,7 +118,7 @@ export function sampleSetupPort(options: SetupSampleOptions = {}): SetupPort {
     async held(): Promise<HeldPage> {
       need("release");
       const d = await data();
-      const waiting = d.held.filter((h) => h.state === "held");
+      const waiting = d.held.filter((h) => h.state === "held" && reachesHeld(h));
       return {
         count: waiting.length,
         lines: waiting.map((h) => ({
@@ -129,10 +145,10 @@ export function sampleSetupPort(options: SetupSampleOptions = {}): SetupPort {
       need("release");
       const d = await data();
       const h = d.held.find((x) => x.id === id && x.state === "held");
-      if (h === undefined) throw new DeskError(404, "NOT_FOUND");
+      if (h === undefined || !reachesHeld(h)) throw new DeskError(404, "NOT_FOUND");
       if (input.always === true && h.reason !== "spam") throw new DeskError(422, "DESK_ALLOW_SPAM_ONLY");
-      // A mail from somebody else is the customer's only when the person says so, in so many words.
-      const different = h.reason === "different-sender" || h.reason === "from-cc";
+      // A mail whose sender isn't the ticket's is the customer's only when the person says so, whatever it was held for.
+      const different = notTheirs(h);
       if (input.as === "message" && different && input.confirm !== true) throw new DeskError(409, "DESK_HELD_CONFIRM");
       const as = input.as;
       h.state = input.always === true ? "allowed" : "released";
@@ -144,7 +160,7 @@ export function sampleSetupPort(options: SetupSampleOptions = {}): SetupPort {
     async block(id) {
       need("release");
       const h = (await data()).held.find((x) => x.id === id && x.state === "held");
-      if (h === undefined) throw new DeskError(404, "NOT_FOUND");
+      if (h === undefined || !reachesHeld(h)) throw new DeskError(404, "NOT_FOUND");
       h.state = "blocked";
       h.decidedBy = agent.userId;
       h.decidedAt = new Date(now).toISOString();

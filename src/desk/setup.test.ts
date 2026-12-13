@@ -99,6 +99,25 @@ describe("the sample's setup", () => {
   });
 });
 
+describe("the sample's held mail, as the server shows it", () => {
+  it("lists a mail on a ticket to whoever reaches the ticket, and one on none to whoever reaches its inbox", async () => {
+    const ids = async (viewer: string) => (await sampleSetupPort({ viewer }).held()).lines.map((l) => l.id).sort();
+    expect(await ids("niamh")).toEqual(["h-1", "h-2", "h-3", "h-5"]);
+    // Tunde leads both teams, and reads the Support inbox's tickets.
+    expect(await ids("tunde")).toEqual(["h-1", "h-2", "h-3", "h-5"]);
+    await expect(sampleSetupPort({ viewer: "farah" }).held()).rejects.toMatchObject({ status: 403 });
+  });
+
+  it("asks to confirm whenever the sender isn't the ticket's, whatever it was held for", async () => {
+    const port = sampleSetupPort({ viewer: "niamh" });
+    // Held for its sender check, from the ticket's own address: no question.
+    expect(await port.release("h-2", { as: "message" })).toMatchObject({ ticketId: "HH-3500", as: "message" });
+    await expect(port.release("h-1", { as: "message" })).rejects.toMatchObject({ status: 409, code: "DESK_HELD_CONFIRM" });
+    expect(await port.release("h-1", { as: "message", confirm: true })).toMatchObject({ ticketId: "HH-3493", as: "message" });
+    expect(await port.release("h-5", { as: "note" })).toMatchObject({ as: "note" });
+  });
+});
+
 describe("the staff port's setup", () => {
   const config: StaffDeskConfig = { connectionId: "c1", tables: { tickets: "hd_tickets" }, user: { id: "u1", name: "Niamh" }, csrfToken: "tok", roles: [], timezone: null, appName: null, locale: null };
   const reply = (status: number, body: unknown) => new Response(body === null ? null : JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
@@ -115,6 +134,11 @@ describe("the staff port's setup", () => {
     expect(new Headers(calls[0]?.init.headers).get("x-adminium-csrf")).toBe("tok");
     expect(JSON.parse(String(calls[0]?.init.body))).toEqual({ as: "message", confirm: false, always: false });
     await expect(port.block("4")).rejects.toMatchObject({ status: 422, code: "DESK_ALWAYS_SPAM_ONLY" });
+  });
+
+  it("keeps a refusal's details, so a day's cap on confirm mails says whose it is", async () => {
+    const fetchImpl = (async () => reply(429, { error: { code: "DESK_CONFIRM_LIMIT", message: "", details: { per: "address" } } })) as unknown as typeof fetch;
+    await expect(staffSetupPort(config, fetchImpl, async () => null).block("4")).rejects.toMatchObject({ status: 429, code: "DESK_CONFIRM_LIMIT", details: { per: "address" } });
   });
 
   it("knows Holiday calendars from the staff config's add-ons", async () => {

@@ -166,11 +166,22 @@ function HeldMail(): ReactNode {
     setBusy(true);
     getSetup()
       .release(h.id, { as, ...extra })
-      .then((r) => {
-        setBusy(false);
-        const code = h.ticketCode ?? r.ticketId;
-        done(r.allowed ? t("toastAllowed", { from: h.address ?? "" }) : r.created ? t("toastHeldNew") : r.as === "note" ? t("toastHeldNote", { code }) : h.reason === "spam" ? t("toastNotSpam", { code }) : t("toastHeldAdded", { code }));
-      }, failed);
+      .then(
+        (r) => {
+          setBusy(false);
+          const code = h.ticketCode ?? r.ticketId;
+          done(r.allowed ? t("toastAllowed", { from: h.address ?? "" }) : r.created ? t("toastHeldNew") : r.as === "note" ? t("toastHeldNote", { code }) : h.reason === "spam" ? t("toastNotSpam", { code }) : t("toastHeldAdded", { code }));
+        },
+        (e: unknown) => {
+          // Its sender isn't the ticket's, whatever it was held for: ask, as for a mail from somebody else.
+          if (e instanceof DeskError && e.code === "DESK_HELD_CONFIRM" && extra.confirm !== true && h.ticketId !== null) {
+            setBusy(false);
+            setAsking({ kind: "theirs", line: h });
+            return;
+          }
+          failed(e);
+        },
+      );
   };
   const block = (h: HeldLine) => {
     setBusy(true);

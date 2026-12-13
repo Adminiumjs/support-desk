@@ -29,7 +29,7 @@ export type SetupRating = [string, "good" | "bad", string];
 
 export interface DeskSetupData {
   inboxes: { id: string; name: string; address: string | null; teamId: string | null; priority: string; greeting: boolean; webForm: boolean; active: boolean }[];
-  held: { id: string; ticket: string | null; reason: string; address: string | null; subject: string | null; body: string; senderTrust: string | null; receivedAt: string | null; state: string; decidedBy: string | null; decidedAt: string | null }[];
+  held: { id: string; ticket: string | null; inbox: string | null; reason: string; address: string | null; subject: string | null; body: string; senderTrust: string | null; receivedAt: string | null; state: string; decidedBy: string | null; decidedAt: string | null }[];
   rules: { id: string; name: string; position: number; active: boolean; when: { field: string; op: string; value: string | string[] | null }[]; team: string | null; assignee: string | null; spread: boolean; priority: string | null; tag: string | null }[];
   targets: { id: string; priority: string; first: number; next: number; resolution: number }[];
   hours: { id: string; name: string; zone: string }[];
@@ -91,6 +91,7 @@ export function deskSetupOf(bundle: Bundle): DeskSetupData {
     held: numbered("held_mail").map((r, i) => ({
       id: `h-${String(i + 1)}`,
       ticket: refId(r["ticket_id"]),
+      inbox: refId(r["inbox_id"]),
       reason: String(r["reason"]),
       address: text(r["address"]),
       subject: text(r["subject"]),
