@@ -61,19 +61,19 @@ describe("translations/", () => {
     expect(said(problems)).toEqual([]);
   });
 
-  it("holds the manifest's labels in the eight languages, none of them partial", async () => {
+  it("holds the manifest's labels and the help centre's words in the eight languages, none of them partial", async () => {
     const { folder } = await readTranslationsFolder(diskReader(ROOT));
-    // The screens' parts (staff, customer, shared) come with the screens.
-    expect(folder?.index.parts).toEqual(["manifest"]);
+    // The staff screens' part comes with the staff screens.
+    expect(folder?.index.parts).toEqual(["manifest", "customer"]);
     expect(folder?.index.languages).toEqual(["en-US", "de-DE", "fr-FR", "da-DK", "cs-CZ", "ar-EG", "zh-CN", "zh-TW"]);
     expect(folder?.index.partial).toEqual([]);
     expect(folder?.index.plural).toBe("pipe");
   });
 
-  it("writes every label in each language with the same keys as the English", () => {
-    const english = Object.keys(JSON.parse(readFileSync(join(ROOT, "translations/manifest/en-US.json"), "utf8")) as object);
+  it.each(["manifest", "customer"])("writes every %s word in each language with the same keys as the English", (part) => {
+    const english = Object.keys(JSON.parse(readFileSync(join(ROOT, `translations/${part}/en-US.json`), "utf8")) as object);
     for (const tag of ["de-DE", "fr-FR", "da-DK", "cs-CZ", "ar-EG", "zh-CN", "zh-TW"]) {
-      const words = JSON.parse(readFileSync(join(ROOT, `translations/manifest/${tag}.json`), "utf8")) as Record<string, string>;
+      const words = JSON.parse(readFileSync(join(ROOT, `translations/${part}/${tag}.json`), "utf8")) as Record<string, string>;
       expect(Object.keys(words), tag).toEqual(english);
       expect(Object.entries(words).filter(([, text]) => text.trim() === ""), tag).toEqual([]);
     }

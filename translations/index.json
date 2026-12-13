@@ -13,10 +13,14 @@
   ],
   "partial": [],
   "parts": [
-    "manifest"
+    "manifest",
+    "customer"
   ],
   "plural": "pipe",
-  "locked": [],
+  "locked": [
+    "confirmBtn",
+    "confirmLead"
+  ],
   "sensitive": [],
   "accessibleNames": []
 }
