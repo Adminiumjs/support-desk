@@ -349,7 +349,8 @@ const ticketMergeMoves: Table = {
   columns: [
     id,
     text("merge_id", 64, "Merge"),
-    choice("table_key", "Table", { messages: "Messages", notes: "Notes", people: "Cc's", files: "Attachments", noteFiles: "Note attachments", chatLines: "Chat lines", ticketTags: "Tags" }),
+    // The engine's own list, exactly: `held` a held mail, `clocks` a round the merge stopped, `chat` a chat linked to the ticket.
+    choice("table_key", "Table", { messages: "Messages", notes: "Notes", files: "Attachments", noteFiles: "Note attachments", chatLines: "Chat lines", ticketTags: "Tags", held: "Held mail", clocks: "Clock rounds", chat: "Linked chat" }),
     text("row_id", 64, "Row"),
     fk("from_ticket", "tickets", "From ticket"),
     at("at", "When"),
