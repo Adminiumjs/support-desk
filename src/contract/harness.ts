@@ -31,7 +31,7 @@ const E2E_SERVER = join(ADMINIUM_REPO, "apps", "e2e", "scripts", "e2e-server.mjs
 /** An add-on's package in the add-ons checkout, by its key. */
 const addOnDir = (key: string) => join(ADD_ONS_REPO, "packages", key);
 
-/** The add-ons every stand installs beside People (CR-HOL-2 lets Holiday Calendars attach to 0.2.0). */
+/** The add-ons every stand installs beside the desk: Holiday calendars attaches to 0.2.0 and later. */
 export const ADD_ONS: readonly string[] = ["holiday-calendars"];
 
 /** Why the contract cannot run here, or null when it can. */
@@ -232,7 +232,7 @@ export interface BootOptions {
 }
 
 export async function boot(engine: Engine, port: number, now: number, options: BootOptions = {}): Promise<Server> {
-  const clockFile = join(tmpdir(), `people-contract-clock-${String(port)}`);
+  const clockFile = join(tmpdir(), `helpdesk-contract-clock-${String(port)}`);
   const checkout = options.adminium ?? ADMINIUM_REPO;
   const env: NodeJS.ProcessEnv = {
     ...process.env,
@@ -246,7 +246,7 @@ export async function boot(engine: Engine, port: number, now: number, options: B
     E2E_SINK_PORT: String(port + 2),
     E2E_FAKE_LLM_PORT: "0",
     // Its own database, so a contract never meets another run's rows (`CONTRACT_DB_SUFFIX` keeps two checkouts' runs apart).
-    E2E_DATABASE: options.database ?? `people_contract_${engine}${process.env["CONTRACT_DB_SUFFIX"] ?? ""}`,
+    E2E_DATABASE: options.database ?? `helpdesk_contract_${engine}${process.env["CONTRACT_DB_SUFFIX"] ?? ""}`,
     CONTRACT_NOW: String(now),
     CONTRACT_CLOCK_FILE: clockFile,
     NODE_OPTIONS: [process.env["NODE_OPTIONS"] ?? "", `--import=${pathToFileURL(fileURLToPath(new URL("./clock.mjs", import.meta.url))).href}`, ...(process.env["CONTRACT_ENGINE_RELEASE"] === undefined ? [] : [`--import=${pathToFileURL(fileURLToPath(new URL("./engine-release.mjs", import.meta.url))).href}`])].join(" ").trim(),
@@ -371,7 +371,7 @@ export class Caller {
    * the write token comes with the staff side's own config, as the desk takes
    * it, since the dashboard's bootstrap is not theirs to read.
    */
-  async signInToScreens(email: string, password: string, app = "hr"): Promise<void> {
+  async signInToScreens(email: string, password: string, app = "helpdesk"): Promise<void> {
     ok(await this.post("/api/v1/auth/login", { email, password }));
     this.csrf = ok(await this.get<{ csrfToken: string }>(`/apps/${app}/staff/surface-config.json`)).csrfToken;
   }
@@ -423,7 +423,7 @@ export const until = async <T>(read: () => Promise<T | undefined>, label: string
  * fails, or fails once and waits to try again, stops the contract with what
  * it said.
  */
-export async function addSample(caller: Caller, app = "hr"): Promise<void> {
+export async function addSample(caller: Caller, app = "helpdesk"): Promise<void> {
   const { jobId } = ok(await caller.post<{ jobId: string }>(`/api/v1/apps/${app}/sample-data`));
   await until(async () => {
     const job = ok(await caller.get<{ data: { status: string; attempts: number; lastError: string | null } }>(`/api/v1/jobs/${encodeURIComponent(jobId)}`)).data;
