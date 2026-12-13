@@ -56,7 +56,7 @@ function Screen({ route }: { route: Route }): ReactNode {
     case "thread":
       return <Thread code={route.code} />;
     case "requestLink":
-      return <RequestLink token={route.token} />;
+      return <RequestLink token={route.token} answer={route.answer ?? null} />;
     case "status":
       return <Status />;
     case "legal":

@@ -287,5 +287,10 @@
   "bizPhone": "Telefon",
   "bizVat": "DIČ",
   "bizRegister": "Zápis v rejstříku",
-  "annLabel": "Oznámení"
+  "annLabel": "Oznámení",
+  "rateQ": "Pomohli jsme vám?",
+  "rateComment": "Chcete něco dodat?",
+  "rateSend": "Odeslat",
+  "rateSkip": "Přeskočit",
+  "rateThanks": "Děkujeme za odpověď."
 }

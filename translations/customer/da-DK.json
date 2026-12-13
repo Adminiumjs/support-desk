@@ -287,5 +287,10 @@
   "bizPhone": "Telefon",
   "bizVat": "Momsnummer",
   "bizRegister": "Registrering",
-  "annLabel": "Meddelelse"
+  "annLabel": "Meddelelse",
+  "rateQ": "Fik vi hjulpet dig?",
+  "rateComment": "Er der noget, du vil tilføje?",
+  "rateSend": "Send",
+  "rateSkip": "Spring over",
+  "rateThanks": "Tak for dit svar."
 }

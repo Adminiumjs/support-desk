@@ -287,5 +287,10 @@
   "bizPhone": "الهاتف",
   "bizVat": "رقم ضريبة القيمة المضافة",
   "bizRegister": "السجل التجاري",
-  "annLabel": "إعلان"
+  "annLabel": "إعلان",
+  "rateQ": "هل ساعدناك؟",
+  "rateComment": "هل تود إضافة شيء؟",
+  "rateSend": "إرسال",
+  "rateSkip": "تخطٍّ",
+  "rateThanks": "شكرًا على إجابتك."
 }

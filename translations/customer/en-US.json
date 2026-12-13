@@ -287,5 +287,10 @@
   "bizPhone": "Phone",
   "bizVat": "VAT number",
   "bizRegister": "Register",
-  "annLabel": "Announcement"
+  "annLabel": "Announcement",
+  "rateQ": "Did we help?",
+  "rateComment": "Anything you’d like to add?",
+  "rateSend": "Send",
+  "rateSkip": "Skip",
+  "rateThanks": "Thanks for your answer."
 }

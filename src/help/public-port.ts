@@ -45,6 +45,7 @@ import {
   type Topic,
   type UploadOutcome,
   type UploadRefusal,
+  type Score,
 } from "./port.ts";
 
 /** A request a confirm press opened: a short session on the app's key of purpose `key`. */
@@ -273,6 +274,13 @@ export function publicHelpPort({ client, linkClient, tables }: PublicPortOptions
   const asker = (): PublicClient => (reader.kind === "link" && linkClient !== null ? linkClient : client);
   const desk = (): DeskCalls => deskOf(asker());
 
+  /** A request's own id, as the reader's tickets entry shows it: the desk's request route names only its code. */
+  async function ticketIdOf(code: string): Promise<string | null> {
+    const [row] = (await asker().list(ref("tickets"), { where: { column: "code", op: "eq", value: code }, limit: 1 })).data;
+    const found = row?.["id"];
+    return found === undefined || found === null ? null : String(found);
+  }
+
   /** A desk call under the reader's session; a link's ended session is reopened once from its token. */
   async function asReader<T>(call: () => Promise<T>): Promise<T> {
     try {
@@ -496,6 +504,29 @@ export function publicHelpPort({ client, linkClient, tables }: PublicPortOptions
     },
     async solve(code: string): Promise<void> {
       await asReader(() => desk().solve(code));
+    },
+    async rating(code: string): Promise<Score | null> {
+      return asReader(async () => {
+        const ticket = await ticketIdOf(code);
+        if (ticket === null) return null;
+        const [row] = (await asker().list(ref("ticket_ratings"), { where: { column: "ticket_id", op: "eq", value: ticket }, limit: 1 })).data;
+        return row === undefined ? null : row["score"] === "bad" ? "bad" : "good";
+      });
+    },
+    async rate(code: string, score: Score, comment: string | null): Promise<"done" | "answered"> {
+      return asReader(async () => {
+        const ticket = await ticketIdOf(code);
+        if (ticket === null) throw new RequestRefused("gone");
+        const words = comment?.trim() ?? "";
+        try {
+          await asker().create(ref("ticket_ratings"), { ticket_id: ticket, score, ...(words === "" ? {} : { comment: words }) });
+          return "done";
+        } catch (error) {
+          // One answer a request: the table's unique ticket refuses a second.
+          if (error instanceof PublicApiError && error.status === 409) return "answered";
+          throw error;
+        }
+      });
     },
     async reopen(code: string): Promise<void> {
       await asReader(() => desk().reopen(code));

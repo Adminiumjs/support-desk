@@ -362,6 +362,13 @@ html:not([data-motion="reduce"]) .skel { animation: hc-pulse 1.4s ease-in-out in
 .decide { padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; }
 .decide strong { font-size: 0.9688rem; font-weight: 800; }
 .decide p { margin: 0; font-size: 0.875rem; color: var(--fg-muted); line-height: 1.5; }
+/* "Did we help?": the question, its optional word, and the thanks. */
+.decide .rate-q { margin: 0; font-size: 1.125rem; font-weight: 800; letter-spacing: -0.02em; }
+.decide label.rate-q { font-size: 0.9375rem; }
+.decide .rate-q .opt { font-weight: 500; color: var(--fg-subtle); }
+.decide .rate-word { min-height: 90px; padding: 12px 14px; line-height: 1.55; resize: vertical; }
+.decide .btnrow .btn { min-height: 48px; }
+.note.rated { margin: 0; align-items: center; }
 .live:empty { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .live { font-size: 0.875rem; font-weight: 700; color: var(--pos); display: flex; align-items: center; gap: 8px; }
 

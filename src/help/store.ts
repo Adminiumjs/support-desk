@@ -41,6 +41,8 @@ interface HelpState {
   reduceMotion: boolean;
   draft: Draft | null;
   pending: Pending | null;
+  /** The survey mail's answer, for the request its link opened, until the request's page records it. */
+  rateAnswer: { code: string; score: "good" | "bad" } | null;
   /** The address the sign-in code went to. */
   signInEmail: string | null;
   /** Bumped when the reader signs in or out, so screens read again. */
@@ -78,6 +80,7 @@ export const useHelp = create<HelpState>(() => ({
   ...storedPrefs(),
   draft: null,
   pending: null,
+  rateAnswer: null,
   signInEmail: null,
   readerVersion: 0,
 }));

@@ -4,13 +4,13 @@
  * solved, say it isn't fixed, start a linked request once it's closed). A
  * ticket's own mail link opens just that request, without a sign-in.
  */
-import { ArrowLeft, Check, ChevronRight, Clock, Download, Inbox, Link2, Paperclip, PenLine, Reply, SearchX, Send } from "lucide-react";
+import { ArrowLeft, Check, ChevronRight, Clock, Download, Inbox, Link2, Paperclip, PenLine, Reply, SearchX, Send, ThumbsDown, ThumbsUp } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 
 import { useAttachments } from "../attach.tsx";
 import { useHelpData } from "../data.tsx";
 import { useHelpI18n, type HelpKey } from "../i18n.tsx";
-import { RequestRefused, type CustomerState, type RequestLine, type Thread as ThreadData, type ThreadFile } from "../port.ts";
+import { RequestRefused, type CustomerState, type Score, type RequestLine, type Thread as ThreadData, type ThreadFile } from "../port.ts";
 import { go, newRetryKey, readerChanged, useHelp, usePort } from "../store.ts";
 import { CodeChip, FieldError, Go, Offline, Skeleton, StatusPill, Tile, initialsOf, useFocusHeading, useLoad } from "../ui.tsx";
 import { SignIn } from "./SignIn.tsx";
@@ -305,6 +305,111 @@ function ReplyBox({ thread, onDone }: { thread: ThreadData; onDone: (note: strin
   );
 }
 
+/** How long after the solve "Did we help?" is asked: as long as its mail waits. */
+const SURVEY_AFTER_MS = 24 * 60 * 60_000;
+
+/**
+ * "Did we help?", once a request: asked on the page once its mail is due, and
+ * recorded at once when the reader came by the mail's own answer. Yes or No,
+ * then an optional word (Send or Skip), then thanks.
+ */
+function Rating({ code, solvedAt }: { code: string; solvedAt: string | null }) {
+  const { t } = useHelpI18n();
+  const port = usePort();
+  const fromMail = useHelp((s) => (s.rateAnswer?.code === code ? s.rateAnswer.score : null));
+  const [step, setStep] = useState<"reading" | "ask" | "word" | "thanks" | "none">("reading");
+  const [score, setScore] = useState<Score | null>(null);
+  const [word, setWord] = useState("");
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    let live = true;
+    const mail = fromMail;
+    void (async () => {
+      try {
+        const given = await port.rating(code);
+        if (mail !== null) {
+          useHelp.setState({ rateAnswer: null });
+          // The click in the mail is the answer: kept now, whether or not they write a word.
+          if (given === null) await port.rate(code, mail, null);
+          if (live) setStep("thanks");
+          return;
+        }
+        const due = solvedAt !== null && Date.now() - Date.parse(solvedAt) >= SURVEY_AFTER_MS;
+        if (live) setStep(given === null && due ? "ask" : "none");
+      } catch {
+        // A desk that doesn't ask, or a request no longer the reader's: no question.
+        if (live) setStep("none");
+      }
+    })();
+    return () => {
+      live = false;
+    };
+    // The mail's answer is read once, as the page opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [code, port, solvedAt]);
+  const send = async (withWord: boolean) => {
+    if (score === null) return;
+    setBusy(true);
+    try {
+      await port.rate(code, score, withWord ? word : null);
+      setStep("thanks");
+    } catch {
+      setStep("none");
+    }
+    setBusy(false);
+  };
+  if (step === "reading" || step === "none") return null;
+  if (step === "thanks")
+    return (
+      <p className="note pos rated" role="status">
+        <span>
+          <Check size={17} aria-hidden="true" />
+        </span>
+        <strong>{t("rateThanks")}</strong>
+      </p>
+    );
+  if (step === "ask")
+    return (
+      <section className="card decide" aria-labelledby="rate-h">
+        <h2 id="rate-h" className="rate-q">
+          {t("rateQ")}
+        </h2>
+        <div className="btnrow">
+          {(["good", "bad"] as const).map((s) => (
+            <button
+              key={s}
+              type="button"
+              className="btn"
+              onClick={() => {
+                setScore(s);
+                setStep("word");
+              }}
+            >
+              {s === "good" ? <ThumbsUp size={16} aria-hidden="true" /> : <ThumbsDown size={16} aria-hidden="true" />}
+              {t(s === "good" ? "yes" : "no")}
+            </button>
+          ))}
+        </div>
+      </section>
+    );
+  return (
+    <section className="card decide" aria-labelledby="rate-w">
+      <label id="rate-w" htmlFor="f-rate" className="rate-q">
+        {t("rateComment")} <span className="opt">· {t("optional")}</span>
+      </label>
+      <textarea id="f-rate" className="textarea rate-word" rows={3} value={word} maxLength={2000} onChange={(e) => setWord(e.target.value)} />
+      <div className="btnrow">
+        <button type="button" className="btn primary" aria-disabled={busy} onClick={() => void send(true)}>
+          {t("rateSend")}
+        </button>
+        <button type="button" className="btn text" aria-disabled={busy} onClick={() => void send(false)}>
+          {t("rateSkip")}
+        </button>
+      </div>
+    </section>
+  );
+}
+
 function FixedQuestion({ thread, onDone }: { thread: ThreadData; onDone: (note: string, code: string) => void }) {
   const { t, date } = useHelpI18n();
   const port = usePort();
@@ -444,6 +549,7 @@ export function Thread({ code }: { code: string }) {
         </div>
       ) : null}
       {r.state === "solved" ? <FixedQuestion key={`${r.code}-${String(round)}`} thread={th} onDone={after} /> : null}
+      {data.settings.ratingsOn && (r.state === "solved" || r.state === "closed") ? <Rating key={r.code} code={r.code} solvedAt={r.solvedAt} /> : null}
       {r.replyFollowsUp ? (
         <div className="note plain" role="note">
           <span>
@@ -460,7 +566,7 @@ export function Thread({ code }: { code: string }) {
 }
 
 /** `/request#<code>`: a ticket's own mail link. It opens that one request, or offers a new link once it ended. */
-export function RequestLink({ token }: { token: string | null }) {
+export function RequestLink({ token, answer }: { token: string | null; answer: "yes" | "no" | null }) {
   const { t } = useHelpI18n();
   const port = usePort();
   const [held] = useState(token);
@@ -476,11 +582,13 @@ export function RequestLink({ token }: { token: string | null }) {
       (got) => {
         if (!got.ok) return setState(got.reason);
         readerChanged();
+        // The survey mail's answer goes with the request it opened: its page records it.
+        if (answer !== null && got.code !== null) useHelp.setState({ rateAnswer: { code: got.code, score: answer === "yes" ? "good" : "bad" } });
         go(got.code === null ? { view: "mine" } : { view: "thread", code: got.code }, { replace: true });
       },
       () => setState("offline"),
     );
-  }, [held, port]);
+  }, [held, port, answer]);
   if (state === "opening")
     return (
       <div className="narrow w560" aria-busy="true">

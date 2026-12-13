@@ -21,7 +21,8 @@ export type Route =
   | { view: "signinLink"; token: string | null }
   | { view: "mine" }
   | { view: "thread"; code: string }
-  | { view: "requestLink"; token: string | null }
+  /** `answer`: the survey mail's "Did we help?" answer, carried in the link's fragment. */
+  | { view: "requestLink"; token: string | null; answer?: "yes" | "no" }
   | { view: "status" }
   | { view: "legal"; page: "legal-notice" | "privacy" | "accessibility" }
   | { view: "notfound" };
@@ -31,6 +32,12 @@ export type View = Route["view"];
 const fragment = (hash: string): string | null => {
   const raw = hash.replace(/^#/, "").split("&")[0] ?? "";
   return /^[A-Za-z0-9_-]{4,128}$/.test(raw) ? raw : null;
+};
+
+/** The survey mail's answer after the code (`#<code>&answer=yes`), or null. */
+const answerOf = (hash: string): "yes" | "no" | null => {
+  const found = /(?:^|&)answer=(yes|no)(?:&|$)/.exec(hash.replace(/^#/, ""));
+  return found === null ? null : (found[1] as "yes" | "no");
 };
 
 const seg = (s: string): string => {
@@ -63,7 +70,10 @@ export function parseRoute(path: string, search: string, hash: string): Route {
   if (a === "sign-in") return b === undefined ? { view: "signin" } : b === "code" && c === undefined ? { view: "code" } : { view: "notfound" };
   if (a === "c" && b === undefined) return { view: "signinLink", token: fragment(hash) };
   if (a === "requests") return b === undefined ? { view: "mine" } : c === undefined ? { view: "thread", code: b } : { view: "notfound" };
-  if (a === "request" && b === undefined) return { view: "requestLink", token: fragment(hash) };
+  if (a === "request" && b === undefined) {
+    const answer = answerOf(hash);
+    return { view: "requestLink", token: fragment(hash), ...(answer === null ? {} : { answer }) };
+  }
   if (a === "status" && b === undefined) return { view: "status" };
   if ((a === "legal-notice" || a === "privacy" || a === "accessibility") && b === undefined) return { view: "legal", page: a };
   return { view: "notfound" };

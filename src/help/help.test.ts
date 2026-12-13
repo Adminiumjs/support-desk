@@ -46,6 +46,13 @@ describe("the help centre's addresses", () => {
     expect(parseRoute("request", "", "")).toEqual({ view: "requestLink", token: null });
   });
 
+  it("carries the survey mail's answer beside a request's link, and nothing else from the fragment", () => {
+    expect(parseRoute("request", "", "#link-code-1&answer=yes")).toEqual({ view: "requestLink", token: "link-code-1", answer: "yes" });
+    expect(parseRoute("request", "", "#link-code-1&answer=no")).toEqual({ view: "requestLink", token: "link-code-1", answer: "no" });
+    expect(parseRoute("request", "", "#link-code-1&answer=maybe")).toEqual({ view: "requestLink", token: "link-code-1" });
+    expect(parseRoute("request", "", "#link-code-1")).toEqual({ view: "requestLink", token: "link-code-1" });
+  });
+
   it("answers an address it does not know with Not found, and an empty search with the home page", () => {
     expect(parseRoute("help/a/b/c", "", "").view).toBe("notfound");
     expect(parseRoute("requests/HH-1/more", "", "").view).toBe("notfound");
@@ -194,6 +201,52 @@ describe("the public port", () => {
     await port.reply("HH-9", "Thanks", "retry-7", []);
     expect(openShared).toHaveBeenCalledTimes(2);
     expect(reply.mock.calls.map((c) => (c[1] as { retryKey: string }).retryKey)).toEqual(["retry-7", "retry-7"]);
+  });
+
+  it("records \"Did we help?\" on the link's own request, and says when it was answered already", async () => {
+    const lists: { ref: string; where: unknown }[] = [];
+    const created: { ref: string; values: Record<string, unknown> }[] = [];
+    let taken = false;
+    const linkClient = fakeClient(
+      { requests: async () => [{ code: "HH-9" }] },
+      {
+        openShared: async () => "opened",
+        isClaimed: () => false,
+        list: async (ref: string, options: { where?: unknown }) => {
+          lists.push({ ref, where: options.where });
+          if (ref.endsWith("tickets")) return { data: [{ id: "41", code: "HH-9" }] };
+          return { data: taken ? [{ id: "1", ticket_id: "41", score: "bad" }] : [] };
+        },
+        create: async (ref: string, values: Record<string, unknown>) => {
+          if (taken) throw new PublicApiError("PUBLIC_CONFLICT" as never, 409, "taken");
+          created.push({ ref, values });
+          taken = true;
+          return { id: "1" };
+        },
+      },
+    );
+    const port = publicHelpPort({ client: fakeClient({}, { isClaimed: () => false }), linkClient, tables: {} });
+    await port.openRequestLink("link-code");
+    expect(await port.rating("HH-9")).toBeNull();
+    expect(await port.rate("HH-9", "bad", "  The hub still drops at night.  ")).toBe("done");
+    expect(created).toHaveLength(1);
+    expect(created[0]!.values).toEqual({ ticket_id: "41", score: "bad", comment: "The hub still drops at night." });
+    expect(await port.rating("HH-9")).toBe("bad");
+    // A second answer (the mail's other button, a second tab): the desk keeps the first.
+    expect(await port.rate("HH-9", "good", null)).toBe("answered");
+    expect(lists.find((l) => l.ref.endsWith("tickets"))?.where).toEqual({ column: "code", op: "eq", value: "HH-9" });
+    expect(lists.find((l) => l.ref.endsWith("ticket_ratings"))?.where).toEqual({ column: "ticket_id", op: "eq", value: "41" });
+  });
+
+  it("keeps one answer a request in the sample, and only on the reader's own", async () => {
+    const port = sampleHelpPort();
+    await port.verifyCode("sam@example.com", SAMPLE_CODE);
+    const [first] = await port.requests();
+    expect(await port.rating(first!.code)).toBeNull();
+    expect(await port.rate(first!.code, "good", "Quick, thanks")).toBe("done");
+    expect(await port.rating(first!.code)).toBe("good");
+    expect(await port.rate(first!.code, "bad", null)).toBe("answered");
+    await expect(port.rate("HH-0000", "good", null)).rejects.toEqual(new RequestRefused("gone"));
   });
 
   it("says a closed link is closed", async () => {

@@ -287,5 +287,10 @@
   "bizPhone": "Telefon",
   "bizVat": "USt-IdNr.",
   "bizRegister": "Registereintrag",
-  "annLabel": "Hinweis"
+  "annLabel": "Hinweis",
+  "rateQ": "Haben wir Ihnen geholfen?",
+  "rateComment": "Möchten Sie noch etwas ergänzen?",
+  "rateSend": "Senden",
+  "rateSkip": "Überspringen",
+  "rateThanks": "Danke für Ihre Antwort."
 }

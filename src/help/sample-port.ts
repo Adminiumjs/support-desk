@@ -31,6 +31,7 @@ import {
   type ThreadFile,
   type ThreadMessage,
   type UploadOutcome,
+  type Score,
 } from "./port.ts";
 import type { HelpSample } from "./sample-data.ts";
 import { SAMPLE_ACCESSIBILITY, SAMPLE_ANNOUNCEMENT, SAMPLE_ANNOUNCEMENTS, SAMPLE_LEGAL, SAMPLE_LEGAL_GERMAN } from "./sample-legal.ts";
@@ -112,6 +113,8 @@ export function sampleHelpPort(options: SampleOptions = {}): HelpPort {
       replyFollowsUp: state === "closed" || pastWindow,
     };
   };
+  /** "Did we help?" answers given here, one a request. */
+  const ratings = new Map<string, Score>();
   const mine = (code: string) => {
     if (reader.kind === "guest") throw new RequestRefused("signin");
     if (reader.kind === "link" && reader.code !== code) return null;
@@ -222,6 +225,16 @@ export function sampleHelpPort(options: SampleOptions = {}): HelpPort {
       r.updatedAt = at;
       sent.set(retryKey, code);
       return { code, followsUp: null };
+    },
+    async rating(code) {
+      if (mine(code) === null) throw new RequestRefused("gone");
+      return ratings.get(code) ?? null;
+    },
+    async rate(code, score) {
+      if (mine(code) === null) throw new RequestRefused("gone");
+      if (ratings.has(code)) return "answered";
+      ratings.set(code, score);
+      return "done";
     },
     async solve(code) {
       const r = mine(code);

@@ -287,5 +287,10 @@
   "bizPhone": "电话",
   "bizVat": "增值税号",
   "bizRegister": "注册信息",
-  "annLabel": "公告"
+  "annLabel": "公告",
+  "rateQ": "我们帮到您了吗？",
+  "rateComment": "还有什么想补充的吗？",
+  "rateSend": "发送",
+  "rateSkip": "跳过",
+  "rateThanks": "谢谢您的回答。"
 }

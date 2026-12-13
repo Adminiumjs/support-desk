@@ -287,5 +287,10 @@
   "bizPhone": "電話",
   "bizVat": "營業稅號",
   "bizRegister": "登記資訊",
-  "annLabel": "公告"
+  "annLabel": "公告",
+  "rateQ": "我們幫上您的忙了嗎？",
+  "rateComment": "還有什麼想補充的嗎？",
+  "rateSend": "送出",
+  "rateSkip": "略過",
+  "rateThanks": "謝謝您的回答。"
 }

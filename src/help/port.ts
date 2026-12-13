@@ -20,6 +20,9 @@
 /** The state a customer sees (On hold reads Open). */
 export type CustomerState = "new" | "open" | "waiting" | "solved" | "closed";
 
+/** A "Did we help?" answer, as the desk keeps it. */
+export type Score = "good" | "bad";
+
 export const CUSTOMER_STATES: readonly CustomerState[] = ["new", "open", "waiting", "solved", "closed"];
 
 export const asCustomerState = (value: string): CustomerState =>
@@ -314,6 +317,10 @@ export interface HelpPort {
   threadFileUrl(code: string, file: ThreadFile): Promise<string | null>;
   reply(code: string, body: string, retryKey: string, files: string[]): Promise<{ code: string | null; followsUp: string | null }>;
   solve(code: string): Promise<void>;
+  /** "Did we help?" on a request: the answer given, or null (none yet, or the desk doesn't ask). */
+  rating(code: string): Promise<Score | null>;
+  /** Answers it, once a request: "answered" when an answer was there already. */
+  rate(code: string, score: Score, comment: string | null): Promise<"done" | "answered">;
   reopen(code: string): Promise<void>;
 
   send(input: FormInput): Promise<FormOutcome>;
