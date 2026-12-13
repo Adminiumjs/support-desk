@@ -2749,7 +2749,11 @@
               "table": "saved_views",
               "column": "user_id"
             }
-          ]
+          ],
+          "help": {
+            "articles": "kb_articles",
+            "misses": "kb_misses"
+          }
         },
         "belongs": [
           {
@@ -10386,6 +10390,19 @@
       ]
     },
     {
+      "table": "hour_spans",
+      "methods": [
+        "GET"
+      ],
+      "select": [
+        "id",
+        "hours_id",
+        "weekday",
+        "starts",
+        "ends"
+      ]
+    },
+    {
       "table": "kb_categories",
       "methods": [
         "GET"
@@ -10457,6 +10474,32 @@
         "size",
         "position"
       ],
+      "requireSetting": [
+        {
+          "table": "desk_settings",
+          "column": "kb_on"
+        }
+      ]
+    },
+    {
+      "table": "kb_votes",
+      "methods": [
+        "POST"
+      ],
+      "select": [
+        "id"
+      ],
+      "writable": [
+        "article_id",
+        "visitor_key",
+        "helpful"
+      ],
+      "requires": [
+        "article_id",
+        "visitor_key"
+      ],
+      "sensitive": false,
+      "reason": "the reply names only the new answer's id",
       "requireSetting": [
         {
           "table": "desk_settings",
@@ -10653,6 +10696,7 @@
       "select": [
         "id",
         "code",
+        "subject",
         "customer_state",
         "topic_id",
         "product_id",

@@ -117,8 +117,11 @@ export const DESK_WORKLOAD = [
   { table: "saved_views", column: "user_id" },
 ] as const;
 
+/** The help centre the desk searches: its public articles, and the searches that found nothing. */
+export const DESK_HELP = { articles: "kb_articles", misses: "kb_misses" } as const;
+
 /** The desk word the ticket table carries. */
-export const DESK = { version: 1, tables: DESK_TABLES, workload: DESK_WORKLOAD } as const;
+export const DESK = { version: 1, tables: DESK_TABLES, workload: DESK_WORKLOAD, help: DESK_HELP } as const;
 
 const tickets: Table = {
   ref: "tickets",

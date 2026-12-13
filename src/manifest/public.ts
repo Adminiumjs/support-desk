@@ -1,8 +1,9 @@
 /**
  * What the customer side may READ, through the browser keys Adminium makes at
- * install. Nothing here writes: a request, a reply, "This is solved" and a
- * rating go through the desk door's customer verbs, which check what a page
- * may never be trusted with (who the customer is, the state, the clock).
+ * install. One write only, an article's "Was this helpful?" (one answer per
+ * browser). A request, a reply, "This is solved" and a rating go through the
+ * desk door's customer verbs, which check what a page may never be trusted
+ * with (who the customer is, the state, the clock).
  *
  * Two keys reach a customer's own requests:
  *
@@ -58,6 +59,8 @@ export const PUBLIC_ACCESS = [
   { table: "products", methods: ["GET"], filters: [{ column: "active", op: "eq", value: true }], select: ["id", "name", "model", "icon", "position"] },
   // The name an agent signs replies with, and nothing else of them: never a sign-in address or account.
   { table: "agents", methods: ["GET"], select: ["id", "name"] },
+  // The support hours in the footer: the days and times, never who works them.
+  { table: "hour_spans", methods: ["GET"], select: ["id", "hours_id", "weekday", "starts", "ends"] },
 
   // ── the help centre ──────────────────────────────────────────────────────
   { table: "kb_categories", methods: ["GET"], filters: [{ column: "active", op: "eq", value: true }], select: ["id", "name", "slug", "blurb", "icon", "position"], requireSetting: [setting("kb_on")] },
@@ -72,7 +75,19 @@ export const PUBLIC_ACCESS = [
   {
     table: "kb_article_files",
     methods: ["GET"],
+    // Not the file itself: the server serves a file only to a reader who claimed its row, never to anyone.
     select: ["id", "article_id", "name", "type", "size", "position"],
+    requireSetting: [setting("kb_on")],
+  },
+  // "Was this helpful?": one answer per browser and article (the table's unique pair refuses a second).
+  {
+    table: "kb_votes",
+    methods: ["POST"],
+    select: ["id"],
+    writable: ["article_id", "visitor_key", "helpful"],
+    requires: ["article_id", "visitor_key"],
+    sensitive: false,
+    reason: "the reply names only the new answer's id",
     requireSetting: [setting("kb_on")],
   },
 
@@ -98,12 +113,9 @@ export const PUBLIC_ACCESS = [
     table: "tickets",
     key: "ticket",
     methods: ["GET"],
-    // Not the subject, which is personal: the server lends a proved reader's right to a row opened by its own long
-    // code only through `unlockBy`, not yet through a token claim.
-    select: REQUEST.filter((column) => column !== "subject"),
+    select: REQUEST,
     filters: [{ column: "portal_open", op: "eq", value: true }],
     claim: { by: "token", column: "link_code", expires: "link_expires_at", stopped: "link_stopped" },
   },
-  // Its thread is not read here yet: the server shows a message's words only to a reader who proved their
-  // mailbox, and a row opened by its own long code does not yet lend that to the rows read with it.
+  // Its thread is read through the desk's own request route, which answers the one request this key opened.
 ];
