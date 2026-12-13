@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT */
 /*
  * The help centre's built-in look, Front Desk (id `hearth`, never named
  * "Hearth" in a picker): the skin kit's token names, both themes, from the
@@ -5,8 +6,9 @@
  * read only tokens. The soft tones are the contract's `derived` (12% of the
  * tone over the surface), so they follow any accent an owner picks.
  *
- * Fonts are self-hosted OFL files (`public/fonts`): Manrope and JetBrains
- * Mono. Arabic falls back to the system's own face (the look names none).
+ * Fonts are self-hosted OFL files (`public/fonts`, each with its licence
+ * text): Manrope and JetBrains Mono. Arabic falls back to the system's own
+ * face (the look names none).
  */
 @font-face {
   font-family: "Manrope";
@@ -74,6 +76,7 @@
   --shadow: 0 1px 2px rgba(20, 20, 35, 0.04), 0 8px 24px -14px var(--shadow-color);
   --shadow-md: 0 22px 44px -24px rgba(12, 12, 30, 0.34);
   --shadow-lg: 0 40px 90px -30px rgba(10, 10, 25, 0.6);
+  --scrim: rgba(10, 10, 15, 0.55);
 }
 
 :root[data-theme="dark"],
@@ -110,4 +113,236 @@
   --warn-soft: color-mix(in srgb, var(--warn) 12%, var(--surface));
   --danger-soft: color-mix(in srgb, var(--danger) 12%, var(--surface));
   --info-soft: color-mix(in srgb, var(--info) 12%, var(--surface));
+}
+
+/*
+ * THE TWO OTHER BUILT-IN LOOKS, TOKENS ONLY (tier B): the desk's owner picks one (`desk_settings.look`), and nothing
+ * but token values changes: colours, shadows, corners and faces. No look reaches a part's shape, the screens' words
+ * or the desk (the attribute is the help centre's root only).
+ *
+ *   - Editorial: the family's, as Maker Shop shipped it and Clinic wears it: paper and ink, an oxblood accent,
+ *     square corners, Fraunces over Libre Franklin (Markazi Text for Arabic).
+ *   - Lantern: the help centre's own, worn by no other app: plum and lamplight amber, small even corners,
+ *     Bricolage Grotesque over Figtree (IBM Plex Sans Arabic for Arabic).
+ *
+ * Light on `:root[data-look]`, dark one step more specific. The owner's held accent (`brand.ts`) still wins over a
+ * look's. `looks.test.ts` measures every pair in both themes and holds `looks.ts` (the values the accent is held to)
+ * equal to these blocks.
+ */
+
+@font-face {
+  font-family: "Fraunces";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("/fonts/editorial/fraunces-latin-opsz-normal.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Fraunces";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("/fonts/editorial/fraunces-latin-ext-opsz-normal.woff2") format("woff2-variations");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Libre Franklin";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("/fonts/editorial/libre-franklin-latin-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Libre Franklin";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("/fonts/editorial/libre-franklin-latin-ext-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Markazi Text";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400 700;
+  src: url("/fonts/editorial/markazi-text-arabic-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+@font-face {
+  font-family: "Bricolage Grotesque";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url("/fonts/lantern/bricolage-grotesque-latin-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Bricolage Grotesque";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url("/fonts/lantern/bricolage-grotesque-latin-ext-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Figtree";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 300 900;
+  src: url("/fonts/lantern/figtree-latin-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Figtree";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 300 900;
+  src: url("/fonts/lantern/figtree-latin-ext-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "IBM Plex Sans Arabic";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 300 500;
+  src: url("/fonts/lantern/ibm-plex-sans-arabic-arabic-400-normal.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+@font-face {
+  font-family: "IBM Plex Sans Arabic";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600 900;
+  src: url("/fonts/lantern/ibm-plex-sans-arabic-arabic-600-normal.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+
+:root[data-look="editorial"] {
+  color-scheme: light;
+  --bg: #f4f0e8;
+  --surface: #fbf9f4;
+  --surface-2: #f7f3ec;
+  --surface-3: #ebe5d9;
+  --border: #ddd5c5;
+  --border-strong: #c9bfac;
+  --border-control: #8c8270;
+  --fg: #17150f;
+  --fg-muted: #47423a;
+  --fg-subtle: #57513f;
+  --accent: #8a1d14;
+  --accent-fg: #ffffff;
+  --accent-2: #1f3a5f;
+  --accent-2-fg: #ffffff;
+  --pos: #0a6b4c;
+  --warn: #8c4a00;
+  --danger: #b01e32;
+  --info: #1a52cc;
+  --scrim: rgba(23, 21, 15, 0.5);
+  --shadow-color: rgba(23, 21, 15, 0.35);
+  --shadow: 0 1px 0 color-mix(in srgb, var(--shadow-color) 30%, transparent);
+  --shadow-md: 0 1px 0 color-mix(in srgb, var(--shadow-color) 60%, transparent);
+  --shadow-lg: 0 18px 40px -24px var(--shadow-color);
+  /* Square corners: the family's 2 px, everywhere a radius is drawn. */
+  --radius-card: 2px;
+  --radius-control: 2px;
+  --radius-chip: 2px;
+  --radius-pill: 2px;
+  --radius-block: 2px;
+  /* Latin in the look's own faces; an Arabic letter falls through to Markazi Text, served for Arabic only. */
+  --font-display: "Fraunces", "Markazi Text", Georgia, serif;
+  --font-heading: "Fraunces", "Markazi Text", Georgia, serif;
+  --font-text: "Libre Franklin", "Markazi Text", system-ui, sans-serif;
+}
+
+:root[data-look="editorial"][data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #12110e;
+  --surface: #1a1915;
+  --surface-2: #211f1a;
+  --surface-3: #2b2822;
+  --border: #35322b;
+  --border-strong: #48443a;
+  --border-control: #8d8676;
+  --fg: #f2eee4;
+  --fg-muted: #c8c1b2;
+  --fg-subtle: #ada596;
+  --accent: #f2a091;
+  --accent-fg: #17150f;
+  --accent-2: #a9c2e3;
+  --accent-2-fg: #12110e;
+  --pos: #3ecf8e;
+  --warn: #e0a458;
+  --danger: #ff6b6b;
+  --info: #6ea8ff;
+  --scrim: rgba(6, 5, 4, 0.6);
+  --shadow-color: rgba(0, 0, 0, 0.6);
+  --shadow: 0 1px 0 color-mix(in srgb, var(--shadow-color) 50%, transparent);
+  --shadow-md: 0 1px 0 var(--shadow-color);
+  --shadow-lg: 0 18px 40px -24px var(--shadow-color);
+}
+
+:root[data-look="lantern"] {
+  color-scheme: light;
+  --bg: #f6efe3;
+  --surface: #fffaf2;
+  --surface-2: #fbf4e8;
+  --surface-3: #f0e6d6;
+  --border: #e5d9c6;
+  --border-strong: #d2c3ab;
+  --border-control: #8b7b68;
+  --fg: #231a26;
+  --fg-muted: #4d4150;
+  --fg-subtle: #5f5262;
+  --accent: #5a2a5f;
+  --accent-fg: #ffffff;
+  --accent-2: #e9a23b;
+  --accent-2-fg: #2b1a05;
+  --pos: #0c6a46;
+  --warn: #8a4800;
+  --danger: #ad2238;
+  --info: #2a4fb0;
+  --scrim: rgba(35, 22, 38, 0.55);
+  --shadow-color: rgba(60, 30, 55, 0.22);
+  --shadow: 0 1px 2px rgba(60, 30, 55, 0.06), 0 12px 30px -18px rgba(60, 30, 55, 0.30);
+  --shadow-md: 0 1px 2px rgba(60, 30, 55, 0.06), 0 12px 30px -18px rgba(60, 30, 55, 0.30);
+  --shadow-lg: 0 1px 2px rgba(60, 30, 55, 0.06), 0 12px 30px -18px rgba(60, 30, 55, 0.30);
+  /* Lantern's small, even corners; pills stay round. */
+  --radius-card: 6px;
+  --radius-control: 6px;
+  --radius-chip: 6px;
+  --radius-pill: 999px;
+  --radius-block: 4px;
+  /* Bricolage Grotesque over Figtree; an Arabic letter falls through to IBM Plex Sans Arabic. */
+  --font-display: "Bricolage Grotesque", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --font-heading: "Bricolage Grotesque", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --font-text: "Figtree", "IBM Plex Sans Arabic", system-ui, sans-serif;
+}
+
+:root[data-look="lantern"][data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #16101a;
+  --surface: #1f1724;
+  --surface-2: #261d2b;
+  --surface-3: #312636;
+  --border: #3a2f40;
+  --border-strong: #4e4155;
+  --border-control: #91839a;
+  --fg: #f6eee6;
+  --fg-muted: #d3c7c4;
+  --fg-subtle: #b8aaae;
+  --accent: #dcaee0;
+  --accent-fg: #1d1022;
+  --accent-2: #f1b459;
+  --accent-2-fg: #24160a;
+  --pos: #52d39d;
+  --warn: #f0b061;
+  --danger: #ff8b8f;
+  --info: #8fb5ff;
+  --scrim: rgba(8, 4, 10, 0.6);
+  --shadow-color: rgba(0, 0, 0, 0.55);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 12px 30px -18px rgba(0, 0, 0, 0.6);
+  --shadow-md: 0 1px 2px rgba(0, 0, 0, 0.35), 0 12px 30px -18px rgba(0, 0, 0, 0.6);
+  --shadow-lg: 0 1px 2px rgba(0, 0, 0, 0.35), 0 12px 30px -18px rgba(0, 0, 0, 0.6);
 }
