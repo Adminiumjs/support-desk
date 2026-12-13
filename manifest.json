@@ -6747,11 +6747,13 @@
             "enum": [
               "messages",
               "notes",
-              "people",
               "files",
               "noteFiles",
               "chatLines",
-              "ticketTags"
+              "ticketTags",
+              "held",
+              "clocks",
+              "chat"
             ],
             "label": {
               "en-US": "Table",
@@ -6785,16 +6787,6 @@
                     "ar-EG": "ملاحظات",
                     "zh-CN": "备注",
                     "zh-TW": "備註"
-                  },
-                  "people": {
-                    "en-US": "Cc's",
-                    "de-DE": "Cc-Empfänger",
-                    "fr-FR": "Destinataires en Cc",
-                    "da-DK": "Cc-modtagere",
-                    "cs-CZ": "Příjemci v Cc",
-                    "ar-EG": "مستلمو النسخ",
-                    "zh-CN": "抄送人",
-                    "zh-TW": "抄送人"
                   },
                   "files": {
                     "en-US": "Attachments",
@@ -6835,6 +6827,36 @@
                     "ar-EG": "الوسوم",
                     "zh-CN": "标签",
                     "zh-TW": "標籤"
+                  },
+                  "held": {
+                    "en-US": "Held mail",
+                    "de-DE": "Zurückgehaltene E-Mails",
+                    "fr-FR": "E-mails retenus",
+                    "da-DK": "Tilbageholdt post",
+                    "cs-CZ": "Zadržená pošta",
+                    "ar-EG": "البريد المحتجز",
+                    "zh-CN": "暂扣邮件",
+                    "zh-TW": "暫扣郵件"
+                  },
+                  "clocks": {
+                    "en-US": "Clock rounds",
+                    "de-DE": "Fristrunden",
+                    "fr-FR": "Tours de délai",
+                    "da-DK": "Tidsrunder",
+                    "cs-CZ": "Kola lhůt",
+                    "ar-EG": "جولات المؤقّت",
+                    "zh-CN": "计时轮次",
+                    "zh-TW": "計時輪次"
+                  },
+                  "chat": {
+                    "en-US": "Linked chat",
+                    "de-DE": "Verknüpfter Chat",
+                    "fr-FR": "Discussion liée",
+                    "da-DK": "Tilknyttet chat",
+                    "cs-CZ": "Propojený chat",
+                    "ar-EG": "المحادثة المرتبطة",
+                    "zh-CN": "关联的聊天",
+                    "zh-TW": "關聯的聊天"
                   }
                 }
               }
