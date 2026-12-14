@@ -114,6 +114,10 @@ jobs:
       - name: Types
         run: npx tsc -b
 
+      # The skins contract boots the built help centre, which carries the skin contract and the kit.
+      - name: Build the help centre
+        run: npm run build:surface
+
       - name: The suite, with the contracts on three engines
         env:
           ADMINIUM_REPO: ${{ runner.temp }}/adminium-product

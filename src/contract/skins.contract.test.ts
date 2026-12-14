@@ -64,7 +64,8 @@ describe.skipIf(why !== null)(`a business's own skin on a built Adminium${why ==
       let server: Server;
       let staff: Caller;
       let app: Bundle & { key: string; version: string };
-      const addOns = ADD_ONS.map((key) => addOnBundle(key));
+      // Packed when the stand boots: a skipped describe's body still runs, where no add-on is checked out.
+      let addOns: ReturnType<typeof addOnBundle>[] = [];
       const db: Record<string, string> = {};
       const slugs: Record<string, string> = {};
       const files: string[] = [];
@@ -92,6 +93,7 @@ describe.skipIf(why !== null)(`a business's own skin on a built Adminium${why ==
       const config = async (path: string) => ok(await new Caller(server.base).get<{ skin?: { key: string; base: string } }>(path));
 
       beforeAll(async () => {
+        addOns = ADD_ONS.map((key) => addOnBundle(key));
         server = await boot(engine as Engine, PORT_BASE + 40 + index * PORTS_PER_ENGINE, CLOCK, { database: dbName("skins", engine as Engine) });
         staff = new Caller(server.base, { origin: server.base });
         await staff.signIn(ADMIN.email, ADMIN.password);
