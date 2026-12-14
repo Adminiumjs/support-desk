@@ -620,7 +620,8 @@ describe.skipIf(why !== null)(`Hearth's desk${why === null ? "" : ` — skipped:
         // Split the guest's later message off into a ticket of its own; a follow-up waits for the ticket to close.
         const customer = back.messages.filter((m) => m.side === "customer");
         expect(customer.length).toBe(2);
-        await expect(port.split(id, customer.map((m) => m.id), null)).rejects.toMatchObject({ code: "DESK_SPLIT_ALL" });
+        // Every message of the thread (the guest's two and the desk's reply) is more than a split may take.
+        await expect(port.split(id, back.messages.map((m) => m.id), null)).rejects.toMatchObject({ code: "DESK_SPLIT_ALL" });
         const made = await port.split(id, [customer[1]!.id], "The schedule screen");
         const fresh = await port.ticket(made.code);
         expect(fresh.ticket.subject).toBe("The schedule screen");
