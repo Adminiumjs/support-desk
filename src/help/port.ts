@@ -22,6 +22,7 @@ export type CustomerState = "new" | "open" | "waiting" | "solved" | "closed";
 
 /** A "Did we help?" answer, as the desk keeps it. */
 export type Score = "good" | "bad";
+export type RateResult = "done" | "answered" | "unsolved";
 
 export const CUSTOMER_STATES: readonly CustomerState[] = ["new", "open", "waiting", "solved", "closed"];
 
@@ -319,8 +320,11 @@ export interface HelpPort {
   solve(code: string): Promise<void>;
   /** "Did we help?" on a request: the answer given, or null (none yet, or the desk doesn't ask). */
   rating(code: string): Promise<Score | null>;
-  /** Answers it, once a request: "answered" when an answer was there already. */
-  rate(code: string, score: Score, comment: string | null): Promise<"done" | "answered">;
+  /**
+   * Answers it, once a request: "answered" when an answer was there already,
+   * "unsolved" when the request is not solved or closed (reopened since the mail went out).
+   */
+  rate(code: string, score: Score, comment: string | null): Promise<RateResult>;
   reopen(code: string): Promise<void>;
 
   send(input: FormInput): Promise<FormOutcome>;

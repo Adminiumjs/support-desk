@@ -46,6 +46,7 @@ import {
   type Topic,
   type UploadOutcome,
   type UploadRefusal,
+  type RateResult,
   type Score,
 } from "./port.ts";
 
@@ -532,7 +533,7 @@ export function publicHelpPort({ client, linkClient, tables }: PublicPortOptions
         return row === undefined ? null : row["score"] === "bad" ? "bad" : "good";
       });
     },
-    async rate(code: string, score: Score, comment: string | null): Promise<"done" | "answered"> {
+    async rate(code: string, score: Score, comment: string | null): Promise<RateResult> {
       return asReader(async () => {
         const ticket = await ticketIdOf(code);
         if (ticket === null) throw new RequestRefused("gone");
@@ -541,8 +542,13 @@ export function publicHelpPort({ client, linkClient, tables }: PublicPortOptions
           await asker().create(throughReader("ticket_ratings"), { ticket_id: ticket, score, ...(words === "" ? {} : { comment: words }) });
           return "done";
         } catch (error) {
-          // One answer a request: the table's unique ticket refuses a second, as a plain refused write. An answer there now is that.
-          if (error instanceof PublicApiError && (error.status === 409 || error.code === "PUBLIC_WRITE_REFUSED") && (await readersRows("ticket_ratings")).some((r) => String(r["ticket_id"]) === ticket)) return "answered";
+          if (!(error instanceof PublicApiError) || error.code !== "PUBLIC_WRITE_REFUSED") throw error;
+          // The desk says why: a request is rated once it is solved, and once.
+          const reason = error.params["reason"];
+          if (reason === "DESK_RATING_ANSWERED") return "answered";
+          if (reason === "DESK_RATING_NOT_SOLVED") return "unsolved";
+          // Two presses racing: the table's unique ticket refuses the second with no reason. An answer there now is that.
+          if (reason === undefined && (await readersRows("ticket_ratings")).some((r) => String(r["ticket_id"]) === ticket)) return "answered";
           throw error;
         }
       });

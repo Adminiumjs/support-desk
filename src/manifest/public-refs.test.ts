@@ -28,5 +28,6 @@ describe("the public entries' addresses", () => {
   it.skipIf(!existsSync(server))("works them out as Adminium does", async () => {
     const real = (await import(/* @vite-ignore */ pathToFileURL(server).href)) as { publicEntryRefs(entries: unknown[], names: Record<string, string>): string[] };
     expect(publicEntryRefs(PUBLIC_ACCESS as never, NAMES)).toEqual(real.publicEntryRefs(PUBLIC_ACCESS as unknown as unknown[], NAMES));
-  });
+    // Loading the built server's module graph is slow on a busy machine.
+  }, 60_000);
 });

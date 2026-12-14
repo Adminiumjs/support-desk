@@ -515,14 +515,19 @@ describe.skipIf(why !== null)(`Hearth's desk${why === null ? "" : ` — skipped:
         const stranger = (await stand.rows("tickets")).find((t) => t["code"] !== opened!.code && t["merged_into"] === null)!;
         const strange = await linked.create(publicRefOf(surface.tables, "ticket", "ticket_ratings")!, { ticket_id: stranger["id"], score: "good" }).then(() => null, (e: unknown) => e as { status: number; code: string; params: Record<string, unknown> });
         expect([strange?.status, strange?.code]).toEqual([400, "PUBLIC_WRITE_REFUSED"]);
+        // A request is rated once it is solved: while it is open, the desk says so.
+        const early = await linked.create(publicRefOf(surface.tables, "ticket", "ticket_ratings")!, { ticket_id: mine!["id"], score: "good" }).then(() => null, (e: unknown) => e as { status: number; code: string; params: Record<string, unknown> });
+        expect([early?.status, early?.code, early?.params["reason"]]).toEqual([400, "PUBLIC_WRITE_REFUSED", "DESK_RATING_NOT_SOLVED"]);
+        const stateBefore = String((await stand.rows("tickets")).find((t) => t["code"] === opened!.code)!["state"]);
+        await staffPort.change(seen.ticket.id, { kind: "state", state: "solved" });
         // With the survey off, no answer is taken; on, it is.
         ok(await stand.staff.patch(`${stand.data("desk_settings")}/${String(settings!["id"])}`, { values: { ratings_on: false } }));
         await expect(linked.create(publicRefOf(surface.tables, "ticket", "ticket_ratings")!, { ticket_id: mine!["id"], score: "bad" })).rejects.toBeDefined();
         ok(await stand.staff.patch(`${stand.data("desk_settings")}/${String(settings!["id"])}`, { values: { ratings_on: true } }));
         await linked.create(publicRefOf(surface.tables, "ticket", "ticket_ratings")!, { ticket_id: mine!["id"], score: "bad", comment: "It still forgets the evening point." });
         const second = await linked.create(publicRefOf(surface.tables, "ticket", "ticket_ratings")!, { ticket_id: mine!["id"], score: "good" }).then(() => null, (e: unknown) => e as { status: number; code: string; params: Record<string, unknown> });
-        // The unique ticket refuses a second answer, as a plain refused write.
-        expect([second?.status, second?.code]).toEqual([400, "PUBLIC_WRITE_REFUSED"]);
+        // One answer a request: the desk says a second is answered already.
+        expect([second?.status, second?.code, second?.params["reason"]]).toEqual([400, "PUBLIC_WRITE_REFUSED", "DESK_RATING_ANSWERED"]);
         const rated = (await stand.rows("ticket_ratings")).filter((r) => String(r["ticket_id"]) === String(ticketRow["id"]));
         expect(rated.map((r) => [r["score"], r["comment"]])).toEqual([["bad", "It still forgets the evening point."]]);
         // Stamped by the database, on the server's clock (the sample's story time): after the request was made, and soon after.
@@ -531,6 +536,9 @@ describe.skipIf(why !== null)(`Hearth's desk${why === null ? "" : ` — skipped:
         expect(answeredAt).toBeLessThan(60 * 60_000);
         expect((await linked.list(publicRefOf(surface.tables, "ticket", "ticket_ratings")!, { limit: 50 })).data.map((r) => [String(r["ticket_id"]), r["score"]])).toEqual([[String(mine!["id"]), "bad"]]);
         ok(await stand.staff.patch(`${stand.data("desk_settings")}/${String(settings!["id"])}`, { values: { ratings_on: settings!["ratings_on"] === true || settings!["ratings_on"] === 1 } }));
+        // Back where the live case takes it up: the request open again, as it was before it was solved.
+        await staffPort.change(seen.ticket.id, { kind: "state", state: stateBefore as never });
+        expect((await stand.rows("tickets")).find((t) => t["code"] === opened!.code)!["state"]).toBe(stateBefore);
 
         const now = Object.fromEntries(await Promise.all(TABLES.map(async (t) => [t.ref, (await stand.rows(t.ref)).length] as const)));
         for (const t of TABLES) if (now[t.ref]! !== before[t.ref]!) theirs[t.ref] = now[t.ref]! - before[t.ref]!;
@@ -585,7 +593,8 @@ describe.skipIf(why !== null)(`Hearth's desk${why === null ? "" : ` — skipped:
         await expect(port.confirmAsk(id)).rejects.toMatchObject({ code: "DESK_ADDRESS_CONFIRMED" });
         const again = await guest.desk.send({ subject: "And the hallway one", body: "The hallway thermostat does the same.", name: "Ruth Keller", email: "ruth.keller@example.net", topicId: live!.topic, retryKey: "contract-guest-form-0002" });
         expect(again).toMatchObject({ ok: true });
-        const second = (await stand.rows("tickets")).find((t) => t["email"] === "ruth.keller@example.net" && t["code"] !== code)!;
+        // By its subject: the sample has a request of Ruth's too.
+        const second = (await stand.rows("tickets")).find((t) => t["email"] === "ruth.keller@example.net" && t["subject"] === "And the hallway one")!;
         expect(second, "the second request").toBeDefined();
         const secondId = String(second["id"]);
         const mailsTo = async () => ((await (await fetch(`${stand.server.sink}/messages`)).json()) as { to?: unknown; text?: string; html?: string }[]).filter((m) => JSON.stringify(m.to ?? "").includes("ruth.keller@example.net"));

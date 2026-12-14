@@ -336,8 +336,9 @@ function Rating({ code, solvedAt }: { code: string; solvedAt: string | null }) {
         if (mail !== null) {
           useHelp.setState({ rateAnswer: null });
           // The click in the mail is the answer: kept now, whether or not they write a word.
-          if (given === null) await port.rate(code, mail, null);
-          if (live) setStep("thanks");
+          // A request reopened since the mail went out is not rated: no question, no thanks.
+          const kept = given === null ? await port.rate(code, mail, null) : "answered";
+          if (live) setStep(kept === "unsolved" ? "none" : "thanks");
           return;
         }
         const due = solvedAt !== null && Date.now() - Date.parse(solvedAt) >= SURVEY_AFTER_MS;
@@ -358,8 +359,8 @@ function Rating({ code, solvedAt }: { code: string; solvedAt: string | null }) {
     moved.current = true;
     setBusy(true);
     try {
-      await port.rate(code, score, withWord ? word : null);
-      setStep("thanks");
+      const kept = await port.rate(code, score, withWord ? word : null);
+      setStep(kept === "unsolved" ? "none" : "thanks");
     } catch {
       setStep("none");
     }

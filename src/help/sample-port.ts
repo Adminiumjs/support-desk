@@ -231,7 +231,10 @@ export function sampleHelpPort(options: SampleOptions = {}): HelpPort {
       return ratings.get(code) ?? null;
     },
     async rate(code, score) {
-      if (mine(code) === null) throw new RequestRefused("gone");
+      const r = mine(code);
+      if (r === null) throw new RequestRefused("gone");
+      // As the desk holds it: a request is rated once it is solved, and once.
+      if (r.state !== "solved" && r.state !== "closed") return "unsolved";
       if (ratings.has(code)) return "answered";
       ratings.set(code, score);
       return "done";

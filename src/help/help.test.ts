@@ -207,6 +207,7 @@ describe("the public port", () => {
     const lists: { ref: string; options: Record<string, unknown> }[] = [];
     const created: { ref: string; values: Record<string, unknown> }[] = [];
     let taken = false;
+    let reason: string | undefined;
     const linkClient = fakeClient(
       { requests: async () => [{ code: "HH-9" }] },
       {
@@ -218,6 +219,8 @@ describe("the public port", () => {
           return { data: taken ? [{ id: "1", ticket_id: "41", score: "bad" }] : [] };
         },
         create: async (ref: string, values: Record<string, unknown>) => {
+          if (reason !== undefined) throw new PublicApiError("PUBLIC_WRITE_REFUSED" as never, 400, "refused", undefined, { reason });
+          // Two presses racing: the unique ticket refuses the second, with no reason.
           if (taken) throw new PublicApiError("PUBLIC_WRITE_REFUSED" as never, 400, "refused");
           created.push({ ref, values });
           taken = true;
@@ -232,8 +235,15 @@ describe("the public port", () => {
     expect(created).toHaveLength(1);
     expect(created[0]!.values).toEqual({ ticket_id: "41", score: "bad", comment: "The hub still drops at night." });
     expect(await port.rating("HH-9")).toBe("bad");
-    // A second answer (the mail's other button, a second tab): the desk keeps the first.
+    // A second answer racing the first: no reason, and the answer is there.
     expect(await port.rate("HH-9", "good", null)).toBe("answered");
+    // The desk's reasons: rated already (the mail's other button, a second tab), and not solved (reopened since).
+    reason = "DESK_RATING_ANSWERED";
+    expect(await port.rate("HH-9", "good", null)).toBe("answered");
+    reason = "DESK_RATING_NOT_SOLVED";
+    expect(await port.rate("HH-9", "good", null)).toBe("unsolved");
+    reason = "SOMETHING_ELSE";
+    await expect(port.rate("HH-9", "good", null)).rejects.toEqual(new RequestRefused("state"));
     // Through the link's own key, at the addresses Adminium gives its entries.
     // A claimed entry takes no filter from a caller: the reader's own rows are read whole and picked in the page.
     expect(lists.map((l) => l.ref)).toContain("tickets_claimed");
@@ -245,7 +255,12 @@ describe("the public port", () => {
   it("keeps one answer a request in the sample, and only on the reader's own", async () => {
     const port = sampleHelpPort();
     await port.verifyCode("sam@example.com", SAMPLE_CODE);
-    const [first] = await port.requests();
+    const mine = await port.requests();
+    const first = mine.find((r) => r.state === "solved" || r.state === "closed");
+    const open = mine.find((r) => r.state !== "solved" && r.state !== "closed");
+    // As the desk holds it: an open request is not rated.
+    expect(await port.rate(open!.code, "good", null)).toBe("unsolved");
+    expect(await port.rating(open!.code)).toBeNull();
     expect(await port.rating(first!.code)).toBeNull();
     expect(await port.rate(first!.code, "good", "Quick, thanks")).toBe("done");
     expect(await port.rating(first!.code)).toBe("good");
