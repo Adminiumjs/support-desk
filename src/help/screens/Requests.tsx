@@ -321,6 +321,12 @@ function Rating({ code, solvedAt }: { code: string; solvedAt: string | null }) {
   const [score, setScore] = useState<Score | null>(null);
   const [word, setWord] = useState("");
   const [busy, setBusy] = useState(false);
+  // A step the reader moved to takes the focus: the button they pressed is gone.
+  const moved = useRef(false);
+  const next = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    if (moved.current) next.current?.focus();
+  }, [step]);
   useEffect(() => {
     let live = true;
     const mail = fromMail;
@@ -349,6 +355,7 @@ function Rating({ code, solvedAt }: { code: string; solvedAt: string | null }) {
   }, [code, port, solvedAt]);
   const send = async (withWord: boolean) => {
     if (score === null) return;
+    moved.current = true;
     setBusy(true);
     try {
       await port.rate(code, score, withWord ? word : null);
@@ -361,7 +368,7 @@ function Rating({ code, solvedAt }: { code: string; solvedAt: string | null }) {
   if (step === "reading" || step === "none") return null;
   if (step === "thanks")
     return (
-      <p className="note pos rated" role="status">
+      <p ref={(el) => void (next.current = el)} tabIndex={-1} className="note pos rated" role="status">
         <span>
           <Check size={17} aria-hidden="true" />
         </span>
@@ -381,6 +388,7 @@ function Rating({ code, solvedAt }: { code: string; solvedAt: string | null }) {
               type="button"
               className="btn"
               onClick={() => {
+                moved.current = true;
                 setScore(s);
                 setStep("word");
               }}
@@ -397,7 +405,7 @@ function Rating({ code, solvedAt }: { code: string; solvedAt: string | null }) {
       <label id="rate-w" htmlFor="f-rate" className="rate-q">
         {t("rateComment")} <span className="opt">· {t("optional")}</span>
       </label>
-      <textarea id="f-rate" className="textarea rate-word" rows={3} value={word} maxLength={2000} onChange={(e) => setWord(e.target.value)} />
+      <textarea ref={(el) => void (next.current = el)} id="f-rate" className="textarea rate-word" rows={3} value={word} maxLength={2000} onChange={(e) => setWord(e.target.value)} />
       <div className="btnrow">
         <button type="button" className="btn primary" aria-disabled={busy} onClick={() => void send(true)}>
           {t("rateSend")}

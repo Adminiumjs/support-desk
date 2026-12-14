@@ -82,8 +82,9 @@ export function helpSampleOf(bundle: Bundle): HelpSample {
   const theirLabels = new Set(theirs.map(label));
   return {
     now: SAMPLE_NOW,
-    // The install seed's settings row, with the sample's status page published (it carries an incident).
-    settings: { name: "Hearth", kbOn: true, statusOn: true, webFormOn: true, ratingsOn: false, reopenDays: 7 },
+    // The install seed's settings row, with the sample's status page published (it carries an incident) and
+    // "Did we help?" asked, as the desk's own sample setup has it.
+    settings: { name: "Hearth", kbOn: true, statusOn: true, webFormOn: true, ratingsOn: true, reopenDays: 7 },
     hours: T("hour_spans").map((h) => ({ weekday: String(h["weekday"]), starts: String(h["starts"]), ends: String(h["ends"]) })),
     topics: T("topics")
       .filter((t) => t["active"] !== false && t["public"] !== false)

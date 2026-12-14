@@ -5,7 +5,7 @@
   "kbOn": true,
   "statusOn": true,
   "webFormOn": true,
-  "ratingsOn": false,
+  "ratingsOn": true,
   "reopenDays": 7
  },
  "hours": [
