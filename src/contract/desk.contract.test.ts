@@ -45,6 +45,9 @@ const password = () => `${randomBytes(18).toString("base64url")}Aa1!`;
 interface File_ { blob: Blob; filename: string | null; inline: boolean }
 interface DeskClient {
   adoptSession(session: { token: string; expiresAt: number; level?: "verified" }): void;
+  openShared(token: string): Promise<"opened" | "closed" | "unknown">;
+  list(ref: string, options?: { where?: unknown; limit?: number }): Promise<{ data: Row[] }>;
+  create(ref: string, values: Row): Promise<Row>;
   desk: {
     uploadFile(file: Blob, options?: { name?: string }): Promise<{ id: string; name: string; size: number; kind: string }>;
     send(form: Record<string, unknown>): Promise<{ ok: true; code: string | null; waitsForConfirm: boolean } | { ok: false; reason: string }>;
@@ -485,9 +488,35 @@ describe.skipIf(why !== null)(`Hearth's desk${why === null ? "" : ` — skipped:
         const never = randomBytes(24).toString("base64url");
         await expect(reader.desk.reply(opened!.code, { body: "And this", retryKey: "contract-guest-reply-02", files: [never] })).rejects.toMatchObject({ code: "PUBLIC_WRITE_REFUSED", params: { reason: "files" } });
 
+        // "Did we help?", as the survey mail's answer opens it: the request's own link, then one answer, stamped by the database.
+        ok(await stand.staff.patch(`${stand.data("desk_settings")}/${String(settings!["id"])}`, { values: { ratings_on: true } }));
+        const ticketRow = (await stand.rows("tickets")).find((t) => t["code"] === opened!.code)!;
+        expect(ticketRow["address_state"]).toBe("confirmed");
+        const linkCode = String(ticketRow["link_code"]);
+        const linked = await publicClient({ baseUrl: stand.server.base, publishableKey: surface.publicKeys["ticket"]! });
+        expect(await linked.openShared(linkCode)).toBe("opened");
+        const [mine, ...others] = (await linked.list(`${PREFIX}tickets`, { where: { column: "code", op: "eq", value: opened!.code }, limit: 1 })).data;
+        expect(others).toEqual([]);
+        expect(String(mine!["id"])).toBe(String(ticketRow["id"]));
+        // Another request's id is no row of this link's, so nothing is written for it.
+        const stranger = (await stand.rows("tickets")).find((t) => t["code"] !== opened!.code && t["merged_into"] === null)!;
+        await expect(linked.create(`${PREFIX}ticket_ratings`, { ticket_id: stranger["id"], score: "good" })).rejects.toMatchObject({ status: expect.any(Number) as unknown as number });
+        const before_ = Date.now();
+        await linked.create(`${PREFIX}ticket_ratings`, { ticket_id: mine!["id"], score: "bad", comment: "It still forgets the evening point." });
+        await expect(linked.create(`${PREFIX}ticket_ratings`, { ticket_id: mine!["id"], score: "good" })).rejects.toMatchObject({ status: 409 });
+        const rated = (await stand.rows("ticket_ratings")).filter((r) => String(r["ticket_id"]) === String(ticketRow["id"]));
+        expect(rated.map((r) => [r["score"], r["comment"]])).toEqual([["bad", "It still forgets the evening point."]]);
+        expect(Math.abs(new Date(String(rated[0]!["answered_at"])).getTime() - before_)).toBeLessThan(10 * 60_000);
+        expect((await linked.list(`${PREFIX}ticket_ratings`, { where: { column: "ticket_id", op: "eq", value: mine!["id"] }, limit: 1 })).data.map((r) => r["score"])).toEqual(["bad"]);
+        // With the survey off, the door is shut.
+        ok(await stand.staff.patch(`${stand.data("desk_settings")}/${String(settings!["id"])}`, { values: { ratings_on: false } }));
+        await expect(linked.list(`${PREFIX}ticket_ratings`, { limit: 1 })).rejects.toBeDefined();
+        ok(await stand.staff.patch(`${stand.data("desk_settings")}/${String(settings!["id"])}`, { values: { ratings_on: settings!["ratings_on"] === true || settings!["ratings_on"] === 1 } }));
+
         const now = Object.fromEntries(await Promise.all(TABLES.map(async (t) => [t.ref, (await stand.rows(t.ref)).length] as const)));
         for (const t of TABLES) if (now[t.ref]! !== before[t.ref]!) theirs[t.ref] = now[t.ref]! - before[t.ref]!;
         expect(theirs["tickets"]).toBe(1);
+        expect(theirs["ticket_ratings"]).toBe(1);
         live = { guest, code: opened!.code, topic: String(topic["id"]), port: staffPort };
       }, 300_000);
 
