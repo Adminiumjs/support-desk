@@ -26,7 +26,7 @@ import { TABLES } from "./tables.ts";
 export const VERSION = "0.2.0";
 
 /** The first Adminium that reads the desk word (`table.desk`, its gate and the `desk:@:*` rights). */
-export const MIN_ADMINIUM = "0.4.0-rc.3";
+export const MIN_ADMINIUM = "0.4.0-rc.4";
 
 /** 0.1.x kept its tables unprefixed and in another shape: it cannot be updated in place. */
 export const UPDATES_FROM = ">=0.2.0";

@@ -39,7 +39,7 @@ on:
   workflow_dispatch:
 
 env:
-  ADMINIUM_REF: v0.4.0-rc.3
+  ADMINIUM_REF: v0.4.0-rc.4
 
 jobs:
   contract:
