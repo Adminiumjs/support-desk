@@ -548,9 +548,10 @@ describe.skipIf(why !== null)(`Hearth's desk${why === null ? "" : ` — skipped:
       }, 300_000);
 
       it("removes the sample and leaves only the starting rows", async () => {
-        ok(await stand.staff.post("/api/v1/apps/helpdesk/sample-data/remove-plan"));
+        const plan = ok(await stand.staff.post<{ kept: unknown[]; changed: unknown[] }>("/api/v1/apps/helpdesk/sample-data/remove-plan"));
         const removed = ok(await stand.staff.post<{ removed: number; kept: number }>("/api/v1/apps/helpdesk/sample-data/remove", { keepChanged: false }));
-        expect(removed.kept).toBe(0);
+        // What was kept, and why, when a row of theirs still names the sample.
+        expect(removed.kept, JSON.stringify({ kept: plan.kept, changed: plan.changed }).slice(0, 4000)).toBe(0);
         const counts = Object.fromEntries(await Promise.all(TABLES.map(async (t) => [t.ref, (await stand.rows(t.ref)).length] as const)));
         expect(counts).toEqual(Object.fromEntries(TABLES.map((t) => [t.ref, seeded(t.ref) + (theirs[t.ref] ?? 0)])));
       }, 300_000);

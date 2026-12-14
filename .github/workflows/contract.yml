@@ -118,6 +118,10 @@ jobs:
       - name: Build the help centre
         run: npm run build:surface
 
+      # The skins contract reads the skin's CSS in a real browser's parser.
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
       - name: The suite, with the contracts on three engines
         env:
           ADMINIUM_REPO: ${{ runner.temp }}/adminium-product
