@@ -16,6 +16,7 @@
  * refused write reopens it once and tries again with the same retry key.
  */
 import { PublicApiError, type PublicClient, type Row } from "@adminiumjs/public-client";
+import { publicRefOf } from "../manifest/public-refs.ts";
 
 import {
   asCustomerState,
@@ -274,9 +275,27 @@ export function publicHelpPort({ client, linkClient, tables }: PublicPortOptions
   const asker = (): PublicClient => (reader.kind === "link" && linkClient !== null ? linkClient : client);
   const desk = (): DeskCalls => deskOf(asker());
 
+  /** Where the reader reads and writes a table: a request's own link through its key, a signed-in customer through theirs. */
+  const throughReader = (table: string): string => publicRefOf(tables, reader.kind === "link" ? "ticket" : "customer", table) ?? ref(table);
+
+  /**
+   * Every row of the reader's own a claimed entry gives, page by page: such an
+   * entry takes no filter from a caller, and holds only the reader's rows (a
+   * link's one request, a customer's own).
+   */
+  async function readersRows(table: string): Promise<Row[]> {
+    const rows: Row[] = [];
+    for (let page = 0; page < PAGES; page += 1) {
+      const got = (await asker().list(throughReader(table), { limit: PAGE, offset: page * PAGE })).data;
+      rows.push(...got);
+      if (got.length < PAGE) break;
+    }
+    return rows;
+  }
+
   /** A request's own id, as the reader's tickets entry shows it: the desk's request route names only its code. */
   async function ticketIdOf(code: string): Promise<string | null> {
-    const [row] = (await asker().list(ref("tickets"), { where: { column: "code", op: "eq", value: code }, limit: 1 })).data;
+    const row = (await readersRows("tickets")).find((r) => r["code"] === code);
     const found = row?.["id"];
     return found === undefined || found === null ? null : String(found);
   }
@@ -509,7 +528,7 @@ export function publicHelpPort({ client, linkClient, tables }: PublicPortOptions
       return asReader(async () => {
         const ticket = await ticketIdOf(code);
         if (ticket === null) return null;
-        const [row] = (await asker().list(ref("ticket_ratings"), { where: { column: "ticket_id", op: "eq", value: ticket }, limit: 1 })).data;
+        const row = (await readersRows("ticket_ratings")).find((r) => String(r["ticket_id"]) === ticket);
         return row === undefined ? null : row["score"] === "bad" ? "bad" : "good";
       });
     },
@@ -519,11 +538,11 @@ export function publicHelpPort({ client, linkClient, tables }: PublicPortOptions
         if (ticket === null) throw new RequestRefused("gone");
         const words = comment?.trim() ?? "";
         try {
-          await asker().create(ref("ticket_ratings"), { ticket_id: ticket, score, ...(words === "" ? {} : { comment: words }) });
+          await asker().create(throughReader("ticket_ratings"), { ticket_id: ticket, score, ...(words === "" ? {} : { comment: words }) });
           return "done";
         } catch (error) {
-          // One answer a request: the table's unique ticket refuses a second.
-          if (error instanceof PublicApiError && error.status === 409) return "answered";
+          // One answer a request: the table's unique ticket refuses a second, as a plain refused write. An answer there now is that.
+          if (error instanceof PublicApiError && (error.status === 409 || error.code === "PUBLIC_WRITE_REFUSED") && (await readersRows("ticket_ratings")).some((r) => String(r["ticket_id"]) === ticket)) return "answered";
           throw error;
         }
       });

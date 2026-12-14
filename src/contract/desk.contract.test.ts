@@ -27,6 +27,7 @@ import { staffRecordsPort } from "../desk/records-staff.ts";
 import { sampleRecordsPort } from "../desk/records-sample.ts";
 import { sampleSetupPort, windowOf } from "../desk/setup-sample.ts";
 import { staffSetupPort } from "../desk/setup-staff.ts";
+import { publicRefOf } from "../manifest/public-refs.ts";
 import { DESK_TABLES, TABLES, TEAM_REACH_TABLES } from "../manifest/tables.ts";
 import { ADMINIUM_REPO, Caller, ENGINES, missing, ok, PORTS_PER_ENGINE, type Engine } from "./harness.ts";
 import { ADMIN, CLOCK, PORT_BASE, PREFIX, standUp, type Row, type Stand } from "./stand.ts";
@@ -424,7 +425,7 @@ describe.skipIf(why !== null)(`Hearth's desk${why === null ? "" : ` — skipped:
         ok(await stand.staff.put("/api/v1/settings/email", { publicOrigin: stand.server.base }));
         const [settings] = await stand.rows("desk_settings");
         ok(await stand.staff.patch(`${stand.data("desk_settings")}/${String(settings!["id"])}`, { values: { web_form_on: true, kb_on: true } }));
-        const surface = ok(await new Caller(stand.server.base).get<{ publishableKey: string; publicKeys: Record<string, string> }>("/apps/helpdesk/customer/surface-config.json"));
+        const surface = ok(await new Caller(stand.server.base).get<{ publishableKey: string; publicKeys: Record<string, string>; tables: Record<string, string> }>("/apps/helpdesk/customer/surface-config.json"));
         expect(Object.keys(surface.publicKeys)).toContain("ticket");
         const guest = await publicClient({ baseUrl: stand.server.base, publishableKey: surface.publishableKey });
 
@@ -492,25 +493,43 @@ describe.skipIf(why !== null)(`Hearth's desk${why === null ? "" : ` — skipped:
         ok(await stand.staff.patch(`${stand.data("desk_settings")}/${String(settings!["id"])}`, { values: { ratings_on: true } }));
         const ticketRow = (await stand.rows("tickets")).find((t) => t["code"] === opened!.code)!;
         expect(ticketRow["address_state"]).toBe("confirmed");
-        const linkCode = String(ticketRow["link_code"]);
+        // The link's code is hidden from staff: it comes, as the customer gets it, in the desk's mail. A reply carries it.
+        const linkMailsBefore = ((await (await fetch(`${stand.server.sink}/messages`)).json()) as unknown[]).length;
+        await staffPort.reply(seen.ticket.id, { body: "Thanks, Ruth. We have reset the schedule on our side.", version: (await staffPort.ticket(opened!.code)).ticket.threadVersion, then: null, files: [], retryKey: "contract-agent-reply-rate-01" });
+        let linkCode: string | undefined;
+        for (let tries = 0; tries < 60 && linkCode === undefined; tries += 1) {
+          const mails = ((await (await fetch(`${stand.server.sink}/messages`)).json()) as { to?: unknown; text?: string; html?: string }[]).slice(linkMailsBefore);
+          const theirs_ = mails.filter((m) => JSON.stringify(m.to ?? "").includes("ruth.keller@example.net")).map((m) => `${m.text ?? ""} ${m.html ?? ""}`).join(" ");
+          linkCode = /\/request#([A-Za-z0-9_-]{16,})/.exec(theirs_)?.[1];
+          if (linkCode === undefined) await new Promise((r) => setTimeout(r, 500));
+        }
+        expect(linkCode, "the reply mail's personal link").toBeDefined();
         const linked = await publicClient({ baseUrl: stand.server.base, publishableKey: surface.publicKeys["ticket"]! });
-        expect(await linked.openShared(linkCode)).toBe("opened");
-        const [mine, ...others] = (await linked.list(`${PREFIX}tickets`, { where: { column: "code", op: "eq", value: opened!.code }, limit: 1 })).data;
+        expect(await linked.openShared(linkCode!)).toBe("opened");
+        // A link reaches its one request, and the entry takes no filter from a caller.
+        const [mine, ...others] = (await linked.list(publicRefOf(surface.tables, "ticket", "tickets")!, { limit: 50 })).data;
+        expect(mine!["code"]).toBe(opened!.code);
         expect(others).toEqual([]);
         expect(String(mine!["id"])).toBe(String(ticketRow["id"]));
         // Another request's id is no row of this link's, so nothing is written for it.
         const stranger = (await stand.rows("tickets")).find((t) => t["code"] !== opened!.code && t["merged_into"] === null)!;
-        await expect(linked.create(`${PREFIX}ticket_ratings`, { ticket_id: stranger["id"], score: "good" })).rejects.toMatchObject({ status: expect.any(Number) as unknown as number });
-        const before_ = Date.now();
-        await linked.create(`${PREFIX}ticket_ratings`, { ticket_id: mine!["id"], score: "bad", comment: "It still forgets the evening point." });
-        await expect(linked.create(`${PREFIX}ticket_ratings`, { ticket_id: mine!["id"], score: "good" })).rejects.toMatchObject({ status: 409 });
+        const strange = await linked.create(publicRefOf(surface.tables, "ticket", "ticket_ratings")!, { ticket_id: stranger["id"], score: "good" }).then(() => null, (e: unknown) => e as { status: number; code: string; params: Record<string, unknown> });
+        expect([strange?.status, strange?.code]).toEqual([400, "PUBLIC_WRITE_REFUSED"]);
+        // With the survey off, no answer is taken; on, it is.
+        ok(await stand.staff.patch(`${stand.data("desk_settings")}/${String(settings!["id"])}`, { values: { ratings_on: false } }));
+        await expect(linked.create(publicRefOf(surface.tables, "ticket", "ticket_ratings")!, { ticket_id: mine!["id"], score: "bad" })).rejects.toBeDefined();
+        ok(await stand.staff.patch(`${stand.data("desk_settings")}/${String(settings!["id"])}`, { values: { ratings_on: true } }));
+        await linked.create(publicRefOf(surface.tables, "ticket", "ticket_ratings")!, { ticket_id: mine!["id"], score: "bad", comment: "It still forgets the evening point." });
+        const second = await linked.create(publicRefOf(surface.tables, "ticket", "ticket_ratings")!, { ticket_id: mine!["id"], score: "good" }).then(() => null, (e: unknown) => e as { status: number; code: string; params: Record<string, unknown> });
+        // The unique ticket refuses a second answer, as a plain refused write.
+        expect([second?.status, second?.code]).toEqual([400, "PUBLIC_WRITE_REFUSED"]);
         const rated = (await stand.rows("ticket_ratings")).filter((r) => String(r["ticket_id"]) === String(ticketRow["id"]));
         expect(rated.map((r) => [r["score"], r["comment"]])).toEqual([["bad", "It still forgets the evening point."]]);
-        expect(Math.abs(new Date(String(rated[0]!["answered_at"])).getTime() - before_)).toBeLessThan(10 * 60_000);
-        expect((await linked.list(`${PREFIX}ticket_ratings`, { where: { column: "ticket_id", op: "eq", value: mine!["id"] }, limit: 1 })).data.map((r) => r["score"])).toEqual(["bad"]);
-        // With the survey off, the door is shut.
-        ok(await stand.staff.patch(`${stand.data("desk_settings")}/${String(settings!["id"])}`, { values: { ratings_on: false } }));
-        await expect(linked.list(`${PREFIX}ticket_ratings`, { limit: 1 })).rejects.toBeDefined();
+        // Stamped by the database, on the server's clock (the sample's story time): after the request was made, and soon after.
+        const answeredAt = new Date(String(rated[0]!["answered_at"])).getTime() - new Date(String(ticketRow["created_at"])).getTime();
+        expect(answeredAt).toBeGreaterThanOrEqual(0);
+        expect(answeredAt).toBeLessThan(60 * 60_000);
+        expect((await linked.list(publicRefOf(surface.tables, "ticket", "ticket_ratings")!, { limit: 50 })).data.map((r) => [String(r["ticket_id"]), r["score"]])).toEqual([[String(mine!["id"]), "bad"]]);
         ok(await stand.staff.patch(`${stand.data("desk_settings")}/${String(settings!["id"])}`, { values: { ratings_on: settings!["ratings_on"] === true || settings!["ratings_on"] === 1 } }));
 
         const now = Object.fromEntries(await Promise.all(TABLES.map(async (t) => [t.ref, (await stand.rows(t.ref)).length] as const)));

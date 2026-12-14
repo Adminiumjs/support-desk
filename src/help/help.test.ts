@@ -204,7 +204,7 @@ describe("the public port", () => {
   });
 
   it("records \"Did we help?\" on the link's own request, and says when it was answered already", async () => {
-    const lists: { ref: string; where: unknown }[] = [];
+    const lists: { ref: string; options: Record<string, unknown> }[] = [];
     const created: { ref: string; values: Record<string, unknown> }[] = [];
     let taken = false;
     const linkClient = fakeClient(
@@ -212,13 +212,13 @@ describe("the public port", () => {
       {
         openShared: async () => "opened",
         isClaimed: () => false,
-        list: async (ref: string, options: { where?: unknown }) => {
-          lists.push({ ref, where: options.where });
-          if (ref.endsWith("tickets")) return { data: [{ id: "41", code: "HH-9" }] };
+        list: async (ref: string, options: Record<string, unknown>) => {
+          lists.push({ ref, options });
+          if (ref === "tickets_claimed") return { data: [{ id: "41", code: "HH-9" }] };
           return { data: taken ? [{ id: "1", ticket_id: "41", score: "bad" }] : [] };
         },
         create: async (ref: string, values: Record<string, unknown>) => {
-          if (taken) throw new PublicApiError("PUBLIC_CONFLICT" as never, 409, "taken");
+          if (taken) throw new PublicApiError("PUBLIC_WRITE_REFUSED" as never, 400, "refused");
           created.push({ ref, values });
           taken = true;
           return { id: "1" };
@@ -234,8 +234,12 @@ describe("the public port", () => {
     expect(await port.rating("HH-9")).toBe("bad");
     // A second answer (the mail's other button, a second tab): the desk keeps the first.
     expect(await port.rate("HH-9", "good", null)).toBe("answered");
-    expect(lists.find((l) => l.ref.endsWith("tickets"))?.where).toEqual({ column: "code", op: "eq", value: "HH-9" });
-    expect(lists.find((l) => l.ref.endsWith("ticket_ratings"))?.where).toEqual({ column: "ticket_id", op: "eq", value: "41" });
+    // Through the link's own key, at the addresses Adminium gives its entries.
+    // A claimed entry takes no filter from a caller: the reader's own rows are read whole and picked in the page.
+    expect(lists.map((l) => l.ref)).toContain("tickets_claimed");
+    expect(lists.map((l) => l.ref)).toContain("ticket_ratings_verified_2");
+    expect(lists.every((l) => !("where" in l.options))).toBe(true);
+    expect(created[0]!.ref).toBe("ticket_ratings_verified_2");
   });
 
   it("keeps one answer a request in the sample, and only on the reader's own", async () => {
