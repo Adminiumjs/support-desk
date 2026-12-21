@@ -63,7 +63,7 @@ function unreachablePort(): DeskPort {
   };
 }
 
-/** Where the address says the reader is: the queue, a ticket (`tickets/HH-3512`), or a section. */
+/** Where the address says the reader is: the queue, a ticket (`tickets/HD-3512`), or a section. */
 export function routeOf(pathname: string, base: string): Route {
   const rest = pathname.startsWith(base) ? pathname.slice(base.length) : pathname.replace(/^\//, "");
   const [first, second, ...more] = rest.split("/").filter((p) => p !== "");

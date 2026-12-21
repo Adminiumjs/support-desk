@@ -21,6 +21,7 @@
  * splits by one while the desk's per-person switch is off.
  */
 import { at, bool, choice, created, date, fk, id, int, json, mine, named, once, opt, prose, staff, text, type Column, type Table } from "./columns.ts";
+import { TICKET_PREFIX } from "../ticket-code.ts";
 
 // ── the words a ticket is made of ─────────────────────────────────────────────
 
@@ -139,7 +140,7 @@ const tickets: Table = {
     id,
     // The running number behind the code: the desk makes both for each ticket it opens, past the largest held.
     int("code_seq", "Ticket number", { ...opt, rules: { sequence: { start: 1001 } } }),
-    { ...once(text("code", 24, "Code", opt)), rules: { format: { from: "code_seq", prefix: "HH-", pad: 4 } } },
+    { ...once(text("code", 24, "Code", opt)), rules: { format: { from: "code_seq", prefix: TICKET_PREFIX, pad: 4 } } },
     // A customer often writes who they are into the subject, so the erase step clears it too.
     mine(text("subject", 200, "Subject")),
     // What a chat or a web form hands in: the first words, the name and the address typed. No customer entry selects them.

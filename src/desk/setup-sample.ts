@@ -26,6 +26,7 @@ import type {
   StatusComponent,
   Weekday,
 } from "./setup-port.ts";
+import { TICKET_PREFIX } from "../ticket-code.ts";
 
 const WEEKDAYS: readonly Weekday[] = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
 const PRIORITIES: readonly Priority[] = ["urgent", "high", "normal", "low"];
@@ -155,7 +156,7 @@ export function sampleSetupPort(options: SetupSampleOptions = {}): SetupPort {
       h.decidedBy = agent.userId;
       h.decidedAt = new Date(now).toISOString();
       const created = as === "new" || h.ticket === null;
-      return { ticketId: created ? `HH-${String(3600 + made++)}` : h.ticket!, created, as, allowed: input.always === true };
+      return { ticketId: created ? `${TICKET_PREFIX}${String(3600 + made++)}` : h.ticket!, created, as, allowed: input.always === true };
     },
     async block(id) {
       need("release");

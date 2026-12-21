@@ -29,7 +29,7 @@ describe("the help centre's addresses", () => {
     { view: "signin" },
     { view: "code" },
     { view: "mine" },
-    { view: "thread", code: "HH-3506" },
+    { view: "thread", code: "HD-3506" },
     { view: "status" },
     { view: "legal", page: "privacy" },
   ];
@@ -55,7 +55,7 @@ describe("the help centre's addresses", () => {
 
   it("answers an address it does not know with Not found, and an empty search with the home page", () => {
     expect(parseRoute("help/a/b/c", "", "").view).toBe("notfound");
-    expect(parseRoute("requests/HH-1/more", "", "").view).toBe("notfound");
+    expect(parseRoute("requests/HD-1/more", "", "").view).toBe("notfound");
     expect(parseRoute("nowhere", "", "").view).toBe("notfound");
     expect(parseRoute("help", "?q=%20%20", "")).toEqual({ view: "home" });
   });
@@ -71,7 +71,7 @@ describe("where the config document is read", () => {
   it("follows an instance's mount and a mapped domain, and keeps the baked base otherwise", () => {
     expect(configBase("/apps/helpdesk/customer/", "/apps/helpdesk/customer/requests")).toBe("/apps/helpdesk/customer/");
     expect(configBase("/apps/helpdesk/customer/", "/apps/helpdesk/north/customer/")).toBe("/apps/helpdesk/north/customer/");
-    expect(configBase("/apps/helpdesk/customer/", "/requests/HH-1")).toBe("/");
+    expect(configBase("/apps/helpdesk/customer/", "/requests/HD-1")).toBe("/");
     expect(configBase("/", "/anything")).toBe("/");
   });
 });
@@ -142,7 +142,7 @@ describe("the sample the help centre shows in Preview", () => {
     expect(await port.send({ ...input, files: ["made-up"] })).toEqual({ ok: false, reason: "files" });
     expect(await port.send(input)).toEqual({ ok: true, code: null, waitsForConfirm: true });
     const pressed = await port.confirm(SAMPLE_TOKEN);
-    expect(pressed.ok && pressed.code).toMatch(/^HH-\d+$/);
+    expect(pressed.ok && pressed.code).toMatch(/^HD-\d+$/);
     const code = (pressed as { code: string }).code;
     expect(port.reader()).toEqual({ kind: "link", code });
     const thread = await port.thread(code);
@@ -188,17 +188,17 @@ describe("the public port", () => {
     await expect(port.requests()).rejects.toEqual(new RequestRefused("signin"));
     const gone = new PublicApiError("PUBLIC_REF_NOT_FOUND" as never, 404, "gone");
     const port2 = publicHelpPort({ client: fakeClient({ request: vi.fn().mockRejectedValue(gone) }), linkClient: null, tables: {} });
-    expect(await port2.thread("HH-1")).toBeNull();
+    expect(await port2.thread("HD-1")).toBeNull();
   });
 
   it("reopens a personal link's ended session once and asks again with the same retry key", async () => {
     const claim = new PublicApiError("PUBLIC_CLAIM_LEVEL" as never, 403, "verify");
-    const reply = vi.fn().mockRejectedValueOnce(claim).mockResolvedValue({ code: "HH-9", followsUp: null, created: true });
+    const reply = vi.fn().mockRejectedValueOnce(claim).mockResolvedValue({ code: "HD-9", followsUp: null, created: true });
     const openShared = vi.fn().mockResolvedValue("opened");
-    const linkClient = fakeClient({ requests: async () => [{ code: "HH-9" }], reply }, { openShared, isClaimed: () => false });
+    const linkClient = fakeClient({ requests: async () => [{ code: "HD-9" }], reply }, { openShared, isClaimed: () => false });
     const port = publicHelpPort({ client: fakeClient({}, { isClaimed: () => false }), linkClient, tables: {} });
-    expect(await port.openRequestLink("link-code")).toEqual({ ok: true, code: "HH-9" });
-    await port.reply("HH-9", "Thanks", "retry-7", []);
+    expect(await port.openRequestLink("link-code")).toEqual({ ok: true, code: "HD-9" });
+    await port.reply("HD-9", "Thanks", "retry-7", []);
     expect(openShared).toHaveBeenCalledTimes(2);
     expect(reply.mock.calls.map((c) => (c[1] as { retryKey: string }).retryKey)).toEqual(["retry-7", "retry-7"]);
   });
@@ -209,13 +209,13 @@ describe("the public port", () => {
     let taken = false;
     let reason: string | undefined;
     const linkClient = fakeClient(
-      { requests: async () => [{ code: "HH-9" }] },
+      { requests: async () => [{ code: "HD-9" }] },
       {
         openShared: async () => "opened",
         isClaimed: () => false,
         list: async (ref: string, options: Record<string, unknown>) => {
           lists.push({ ref, options });
-          if (ref === "tickets_claimed") return { data: [{ id: "41", code: "HH-9" }] };
+          if (ref === "tickets_claimed") return { data: [{ id: "41", code: "HD-9" }] };
           return { data: taken ? [{ id: "1", ticket_id: "41", score: "bad" }] : [] };
         },
         create: async (ref: string, values: Record<string, unknown>) => {
@@ -230,20 +230,20 @@ describe("the public port", () => {
     );
     const port = publicHelpPort({ client: fakeClient({}, { isClaimed: () => false }), linkClient, tables: {} });
     await port.openRequestLink("link-code");
-    expect(await port.rating("HH-9")).toBeNull();
-    expect(await port.rate("HH-9", "bad", "  The hub still drops at night.  ")).toBe("done");
+    expect(await port.rating("HD-9")).toBeNull();
+    expect(await port.rate("HD-9", "bad", "  The hub still drops at night.  ")).toBe("done");
     expect(created).toHaveLength(1);
     expect(created[0]!.values).toEqual({ ticket_id: "41", score: "bad", comment: "The hub still drops at night." });
-    expect(await port.rating("HH-9")).toBe("bad");
+    expect(await port.rating("HD-9")).toBe("bad");
     // A second answer racing the first: no reason, and the answer is there.
-    expect(await port.rate("HH-9", "good", null)).toBe("answered");
+    expect(await port.rate("HD-9", "good", null)).toBe("answered");
     // The desk's reasons: rated already (the mail's other button, a second tab), and not solved (reopened since).
     reason = "DESK_RATING_ANSWERED";
-    expect(await port.rate("HH-9", "good", null)).toBe("answered");
+    expect(await port.rate("HD-9", "good", null)).toBe("answered");
     reason = "DESK_RATING_NOT_SOLVED";
-    expect(await port.rate("HH-9", "good", null)).toBe("unsolved");
+    expect(await port.rate("HD-9", "good", null)).toBe("unsolved");
     reason = "SOMETHING_ELSE";
-    await expect(port.rate("HH-9", "good", null)).rejects.toEqual(new RequestRefused("state"));
+    await expect(port.rate("HD-9", "good", null)).rejects.toEqual(new RequestRefused("state"));
     // Through the link's own key, at the addresses Adminium gives its entries.
     // A claimed entry takes no filter from a caller: the reader's own rows are read whole and picked in the page.
     expect(lists.map((l) => l.ref)).toContain("tickets_claimed");
@@ -265,7 +265,7 @@ describe("the public port", () => {
     expect(await port.rate(first!.code, "good", "Quick, thanks")).toBe("done");
     expect(await port.rating(first!.code)).toBe("good");
     expect(await port.rate(first!.code, "bad", null)).toBe("answered");
-    await expect(port.rate("HH-0000", "good", null)).rejects.toEqual(new RequestRefused("gone"));
+    await expect(port.rate("HD-0000", "good", null)).rejects.toEqual(new RequestRefused("gone"));
   });
 
   it("says a closed link is closed", async () => {
@@ -290,8 +290,8 @@ describe("the public port", () => {
 
   it("sends files ahead of the form and the reply, names them, and says why one wasn't taken", async () => {
     const uploadFile = vi.fn().mockResolvedValueOnce({ id: "u1", name: "a.pdf", size: 3, kind: "pdf" }).mockRejectedValueOnce(new PublicApiError("PUBLIC_UPLOAD_REFUSED" as never, 422, "found", undefined, { reason: "found" }));
-    const send = vi.fn().mockResolvedValue({ ok: true, code: "HH-1", created: true, waitsForConfirm: false });
-    const reply = vi.fn().mockResolvedValue({ code: "HH-1", followsUp: null, created: false });
+    const send = vi.fn().mockResolvedValue({ ok: true, code: "HD-1", created: true, waitsForConfirm: false });
+    const reply = vi.fn().mockResolvedValue({ code: "HD-1", followsUp: null, created: false });
     const port = publicHelpPort({ client: fakeClient({ uploadFile, send, reply }), linkClient: null, tables: {} });
     expect(await port.uploadFile(new File(["pdf"], "a.pdf"))).toEqual({ ok: true, file: { id: "u1", name: "a.pdf", size: 3, kind: "pdf" } });
     expect(uploadFile.mock.calls[0]?.[1]).toEqual({ name: "a.pdf" });
@@ -300,7 +300,7 @@ describe("the public port", () => {
     expect(send.mock.calls[0]?.[0]).toMatchObject({ files: ["u1"] });
     await port.send({ topicId: "t1", productId: null, orderRef: null, serial: null, subject: "S", body: "B", name: "", email: "", language: "en-US", files: [], retryKey: "k2" });
     expect(send.mock.calls[1]?.[0]).not.toHaveProperty("files");
-    await port.reply("HH-1", "Here", "r1", ["u2"]);
+    await port.reply("HD-1", "Here", "r1", ["u2"]);
     expect(reply.mock.calls[0]?.[1]).toEqual({ body: "Here", retryKey: "r1", files: ["u2"] });
     // An Adminium before the desk's files takes none, and says so.
     const old = publicHelpPort({ client: fakeClient({}), linkClient: null, tables: {} });
@@ -311,14 +311,14 @@ describe("the public port", () => {
   });
 
   it("opens the request a confirm press proved on the ticket key, and reads it there", async () => {
-    const confirmAndOpen = vi.fn().mockResolvedValue({ request: { code: "HH-3535", key: "ticket", session: "s".repeat(43), expiresAt: 9_999 } });
+    const confirmAndOpen = vi.fn().mockResolvedValue({ request: { code: "HD-3535", key: "ticket", session: "s".repeat(43), expiresAt: 9_999 } });
     const adoptSession = vi.fn();
-    const linkRequests = vi.fn().mockResolvedValue([{ code: "HH-3535", subject: "S", state: "new", topicId: null, createdAt: null, updatedAt: null, solvedAt: null, closedAt: null, followsUp: null, reopenUntil: null, canSolve: false, replyFollowsUp: false, productId: "p2" }]);
+    const linkRequests = vi.fn().mockResolvedValue([{ code: "HD-3535", subject: "S", state: "new", topicId: null, createdAt: null, updatedAt: null, solvedAt: null, closedAt: null, followsUp: null, reopenUntil: null, canSolve: false, replyFollowsUp: false, productId: "p2" }]);
     const linkClient = fakeClient({ requests: linkRequests }, { adoptSession, isClaimed: () => false });
     const port = publicHelpPort({ client: fakeClient({ confirmAndOpen }, { isClaimed: () => false }), linkClient, tables: {} });
-    expect(await port.confirm("t")).toEqual({ ok: true, code: "HH-3535" });
+    expect(await port.confirm("t")).toEqual({ ok: true, code: "HD-3535" });
     expect(adoptSession).toHaveBeenCalledWith({ token: "s".repeat(43), expiresAt: 9_999, level: "verified" });
-    expect(port.reader()).toEqual({ kind: "link", code: "HH-3535" });
+    expect(port.reader()).toEqual({ kind: "link", code: "HD-3535" });
     expect((await port.requests())[0]?.productId).toBe("p2");
     // Confirmed with nothing to open, ended, and an Adminium that answers only true or false.
     confirmAndOpen.mockResolvedValueOnce({ request: null }).mockResolvedValueOnce(null);

@@ -48,7 +48,7 @@ describe("the sample's setup", () => {
   });
 
   it("works a clock out day by day, closed days and the weekend at 0", async () => {
-    const c = await sampleSetupPort({ viewer: "niamh" }).explainClock("HH-3459", "first");
+    const c = await sampleSetupPort({ viewer: "niamh" }).explainClock("HD-3459", "first");
     expect(c?.days.map((d) => [d.day, d.counted.join(", "), d.minutes, d.closedName])).toEqual([
       ["2026-11-06", "16:00–17:30", 90, null],
       ["2026-11-07", "09:00–13:00", 240, null],
@@ -61,9 +61,9 @@ describe("the sample's setup", () => {
 
   it("tests the rules on a ticket as if new, every matching rule in order", async () => {
     const port = sampleSetupPort({ viewer: "niamh" });
-    const t = await port.testRules("hh-3537");
+    const t = await port.testRules("hd-3537");
     expect([t?.team, t?.priority, t?.matched]).toEqual(["tech", "urgent", ["1", "2", "5"]]);
-    expect(await port.testRules("HH-9999")).toBeNull();
+    expect(await port.testRules("HD-9999")).toBeNull();
   });
 
   it("holds the server's rules: release for held mail, always-allow on spam only, setup for the desk admin", async () => {
@@ -111,9 +111,9 @@ describe("the sample's held mail, as the server shows it", () => {
   it("asks to confirm whenever the sender isn't the ticket's, whatever it was held for", async () => {
     const port = sampleSetupPort({ viewer: "niamh" });
     // Held for its sender check, from the ticket's own address: no question.
-    expect(await port.release("h-2", { as: "message" })).toMatchObject({ ticketId: "HH-3500", as: "message" });
+    expect(await port.release("h-2", { as: "message" })).toMatchObject({ ticketId: "HD-3500", as: "message" });
     await expect(port.release("h-1", { as: "message" })).rejects.toMatchObject({ status: 409, code: "DESK_HELD_CONFIRM" });
-    expect(await port.release("h-1", { as: "message", confirm: true })).toMatchObject({ ticketId: "HH-3493", as: "message" });
+    expect(await port.release("h-1", { as: "message", confirm: true })).toMatchObject({ ticketId: "HD-3493", as: "message" });
     expect(await port.release("h-5", { as: "note" })).toMatchObject({ as: "note" });
   });
 });
@@ -157,12 +157,12 @@ describe("the staff port's setup", () => {
 
 describe("a clock's working-out", () => {
   it("is refused for a ticket the reader does not reach", async () => {
-    expect(await sampleSetupPort({ viewer: "farah" }).explainClock("HH-3459", "first")).toBeNull();
-    expect((await sampleSetupPort({ viewer: "niamh" }).explainClock("HH-3459", "first"))?.used).toBe(440);
+    expect(await sampleSetupPort({ viewer: "farah" }).explainClock("HD-3459", "first")).toBeNull();
+    expect((await sampleSetupPort({ viewer: "niamh" }).explainClock("HD-3459", "first"))?.used).toBe(440);
   });
 
   it("lists no pause from after the clock stopped", async () => {
-    const c = await sampleSetupPort({ viewer: "niamh" }).explainClock("HH-3459", "first");
+    const c = await sampleSetupPort({ viewer: "niamh" }).explainClock("HD-3459", "first");
     const stopped = Date.parse(c?.stoppedAt ?? "");
     expect(c?.paused.every((p) => Date.parse(p.from) < stopped)).toBe(true);
   });

@@ -11,9 +11,9 @@
  */
 type Doc = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 
-/** Maya's note on HH-3525, written after the customer's answer. */
+/** Maya's note on HD-3525, written after the customer's answer. */
 export const EXTRA_NOTES = [
-  { ticket: "HH-3525", author: "maya", at: "2026-11-16T18:45", text: "Eco is off, so this looks like the schedule itself. Checking his firmware version before I reply." },
+  { ticket: "HD-3525", author: "maya", at: "2026-11-16T18:45", text: "Eco is off, so this looks like the schedule itself. Checking his firmware version before I reply." },
 ] as const;
 
 /**
@@ -22,9 +22,9 @@ export const EXTRA_NOTES = [
  * was opened or read.
  */
 export const DELIVERY = [
-  { ticket: "HH-3525", delivery: "accepted" },
-  { ticket: "HH-3471", delivery: "sent" },
-  { ticket: "HH-3502", delivery: "bounced", reason: "550 5.1.1 Mailbox unavailable" },
+  { ticket: "HD-3525", delivery: "accepted" },
+  { ticket: "HD-3471", delivery: "sent" },
+  { ticket: "HD-3502", delivery: "bounced", reason: "550 5.1.1 Mailbox unavailable" },
 ] as const;
 
 /** The saved reply for a warranty question adds the tag `warranty`. */

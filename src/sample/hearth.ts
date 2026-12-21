@@ -31,6 +31,7 @@ import { readFileSync } from "node:fs";
 import { sampleClocks } from "./clocks.ts";
 import { withDeskExtras } from "./desk-extras.ts";
 import { MANUAL_FILE, manualPdf, manualSha256 } from "./manual.ts";
+import { TICKET_PREFIX } from "../ticket-code.ts";
 
 type Doc = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 type Row = Record<string, unknown>;
@@ -242,7 +243,7 @@ export function sampleTables(): SampleTable[] {
       rows: earlierFirst(tickets).map((t) => ({
         "@label": `ticket:${t["code"] as string}`,
         code: t["code"],
-        code_seq: Number(String(t["code"]).slice(3)),
+        code_seq: Number(String(t["code"]).slice(TICKET_PREFIX.length)),
         subject: t["subject"],
         body: t["body"],
         name: t["name"],

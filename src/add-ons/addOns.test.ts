@@ -172,14 +172,14 @@ describe("support-desk · the shape it hands across the seam", () => {
   const at = Date.parse("2026-11-17T09:30:00Z");
 
   it("names the record a return, identified by the ticket's code", async () => {
-    const view = await port.ticket("HH-3502");
+    const view = await port.ticket("HD-3502");
     const payload = returnRecordFor(view, "Hearth Video Doorbell", at, "Europe/Berlin");
     expect(payload?.entity).toBe("return");
-    expect(payload?.recordId).toBe("HH-3502");
+    expect(payload?.recordId).toBe("HD-3502");
   });
 
   it("carries the order reference the ticket holds, and no handle to write the row", async () => {
-    const view = await port.ticket("HH-3502");
+    const view = await port.ticket("HD-3502");
     const payload = returnRecordFor(view, "Hearth Video Doorbell", at, "Europe/Berlin");
     expect(payload?.record["order"]).toBe(view.ticket.orderRef);
     expect(payload?.record["product"]).toBe("Hearth Video Doorbell");
@@ -188,15 +188,15 @@ describe("support-desk · the shape it hands across the seam", () => {
   });
 
   it("offers nothing on a ticket that is not about a return", async () => {
-    const view = await port.ticket("HH-3537");
+    const view = await port.ticket("HD-3537");
     expect(view.ticket.orderRef).toBeNull();
     expect(returnRecordFor(view, null, at, "Europe/Berlin")).toBeNull();
   });
 
   it("offers nothing on a closed or merged ticket", async () => {
-    const view = await port.ticket("HH-3502");
+    const view = await port.ticket("HD-3502");
     expect(returnRecordFor({ ...view, ticket: { ...view.ticket, state: "closed" } }, null, at, "UTC")).toBeNull();
-    expect(returnRecordFor({ ...view, ticket: { ...view.ticket, mergedInto: { id: "1", code: "HH-1" } } }, null, at, "UTC")).toBeNull();
+    expect(returnRecordFor({ ...view, ticket: { ...view.ticket, mergedInto: { id: "1", code: "HD-1" } } }, null, at, "UTC")).toBeNull();
   });
 
   it("reads the business's clock in its own zone, across the day's end", () => {

@@ -113,8 +113,8 @@ describe("the clocks are written as the door keeps them", () => {
     expect(new Set(keys).size).toBe(keys.length);
   });
 
-  it("counts a weekend and the closed day out of HH-3459's first reply: 440 of 480 working minutes", () => {
-    const first = clockRows.find((r) => label(r["ticket_id"], "ticket") === "HH-3459" && r["name"] === "first")!;
+  it("counts a weekend and the closed day out of HD-3459's first reply: 440 of 480 working minutes", () => {
+    const first = clockRows.find((r) => label(r["ticket_id"], "ticket") === "HD-3459" && r["name"] === "first")!;
     expect([first["used_min"], first["target_min"], first["outcome"]]).toEqual([440, 480, "met"]);
   });
 });
@@ -183,12 +183,12 @@ describe("the queue, as the server reads it", () => {
     }
   });
 
-  it("puts the missed first and HH-3537, about to miss its first reply at 10:46, first of those at risk", () => {
+  it("puts the missed first and HD-3537, about to miss its first reply at 10:46, first of those at risk", () => {
     const rows = queue("niamh").filter((t) => !t.unconfirmed);
     const bands = rows.map((t) => BAND[band(t)]);
     expect(bands).toEqual([...bands].sort((a, b) => a - b));
     const first = rows.find((t) => band(t) === "at_risk")!;
     expect([first.code, new Date(first.stamps.dueAt!).toISOString()]).toEqual([FIRST_AT_RISK.code, FIRST_AT_RISK.dueAt]);
-    expect(band(byCode.get("HH-3527")!)).toBe("missed");
+    expect(band(byCode.get("HD-3527")!)).toBe("missed");
   });
 });

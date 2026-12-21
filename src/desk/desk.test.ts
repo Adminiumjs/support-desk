@@ -24,7 +24,7 @@ describe("the sample desk", () => {
   it("lists Tunde's queue as the server orders it: missed first, then by what is due", async () => {
     const port = sampleDeskPort();
     const page = await port.queue("all", {}, null);
-    expect(page.lines.slice(0, 4).map((l) => l.code)).toEqual(["HH-3452", "HH-3514", "HH-3515", "HH-3527"]);
+    expect(page.lines.slice(0, 4).map((l) => l.code)).toEqual(["HD-3452", "HD-3514", "HD-3515", "HD-3527"]);
     const bands = page.lines.map((l) => l.band);
     const rank = { missed: 0, at_risk: 1, ok: 2, paused: 3 } as const;
     expect(bands.map((b) => rank[b])).toEqual([...bands.map((b) => rank[b])].sort((a, b) => a - b));
@@ -42,7 +42,7 @@ describe("the sample desk", () => {
   });
 
   it("names the customer as the cause of a move only where the history says so", async () => {
-    const view = await sampleDeskPort().ticket("HH-3118");
+    const view = await sampleDeskPort().ticket("HD-3118");
     const moves = view.events.filter((e) => e.kind === "state" && e.byAgentId === null);
     expect(moves.map((e) => [e.to, e.data["why"], e.byCustomer])).toEqual([
       ["open", "customer-reply", true],
@@ -69,9 +69,9 @@ describe("the sample desk", () => {
     const solved = await port.queue("solved", {}, null);
     expect(solved.lines.every((l) => l.state === "solved")).toBe(true);
     const unassigned = await port.queue("unassigned", {}, null);
-    expect(unassigned.lines.map((l) => l.code)).not.toContain("HH-3535");
+    expect(unassigned.lines.map((l) => l.code)).not.toContain("HD-3535");
     const waiting = await port.queue("unconfirmed", {}, null);
-    expect(waiting.lines.map((l) => l.code)).toEqual(["HH-3535"]);
+    expect(waiting.lines.map((l) => l.code)).toEqual(["HD-3535"]);
   });
 
   it("shows somebody who does not work tickets no tickets", async () => {
@@ -120,7 +120,7 @@ describe("the sample desk", () => {
 
 describe("a sample ticket", () => {
   it("reads its thread, its three clocks and its customer", async () => {
-    const view = await sampleDeskPort().ticket("HH-3537");
+    const view = await sampleDeskPort().ticket("HD-3537");
     expect(view.ticket).toMatchObject({ subject: "Heating stopped, thermostat shows a red ring", state: "new", priority: "urgent", teamId: "tech", assigneeId: "rafael" });
     expect(view.messages[0]).toMatchObject({ side: "customer" });
     expect(view.clocks.map((c) => [c.name, c.state])).toEqual([
@@ -132,16 +132,16 @@ describe("a sample ticket", () => {
   });
 
   it("is not there for an agent outside its team", async () => {
-    await expect(sampleDeskPort({ viewer: "maya" }).ticket("HH-3537")).rejects.toMatchObject({ code: "NOT_FOUND" });
+    await expect(sampleDeskPort({ viewer: "maya" }).ticket("HD-3537")).rejects.toMatchObject({ code: "NOT_FOUND" });
   });
 
   it("refuses a reply written before the customer's newest message, and sets the state it was sent with", async () => {
     const port = sampleDeskPort();
-    const view = await port.ticket("HH-3537");
+    const view = await port.ticket("HD-3537");
     const send = { body: "On our way.", then: "waiting" as const, files: [], retryKey: "k-00000001" };
     await expect(port.reply(view.ticket.id, { ...send, version: view.ticket.threadVersion - 1 })).rejects.toMatchObject({ code: "DESK_NEW_MESSAGE" });
     await port.reply(view.ticket.id, { ...send, version: view.ticket.threadVersion });
-    const after = await port.ticket("HH-3537");
+    const after = await port.ticket("HD-3537");
     expect(after.ticket.state).toBe("waiting");
     expect(after.messages.at(-1)).toMatchObject({ side: "agent", body: "On our way.", thenState: "waiting" });
     expect(after.events.at(-1)).toMatchObject({ kind: "state", from: "new", to: "waiting", byAgentId: "tunde" });
@@ -155,7 +155,7 @@ describe("a sample ticket", () => {
     const replies = await port.savedReplies();
     const wifi = replies.find((r) => r.name === "Check Wi-Fi signal")!;
     expect(wifi.actions).toMatchObject({ state: "waiting", tag: "wifi" });
-    const view = await port.ticket("HH-3537");
+    const view = await port.ticket("HD-3537");
     const filled = await port.fillReply(view.ticket.id, wifi.id);
     expect(filled).toEqual({ text: expect.stringContaining("Thanks Aisha.") as string, missing: [], unknown: [] });
   });
@@ -169,20 +169,20 @@ describe("a sample ticket", () => {
 
   it("merges into the customer's other ticket and undoes it", async () => {
     const port = sampleDeskPort();
-    const view = await port.ticket("HH-3536");
+    const view = await port.ticket("HD-3536");
     const into = await port.mergeCandidates(view.ticket.id);
-    expect(into.map((t) => t.code)).toEqual(["HH-3517"]);
+    expect(into.map((t) => t.code)).toEqual(["HD-3517"]);
     const target = into[0]!;
     const before = (await port.ticket(target.code)).messages.length;
     await port.merge(view.ticket.id, target.id);
-    const merged = await port.ticket("HH-3536");
+    const merged = await port.ticket("HD-3536");
     expect(merged.ticket.mergedInto).toEqual({ id: target.id, code: target.code });
     expect(merged.messages).toEqual([]);
     expect(merged.clocks).toEqual([]);
     expect((await port.ticket(target.code)).messages.length).toBe(before + view.messages.length);
     await expect(port.reply(view.ticket.id, { body: "x", version: merged.ticket.threadVersion, then: null, files: [], retryKey: "k-00000002" })).rejects.toMatchObject({ code: "DESK_TICKET_MERGED" });
     await port.unmerge(view.ticket.id);
-    const back = await port.ticket("HH-3536");
+    const back = await port.ticket("HD-3536");
     expect(back.messages.length).toBe(view.messages.length);
     expect(back.clocks.map((c) => c.name)).toEqual(view.clocks.map((c) => c.name));
     expect((await port.ticket(target.code)).messages.length).toBe(before);
@@ -313,7 +313,7 @@ describe("spam, Cc and the ask to confirm", () => {
 
   it("asks a chat's customer to confirm once in ten minutes, and never a confirmed address", async () => {
     const port = sampleDeskPort();
-    const chat = port.data.tickets.find((t) => t.code === "HH-3528")!;
+    const chat = port.data.tickets.find((t) => t.code === "HD-3528")!;
     const asked = await port.confirmAsk(chat.id);
     expect(asked.againAt).toBe(port.now() + 10 * 60_000);
     expect((await port.ticket(chat.code)).events.at(-1)).toMatchObject({ kind: "link", data: { by: "confirm-ask" } });
@@ -324,7 +324,7 @@ describe("spam, Cc and the ask to confirm", () => {
 
   it("refuses a reply to a chat whose address nobody confirmed, and blocks the box the same way", async () => {
     const port = sampleDeskPort();
-    const view = await port.ticket("HH-3528");
+    const view = await port.ticket("HD-3528");
     expect(replyBlock(view)).toBe("chat");
     // Any address a chat gave that isn't confirmed, not only one marked unverified.
     expect(replyBlock({ ...view, ticket: { ...view.ticket, addressState: null } })).toBe("chat");
@@ -389,7 +389,7 @@ describe("a ticket's name", () => {
   });
 
   it("reads the erase from the server's stopped link", () => {
-    const row = { id: 7, code: "HH-7", subject: "s", state: "open", priority: "normal", created_at: "2026-12-01T10:00:00Z" };
+    const row = { id: 7, code: "HD-7", subject: "s", state: "open", priority: "normal", created_at: "2026-12-01T10:00:00Z" };
     expect(lineOf({ row: { ...row, link_stopped: 1 }, band: "paused", clock: null }).erased).toBe(true);
     expect(lineOf({ row: { ...row, link_stopped: false }, band: "paused", clock: null }).erased).toBe(false);
     expect(lineOf({ row, band: "paused", clock: null }).erased).toBe(false);
@@ -400,7 +400,7 @@ describe("a target chip", () => {
   const i18n = makeI18n("en-US", "Europe/London", () => undefined);
   const line = (over: Partial<Line>): Line => ({
     id: "1",
-    code: "HH-1",
+    code: "HD-1",
     subject: "s",
     name: null,
     snippet: "",

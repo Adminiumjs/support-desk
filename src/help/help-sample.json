@@ -543,7 +543,7 @@
  },
  "requests": [
   {
-   "code": "HH-3379",
+   "code": "HD-3379",
    "subject": "Motion alerts stopped after firmware update",
    "state": "closed",
    "topicId": "topic:device",
@@ -555,7 +555,7 @@
    "closedAt": "2026-10-28T09:02:00.000Z"
   },
   {
-   "code": "HH-3452",
+   "code": "HD-3452",
    "subject": "Replacement mounting kit",
    "state": "open",
    "topicId": "topic:order",
@@ -567,7 +567,7 @@
    "closedAt": null
   },
   {
-   "code": "HH-3469",
+   "code": "HD-3469",
    "subject": "Return a smart plug 2-pack",
    "state": "solved",
    "topicId": "topic:return",
@@ -579,7 +579,7 @@
    "closedAt": null
   },
   {
-   "code": "HH-3506",
+   "code": "HD-3506",
    "subject": "Thermostat won't hold my evening schedule",
    "state": "waiting",
    "topicId": "topic:device",
@@ -591,7 +591,7 @@
    "closedAt": null
   },
   {
-   "code": "HH-3529",
+   "code": "HD-3529",
    "subject": "Doorbell keeps dropping off Wi-Fi at night",
    "state": "open",
    "topicId": "topic:connectivity",
@@ -606,7 +606,7 @@
  "messages": [
   {
    "id": "message:1797",
-   "code": "HH-3379",
+   "code": "HD-3379",
    "side": "customer",
    "author": null,
    "body": "After the last firmware update my doorbell stopped sending motion alerts. Live view still works fine.",
@@ -614,7 +614,7 @@
   },
   {
    "id": "message:1800",
-   "code": "HH-3379",
+   "code": "HD-3379",
    "side": "agent",
    "author": "Mei Lin",
    "body": "Thanks for flagging this. You're not the only one, and we're on it. As a quick check, can you confirm Person alerts and your motion zones are still turned on under Motion?",
@@ -622,7 +622,7 @@
   },
   {
    "id": "message:1805",
-   "code": "HH-3379",
+   "code": "HD-3379",
    "side": "customer",
    "author": null,
    "body": "Zones look fine and Person alerts are on. Still nothing coming through.",
@@ -630,7 +630,7 @@
   },
   {
    "id": "message:1827",
-   "code": "HH-3379",
+   "code": "HD-3379",
    "side": "agent",
    "author": "Mei Lin",
    "body": "Appreciated. We shipped a small update this morning that addresses exactly this. Could you go to Settings → About and tap Update now?",
@@ -638,7 +638,7 @@
   },
   {
    "id": "message:1854",
-   "code": "HH-3379",
+   "code": "HD-3379",
    "side": "customer",
    "author": null,
    "body": "That did it. Alerts are back. Thanks for the quick turnaround.",
@@ -646,7 +646,7 @@
   },
   {
    "id": "message:1868",
-   "code": "HH-3379",
+   "code": "HD-3379",
    "side": "agent",
    "author": "Mei Lin",
    "body": "Wonderful, so glad that's sorted! I'll mark this solved, but reply any time if anything comes back.",
@@ -654,7 +654,7 @@
   },
   {
    "id": "message:2302",
-   "code": "HH-3452",
+   "code": "HD-3452",
    "side": "customer",
    "author": null,
    "body": "The mounting kit in HH-ORD-88790 was missing the base plate screws. Could you send some?",
@@ -662,7 +662,7 @@
   },
   {
    "id": "message:2310",
-   "code": "HH-3452",
+   "code": "HD-3452",
    "side": "agent",
    "author": "Ingrid",
    "body": "Sorry about that, Sam. I've asked the warehouse to send a new set and will update you here.",
@@ -670,7 +670,7 @@
   },
   {
    "id": "message:2401",
-   "code": "HH-3469",
+   "code": "HD-3469",
    "side": "customer",
    "author": null,
    "body": "I need to return a smart plug 2-pack. I bought the wrong region by mistake. How do I send it back?",
@@ -678,7 +678,7 @@
   },
   {
    "id": "message:2421",
-   "code": "HH-3469",
+   "code": "HD-3469",
    "side": "agent",
    "author": "Maya",
    "body": "Happy to help. Returns are open for 30 days from delivery. What's your order number?",
@@ -686,7 +686,7 @@
   },
   {
    "id": "message:2430",
-   "code": "HH-3469",
+   "code": "HD-3469",
    "side": "customer",
    "author": null,
    "body": "It's HH-ORD-88231.",
@@ -694,7 +694,7 @@
   },
   {
    "id": "message:2434",
-   "code": "HH-3469",
+   "code": "HD-3469",
    "side": "agent",
    "author": "Maya",
    "body": "Thanks. Here are the return steps for HH-ORD-88231: open Orders, choose Return or exchange, and drop the parcel at any carrier location within 14 days. Once it reaches us we'll check it and let you know what happens next. Anything else I can do?",
@@ -702,7 +702,7 @@
   },
   {
    "id": "message:2464",
-   "code": "HH-3469",
+   "code": "HD-3469",
    "side": "customer",
    "author": null,
    "body": "That's everything, thank you!",
@@ -710,7 +710,7 @@
   },
   {
    "id": "message:2656",
-   "code": "HH-3506",
+   "code": "HD-3506",
    "side": "customer",
    "author": null,
    "body": "My thermostat keeps forgetting the evening set point. Every night it just stays at the daytime temperature until I fix it by hand.",
@@ -718,7 +718,7 @@
   },
   {
    "id": "message:2668",
-   "code": "HH-3506",
+   "code": "HD-3506",
    "side": "agent",
    "author": "Rafael",
    "body": "Sorry about that. A schedule that won't stick is annoying. Can you check whether Eco mode is on? When phones leave and return it can briefly override the schedule. It's under Settings → Eco.",
@@ -726,7 +726,7 @@
   },
   {
    "id": "message:2700",
-   "code": "HH-3506",
+   "code": "HD-3506",
    "side": "customer",
    "author": null,
    "body": "Eco is off. The evening point is set for 6pm at 21°, but at 6 it just doesn't change.",
@@ -734,7 +734,7 @@
   },
   {
    "id": "message:2717",
-   "code": "HH-3506",
+   "code": "HD-3506",
    "side": "agent",
    "author": "Rafael",
    "body": "Got it, thank you for checking. That points to the schedule itself rather than Eco. Could you delete the evening point and add it again, then tell me if it holds tonight?",
@@ -742,7 +742,7 @@
   },
   {
    "id": "message:2771",
-   "code": "HH-3529",
+   "code": "HD-3529",
    "side": "customer",
    "author": null,
    "body": "Our video doorbell keeps going offline every night around 11pm, then comes back by morning. Wi-Fi is fine on everything else. Any ideas?",
@@ -750,7 +750,7 @@
   },
   {
    "id": "message:2780",
-   "code": "HH-3529",
+   "code": "HD-3529",
    "side": "agent",
    "author": "Rafael",
    "body": "Thanks for the detail, Sam. That timing is a great clue. Overnight is when a lot of devices wake up to update, which can crowd the 2.4 GHz band the doorbell uses. Could you open the doorbell in the app and tell me how many signal bars it shows under Device health?",
@@ -758,7 +758,7 @@
   },
   {
    "id": "message:2785",
-   "code": "HH-3529",
+   "code": "HD-3529",
    "side": "customer",
    "author": null,
    "body": "Just two bars, sometimes one. The router is on the far side of the house from the front door.",

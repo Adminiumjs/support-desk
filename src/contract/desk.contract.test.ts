@@ -112,7 +112,7 @@ describe.skipIf(why !== null)(`Hearth's desk${why === null ? "" : ` — skipped:
 
       it("keeps the moments the sample's tickets were stamped with", async () => {
         const tickets = await stand.rows("tickets");
-        const first = tickets.find((t) => t["code"] === "HH-3118")!;
+        const first = tickets.find((t) => t["code"] === "HD-3118")!;
         expect(new Date(String(first["created_at"])).toISOString()).toBe("2026-08-19T16:27:00.000Z");
         expect(tickets.filter((t) => t["state"] === "new").length).toBe(SAMPLE.tables.find((t) => t.ref === "tickets")!.rows.filter((r) => r["state"] === "new").length);
       }, 120_000);
@@ -167,7 +167,7 @@ describe.skipIf(why !== null)(`Hearth's desk${why === null ? "" : ` — skipped:
           const first = reply.lines.find((line) => line.band === "at_risk")!;
           expect([first.row["code"], first.dueAt === null ? null : new Date(first.dueAt).toISOString()]).toEqual([FIRST_AT_RISK.code, FIRST_AT_RISK.dueAt]);
           const waiting = ok(await stand.staff.get<{ data: { lines: { row: Row }[] } }>(`${desk()}/queue?view=unconfirmed`)).data;
-          expect(waiting.lines.map((line) => line.row["code"])).toEqual(["HH-3535"]);
+          expect(waiting.lines.map((line) => line.row["code"])).toEqual(["HD-3535"]);
         }, 120_000);
 
         it("answers each of the Overview's desk cards", async () => {
@@ -185,7 +185,7 @@ describe.skipIf(why !== null)(`Hearth's desk${why === null ? "" : ` — skipped:
 
       it("refuses, at the generic door, every write to a ticket and the tables kept with it", async () => {
         const ticket = (await stand.rows("tickets"))[0]!;
-        const made = await stand.staff.post(stand.data("tickets"), { values: { code: "HH-9999", subject: "By the back door", state: "new", priority: "normal", source: "web" } });
+        const made = await stand.staff.post(stand.data("tickets"), { values: { code: "HD-9999", subject: "By the back door", state: "new", priority: "normal", source: "web" } });
         expect([made.status, made.code]).toEqual([403, "DESK_DOOR_ONLY"]);
         const moved = await stand.staff.patch(`${stand.data("tickets")}/${String(ticket["id"])}`, { values: { state: "solved" } });
         expect([moved.status, moved.code]).toEqual([403, "DESK_DOOR_ONLY"]);
@@ -362,15 +362,15 @@ describe.skipIf(why !== null)(`Hearth's desk${why === null ? "" : ` — skipped:
           const [rules, sampleRules, teams, sampleTeams] = await Promise.all([port.rules(), sample.rules(), port.people(), sample.people()]);
           const ruleNames = (ids: string[], list: { id: string; name: string }[]) => ids.map((id) => list.find((r) => r.id === id)?.name);
           const teamName = (id: string | null, list: { id: string; name: string }[]) => list.find((t) => t.id === id)?.name ?? null;
-          const tested = await port.testRules("HH-3537");
-          const expected = await sample.testRules("HH-3537");
+          const tested = await port.testRules("HD-3537");
+          const expected = await sample.testRules("HD-3537");
           expect(teamName(tested?.team ?? null, teams.teams)).toBe(teamName(expected?.team ?? null, sampleTeams.teams));
           expect(ruleNames(tested?.matched ?? [], rules)).toEqual(ruleNames(expected?.matched ?? [], sampleRules));
-          expect(await port.testRules("HH-9999")).toBeNull();
+          expect(await port.testRules("HD-9999")).toBeNull();
 
           // A clock's working-out: the same days and minutes as the sample's.
-          const clock = await port.explainClock("HH-3459", "first");
-          const sampleClock = await sample.explainClock("HH-3459", "first");
+          const clock = await port.explainClock("HD-3459", "first");
+          const sampleClock = await sample.explainClock("HD-3459", "first");
           expect(clock?.days.map((d) => [d.day, d.minutes])).toEqual(sampleClock?.days.map((d) => [d.day, d.minutes]));
           expect([clock?.used, clock?.outcome]).toEqual([440, "met"]);
 

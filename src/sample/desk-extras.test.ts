@@ -9,19 +9,19 @@ const rows = (ref: string): Row[] => bundle.tables.find((t) => t.ref === ref)?.r
 const ticketOf = (row: Row) => (row["ticket_id"] as { "@ref": string } | null)?.["@ref"];
 
 describe("the rows the desk's designs add", () => {
-  it("keeps Maya's note on HH-3525", () => {
-    const notes = rows("ticket_notes").filter((n) => ticketOf(n) === "ticket:HH-3525");
+  it("keeps Maya's note on HD-3525", () => {
+    const notes = rows("ticket_notes").filter((n) => ticketOf(n) === "ticket:HD-3525");
     expect(notes.map((n) => [n["author_id"], n["created_at"]])).toContainEqual([{ "@ref": "agent:maya" }, "2026-11-16T18:45:00.000Z"]);
   });
 
-  it("marks three replies' delivery, and the bounce in HH-3502's history", () => {
+  it("marks three replies' delivery, and the bounce in HD-3502's history", () => {
     const states = rows("ticket_messages").filter((m) => m["delivery"] !== null && m["delivery"] !== "sent").map((m) => [m["@label"], m["delivery"]]);
     expect(states).toEqual([
       ["message:2633", "bounced"],
       ["message:2758", "accepted"],
     ]);
     const bounce = rows("ticket_events").filter((e) => e["kind"] === "bounced");
-    expect(bounce).toEqual([expect.objectContaining({ ticket_id: { "@ref": "ticket:HH-3502" }, data: { message: 2633, delivery: "bounced", reason: "550 5.1.1 Mailbox unavailable" }, at: "2026-11-13T13:12:00.000Z" })]);
+    expect(bounce).toEqual([expect.objectContaining({ ticket_id: { "@ref": "ticket:HD-3502" }, data: { message: 2633, delivery: "bounced", reason: "550 5.1.1 Mailbox unavailable" }, at: "2026-11-13T13:12:00.000Z" })]);
   });
 
   it("has the warranty reply add the warranty tag", () => {

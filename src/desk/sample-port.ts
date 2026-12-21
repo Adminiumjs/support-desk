@@ -40,6 +40,7 @@ import {
   type SearchHit,
   type Setup,
 } from "./port.ts";
+import { TICKET_PREFIX } from "../ticket-code.ts";
 
 const PAGE = 50;
 const RANK: Record<Band, number> = { missed: 0, at_risk: 1, ok: 2, paused: 3 };
@@ -310,7 +311,7 @@ export function sampleDeskPort(options: SampleOptions = {}): DeskPort & { data: 
     if (outcome.outcome !== "done") throw new DeskError(outcome.code === "NOT_FOUND" ? 404 : 409, outcome.code ?? "REFUSED");
   };
   let lastCode = data.tickets.reduce((most, t) => Math.max(most, Number(t.code.replace(/\D/g, ""))), 0);
-  const nextCode = () => `HH-${String(++lastCode)}`;
+  const nextCode = () => `${TICKET_PREFIX}${String(++lastCode)}`;
   const newTicket = (from: SampleTicket, view: TicketView, subject: string, state: DeskState): { t: SampleTicket; view: TicketView } => {
     const code = nextCode();
     const at = new Date(now).toISOString();

@@ -3163,7 +3163,7 @@
             "rules": {
               "format": {
                 "from": "code_seq",
-                "prefix": "HH-",
+                "prefix": "HD-",
                 "pad": 4
               }
             }

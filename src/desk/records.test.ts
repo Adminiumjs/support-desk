@@ -87,7 +87,7 @@ describe("the sample customers", () => {
     const port = sampleRecordsPort({ viewer: "niamh" });
     const id = (await port.customers("Bram", 0)).lines[0]!.id;
     const facts = await port.exportFacts(id);
-    expect(facts.asked?.code).toBe("HH-3401");
+    expect(facts.asked?.code).toBe("HD-3401");
     expect(facts.asked?.dueAt).toBe(monthAfter(facts.asked?.receivedAt ?? null));
     const ready = await port.prepareExport(id, []);
     expect(ready.status).toBe("ready");

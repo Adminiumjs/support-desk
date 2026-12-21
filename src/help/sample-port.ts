@@ -35,6 +35,7 @@ import {
 } from "./port.ts";
 import type { HelpSample } from "./sample-data.ts";
 import { SAMPLE_ACCESSIBILITY, SAMPLE_ANNOUNCEMENT, SAMPLE_ANNOUNCEMENTS, SAMPLE_LEGAL, SAMPLE_LEGAL_GERMAN } from "./sample-legal.ts";
+import { TICKET_PREFIX } from "../ticket-code.ts";
 
 const DATA = SAMPLE as HelpSample;
 const DAY = 86_400_000;
@@ -85,7 +86,7 @@ export function sampleHelpPort(options: SampleOptions = {}): HelpPort {
 
   /** A request started from a form, with its first message and files. */
   const open = (input: FormInput): string => {
-    const code = `HH-${String(nextCode++)}`;
+    const code = `${TICKET_PREFIX}${String(nextCode++)}`;
     const at = new Date(now).toISOString();
     requests.unshift({ code, subject: input.subject, state: "new", topicId: input.topicId, productId: input.productId, followUpOf: null, createdAt: at, updatedAt: at, solvedAt: null, closedAt: null });
     messages.push({ id: `m-${String(messages.length + 1)}`, code, side: "customer", author: null, body: input.body, at, files: filesOf(input.files) });
@@ -213,7 +214,7 @@ export function sampleHelpPort(options: SampleOptions = {}): HelpPort {
       if (!sendFiles(files)) throw new RequestRefused("state");
       const at = stamp();
       if (line(r).replyFollowsUp) {
-        const fresh = `HH-${String(nextCode++)}`;
+        const fresh = `${TICKET_PREFIX}${String(nextCode++)}`;
         requests.unshift({ ...r, code: fresh, state: "open", followUpOf: code, createdAt: at, updatedAt: at, solvedAt: null, closedAt: null });
         messages.push({ id: `m-${String(messages.length + 1)}`, code: fresh, side: "customer", author: null, body, at, files: filesOf(files) });
         sent.set(retryKey, fresh);
