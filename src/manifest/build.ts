@@ -23,7 +23,7 @@ import { TABLES } from "./tables.ts";
  * mock-up whose tables had another shape and no prefix, and it was never
  * released, so nothing updates from it.
  */
-export const VERSION = "0.2.0";
+export const VERSION = "0.2.1";
 
 /** The first Adminium that reads the desk word (`table.desk`, its gate and the `desk:@:*` rights). */
 export const MIN_ADMINIUM = "0.4.5";

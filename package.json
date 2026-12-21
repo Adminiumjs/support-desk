@@ -1,7 +1,7 @@
 {
   "name": "support-desk",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.2.1",
   "type": "module",
   "description": "Support Desk — an open-source customer-support help-desk example app for Adminium.",
   "license": "MIT",
