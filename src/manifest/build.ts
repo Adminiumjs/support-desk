@@ -75,7 +75,7 @@ export function buildManifest(): Record<string, unknown> {
     name: "Support Desk",
     version: VERSION,
     publisher: { id: "adminium", name: "Adminium", url: "https://adminium.dev" },
-    license: "AGPL-3.0-only",
+    license: "MIT",
     description: {
       key: "mft.helpdesk.desc",
       fallback: "A help desk for a small support team: one queue, replies by e-mail, internal notes, reply targets on your working hours, a help centre and a customer's own requests, backed by your own database.",

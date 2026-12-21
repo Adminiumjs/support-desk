@@ -170,8 +170,7 @@ db/            schema, demo seed, and the demo-data commands
 
 ## License
 
-[AGPL-3.0](LICENSE) © 2026 Support Desk. A demo shipped with Adminium.
-Skins that use only the published skin contract may be under any licence (an additional permission under AGPL section 7, in [LICENSE-EXCEPTION](LICENSE-EXCEPTION)); each built-in skin's token, face-list and word files are MIT.
+[MIT](LICENSE) © 2026 Support Desk. A demo shipped with Adminium.
 
 ## Building on this app with a coding agent
 
