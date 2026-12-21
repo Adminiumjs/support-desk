@@ -11,8 +11,11 @@
  *   knowledge         the help centre's articles and categories, nothing else.
  *   admin             also: inboxes, routing, targets, hours, the service
  *                     status and the desk's settings; every ticket.
+ *   intake            for another service's API key (adminium.app's help
+ *                     form): the desk's trusted door (`desk:@:intake`) and
+ *                     nothing else, or Adminium refuses the key as too wide.
  *
- * All four open screens only. Grants add up across a person's roles, so every
+ * The first four open screens only. Grants add up across a person's roles, so every
  * read of a ticket table carries its own row limit: one plain read would lift
  * the others. Nobody holds a write on the ticket or a table kept with it: a
  * ticket changes only through the desk door, and what only some staff may do
@@ -116,4 +119,6 @@ export const ROLES = [
       tables: [{ addOn: "holiday-calendars", table: "holidays", actions: ["read"] }],
     },
   ),
+  // A key's role, never a person's: it opens desk requests through the trusted door, and holds nothing else.
+  { key: "intake", name: "Service intake", names: titles("Service intake"), permissions: desk("intake") },
 ];

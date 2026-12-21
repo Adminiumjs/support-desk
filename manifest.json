@@ -18,7 +18,7 @@
     "crm"
   ],
   "compatibility": {
-    "minAdminiumVersion": "0.4.0-rc.4",
+    "minAdminiumVersion": "0.4.5",
     "updatesFrom": ">=0.2.0",
     "engines": [
       "sqlite",
@@ -11027,6 +11027,22 @@
             "read"
           ]
         }
+      ]
+    },
+    {
+      "key": "intake",
+      "name": "Service intake",
+      "names": {
+        "de-DE": "Dienst-Eingang",
+        "fr-FR": "Entrée de service",
+        "da-DK": "Tjenesteindgang",
+        "cs-CZ": "Příjem ze služby",
+        "ar-EG": "استقبال الخدمة",
+        "zh-CN": "服务接入",
+        "zh-TW": "服務接入"
+      },
+      "permissions": [
+        "desk:@:intake"
       ]
     }
   ],
