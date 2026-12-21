@@ -50,7 +50,7 @@ const stateName = z.string().min(1).max(40);
 /** The most ledgers one add-on declares. */
 export const LEDGERS_MAX = 4;
 /** The most actions one ledger declares. */
-export const LEDGER_ACTIONS_MAX = 16;
+export const LEDGER_ACTIONS_MAX = 24;
 /** The most tables one ledger may write. */
 export const LEDGER_WRITES_MAX = 12;
 /** The most reads one action declares. */
@@ -129,6 +129,12 @@ export const ledgerActionSchema = z
     unavailable: z.object({ allow: z.object({ read: readName, column: refSchema }).strict() }).strict().optional(),
     /** The tables of the ledger's `writes` this action writes; absent, all of them. */
     writes: z.array(refSchema).min(1).max(LEDGER_WRITES_MAX).optional(),
+    /**
+     * An app's sample rows may post into this action, as a real row would: what it writes is listed with the
+     * sample and leaves with it. The add-on's own code works the rows out, so no check of it is passed by. Never
+     * an action that decides an amount (what a card may pay) or holds, and only its `post` phase is run.
+     */
+    sample: z.literal(true).optional(),
   })
   .strict()
   .refine((a) => new Set(a.phases).size === a.phases.length, { message: 'a phase is listed once', path: ['phases'] })
@@ -237,6 +243,16 @@ export const postingSchema = z
         z.object({ column: refSchema, set: z.literal(true) }).strict(),
       ])
       .optional(),
+    /**
+     * `"repost"`: while the posting stands, a change of a column it reads
+     * (its `map`, its multipliers, `only`, `unlessSet`) gives the round back,
+     * planned on the row as it was posted, and posts again on the row as it
+     * is now (a member moved to a plan with another group leaves the old one
+     * and joins the new). Without it such a change is refused while a round
+     * is open. A row's own rule only (no `via`), with a `post` and a
+     * `reverse` and no `reserve`.
+     */
+    onChange: z.literal('repost').optional(),
   })
   .strict();
 export type Posting = z.infer<typeof postingSchema>;
@@ -343,6 +359,11 @@ export function postingIssues(
       }
     }
     if (posting.reserve === undefined && posting.post === undefined) out.push({ path: here(), message: 'a posting declares when it reserves, when it posts, or both' });
+    if (posting.onChange === 'repost') {
+      if (posting.via !== undefined) out.push({ path: here('onChange'), message: 'a posting of lines ("via") is never posted again on a change: only a row\'s own posting is' });
+      if (posting.reserve !== undefined) out.push({ path: here('onChange'), message: 'a posting that holds first ("reserve") is never posted again on a change' });
+      if (posting.post === undefined || posting.reverse === undefined) out.push({ path: here('onChange'), message: 'a posting posted again on a change says when it posts ("post") and when it is given back ("reverse")' });
+    }
 
     for (const phase of POSTING_PHASES) {
       const point = posting[phase]?.on;
@@ -475,6 +496,9 @@ export function postingFitIssues(posting: Posting, ledger: Ledger, facts: { time
     if (posting.reverse === undefined) out.push({ path: ['reverse'], message: `the action "${posting.into.action}" holds: say when the hold is given back ("reverse")` });
     if (posting.reserve !== undefined && posting.heldUntil === undefined) out.push({ path: ['heldUntil'], message: `the action "${posting.into.action}" holds: say until when ("heldUntil")` });
   }
+  if (posting.onChange === 'repost' && action.decides !== undefined) {
+    out.push({ path: ['onChange'], message: `the action "${posting.into.action}" decides an amount: it is never posted again on a change` });
+  }
   if (action.decides !== undefined) {
     const onCreate = [posting.reserve, posting.post].some((phase) => phase !== undefined && 'create' in phase.on);
     if (onCreate && posting.reverse === undefined) out.push({ path: ['reverse'], message: 'an amount Adminium decides at the create is given back by something: declare "reverse"' });
@@ -578,6 +602,7 @@ export const LEDGER_ISSUE_CODES = [
   'LEDGER_LOCK',
   'LEDGER_TABLE_GUARDED',
   'LEDGER_DECIDES_TYPE',
+  'LEDGER_SAMPLE',
 ] as const;
 export type LedgerIssueCode = (typeof LEDGER_ISSUE_CODES)[number];
 
@@ -763,6 +788,13 @@ export function ledgerIssues(m: { tables: readonly LedgerScopeTable[]; ledgers: 
           if (stands.some((candidate) => locked.has(candidate))) continue;
           out.push({ code: 'LEDGER_LOCK', path: here('locks'), message: `the action "${name}" writes "${ref}", whose rows a capped total of "${parent.ref}" adds up: lock "${parent.ref}"${stands.length > 1 ? ` (or ${stands.slice(1).map((candidate) => `"${candidate}"`).join(', ')}, which it always belongs to)` : ''}` });
         }
+      }
+
+      // A sample's rows post only what a plain sale would: never an amount Adminium decides for a card, never a hold.
+      if (action.sample === true) {
+        if (action.decides !== undefined) out.push({ code: 'LEDGER_SAMPLE', path: here('sample'), message: `the action "${name}" decides an amount a card may pay: a sample's rows never post into it` });
+        if (action.holds === true) out.push({ code: 'LEDGER_SAMPLE', path: here('sample'), message: `the action "${name}" holds until a time: a sample's rows never post into it` });
+        if (!action.phases.includes('post')) out.push({ code: 'LEDGER_SAMPLE', path: here('sample'), message: `the action "${name}" has no "post" phase, the only one a sample's rows run` });
       }
 
       // Rule 7: an amount Adminium decides is a number, between zero and a number it reads.
