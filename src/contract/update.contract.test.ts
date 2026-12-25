@@ -4,7 +4,8 @@
  * 0.2.0 began every ticket's code with `HH-`, its sample company's letters.
  * On each engine: a desk with one of those tickets is updated in place; the
  * ticket keeps the code its customer was given and still takes their reply,
- * and the next ticket has the neutral prefix and the next number.
+ * and the next ticket has the neutral prefix and the next number. A customer
+ * can be erased there, too, by an Adminium that can.
  */
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -28,9 +29,11 @@ const NOW = (() => {
 
 /** This manifest as 0.2.0 wrote its codes (no sample: its codes are this release's). */
 function before(): string {
-  const manifest = JSON.parse(MANIFEST_TEXT) as { version: string; sampleData?: unknown; requiredSchema: { tables: { ref: string; columns: { ref: string; rules?: { format?: { prefix?: string } } }[] }[] } };
+  const manifest = JSON.parse(MANIFEST_TEXT) as { version: string; sampleData?: unknown; requiredSchema: { tables: { ref: string; columns: { ref: string; rules?: { format?: { prefix?: string }; personal?: boolean } }[] }[] } };
   const code = manifest.requiredSchema.tables.find((t) => t.ref === "tickets")!.columns.find((c) => c.ref === "code")!;
   code.rules!.format!.prefix = "HH-";
+  // It did not say either that whether an address is confirmed is no personal data.
+  delete manifest.requiredSchema.tables.find((t) => t.ref === "tickets")!.columns.find((c) => c.ref === "address_state")!.rules!.personal;
   manifest.version = "0.2.0";
   delete manifest.sampleData;
   return JSON.stringify(manifest);
@@ -109,6 +112,13 @@ describe.skipIf(why !== null)(`a desk from 0.2.0${why === null ? "" : ` — skip
         const config = await loadStaffDeskConfig((input, init) => fetchAdmin(String(input).endsWith("surface-config.json") ? "/apps/helpdesk/staff/surface-config.json" : input, init), "/");
         const port = staffDeskPort(config!, fetchAdmin, () => Promise.resolve(config));
         for (const code of [old.code, next.code]) expect((await port.ticket(code)).ticket.code).toBe(code);
+
+        // An Adminium from before the list of people stops an erase at a ticket's words.
+        const address = "jo.park@example.net";
+        if (ok(await stand.staff.post<{ data: { people?: unknown[] } }>("/api/v1/privacy/find", { address })).data.people === undefined) return;
+        ok(await stand.staff.post("/api/v1/privacy/erase", { address, confirm: address }));
+        const kept = (await stand.rows("tickets")).find((t: Row) => t["code"] === next.code)!;
+        expect([kept["email"], kept["name"], kept["address_state"]]).toEqual([null, null, "confirmed"]);
       }, 600_000);
     });
   });

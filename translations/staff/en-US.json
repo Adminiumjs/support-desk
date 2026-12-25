@@ -1093,5 +1093,18 @@
   "spamOnlyThis": "Only this ticket. Their later mail still comes in as usual.",
   "why_code_DESK_ASSIGN_RIGHT_THEIRS": "Only a team lead takes a colleague’s ticket or moves one to another team",
   "why_code_DESK_NO_UPDATE_REACH": "You can read this ticket, but not change it",
-  "erNoteFiles": "{count} file on a note of theirs|{count} files on notes of theirs"
+  "erNoteFiles": "{count} file on a note of theirs|{count} files on notes of theirs",
+  "shTitle": "Several people share this address",
+  "shErase": "Tick whom to erase. Everybody else stays as they are.",
+  "shExport": "Choose whose export it is. A file holds one person.",
+  "shEraseDo": "Erase who is ticked",
+  "shCustomer": "This customer",
+  "shLetters": "Only their mail goes there",
+  "shChild": "A child one of them looks after",
+  "shMaybe": "Maybe somebody else",
+  "shNoName": "No name",
+  "shMore": "Not everybody is listed. The rest are on Adminium’s Privacy page.",
+  "shChoose": "Nothing was done, as it isn’t clear who is meant. Look again and choose, or do it on Adminium’s Privacy page.",
+  "shLook": "Look again",
+  "shPage": "Open the Privacy page"
 }

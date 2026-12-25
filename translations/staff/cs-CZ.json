@@ -1093,5 +1093,18 @@
   "spamOnlyThis": "Jen tento tiket. Další e-maily od odesílatele přijdou jako obvykle.",
   "why_code_DESK_ASSIGN_RIGHT_THEIRS": "Tiket kolegy převezme nebo do jiného týmu přesune jen vedoucí týmu",
   "why_code_DESK_NO_UPDATE_REACH": "Tiket můžete číst, ale ne měnit",
-  "erNoteFiles": "{count} soubor u jejich poznámky|{count} soubory u jejich poznámek|{count} souboru u jejich poznámek|{count} souborů u jejich poznámek"
+  "erNoteFiles": "{count} soubor u jejich poznámky|{count} soubory u jejich poznámek|{count} souboru u jejich poznámek|{count} souborů u jejich poznámek",
+  "shTitle": "Tuto adresu sdílí více lidí",
+  "shErase": "Zaškrtněte, koho vymazat. Ostatní zůstanou, jak jsou.",
+  "shExport": "Vyberte, čí export to je. Soubor obsahuje jednu osobu.",
+  "shEraseDo": "Vymazat zaškrtnuté",
+  "shCustomer": "Tento zákazník",
+  "shLetters": "Chodí tam jen jejich pošta",
+  "shChild": "Dítě, o které se někdo z nich stará",
+  "shMaybe": "Možná někdo jiný",
+  "shNoName": "Beze jména",
+  "shMore": "Nejsou tu uvedeni všichni. Ostatní najdete v Adminiu na stránce o soukromí.",
+  "shChoose": "Nic se nestalo, protože není jasné, kdo je míněn. Podívejte se znovu a vyberte, nebo to udělejte v Adminiu na stránce o soukromí.",
+  "shLook": "Podívat se znovu",
+  "shPage": "Otevřít stránku o soukromí"
 }

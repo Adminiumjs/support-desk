@@ -7,8 +7,10 @@
  * every write to a ticket and the tables kept with it, an agent reads only
  * their team's tickets and those given to them, a guest's request goes
  * through the help centre's own public client (a file on the form, the
- * confirm press that opens it, a reply with a file, the help manual), and
- * removing the sample leaves only the install's starting rows and theirs.
+ * confirm press that opens it, a reply with a file, the help manual),
+ * removing the sample leaves only the install's starting rows and theirs, and
+ * an export or an erase says whom it is about where two people write from one
+ * address.
  */
 import { randomBytes } from "node:crypto";
 import { join } from "node:path";
@@ -21,6 +23,7 @@ import { manualPdf } from "../sample/manual.ts";
 import { FIRST_AT_RISK, QUEUES, REPORTS, TEAMS_90, TOPICS_90 } from "../sample/expected-figures.ts";
 import { OVERVIEW_LAYOUT } from "../manifest/overview.ts";
 import { SEEDS } from "../manifest/seeds.ts";
+import { confirmWord, mustChoose, tickedAtFirst } from "../desk/address-people.ts";
 import { loadStaffDeskConfig, staffDeskPort } from "../desk/staff-port.ts";
 import type { ReplyInput } from "../desk/records-port.ts";
 import { staffRecordsPort } from "../desk/records-staff.ts";
@@ -75,7 +78,7 @@ describe.skipIf(why !== null)(`Hearth's desk${why === null ? "" : ` — skipped:
       /** The rows the customer's own requests added, which the sample's removal keeps. */
       const theirs: Record<string, number> = {};
       /** The guest's opened request and the form's client, for the desk's verbs once the sample is gone. */
-      let live: { guest: DeskClient; code: string; topic: string; port: ReturnType<typeof staffDeskPort> } | null = null;
+      let live: { guest: DeskClient; code: string; topic: string; port: ReturnType<typeof staffDeskPort>; records: ReturnType<typeof staffRecordsPort> } | null = null;
 
       beforeAll(async () => {
         stand = await standUp(engine as Engine, PORT_BASE + 10 + index * PORTS_PER_ENGINE, "desk");
@@ -493,7 +496,7 @@ describe.skipIf(why !== null)(`Hearth's desk${why === null ? "" : ` — skipped:
         const now = Object.fromEntries(await Promise.all(TABLES.map(async (t) => [t.ref, (await stand.rows(t.ref)).length] as const)));
         for (const t of TABLES) if (now[t.ref]! !== before[t.ref]!) theirs[t.ref] = now[t.ref]! - before[t.ref]!;
         expect(theirs["tickets"]).toBe(1);
-        live = { guest, code: opened!.code, topic: String(topic["id"]), port: staffPort };
+        live = { guest, code: opened!.code, topic: String(topic["id"]), port: staffPort, records: staffRecordsPort(config!, fetchAdmin, () => Promise.resolve(null)) };
       }, 300_000);
 
       it("removes the sample and leaves only the starting rows", async () => {
@@ -639,6 +642,43 @@ describe.skipIf(why !== null)(`Hearth's desk${why === null ? "" : ` — skipped:
           expect((await linked.list(publicRefOf(surface.tables, "ticket", "ticket_ratings")!, { limit: 50 })).data.map((r) => [String(r["ticket_id"]), r["score"]])).toEqual([[String(mine!["id"]), "bad"]]);
           ok(await stand.staff.patch(`${stand.data("desk_settings")}/${String(settings!["id"])}`, { values: { ratings_on: settings!["ratings_on"] === true || settings!["ratings_on"] === 1 } }));
         }
+      }, 300_000);
+
+      it("says whom an export and an erase are about where two people write from one address", async () => {
+        expect(live, "the guest's request").not.toBeNull();
+        const { guest, topic, records } = live!;
+        const address = "ruth.keller@example.net";
+        // Written from Ruth's address under another name, and never confirmed: nothing says it is Ruth's.
+        expect(await guest.desk.send({ subject: "Tom's boiler", body: "It hums at night.", name: "Tom Keller", email: address, topicId: topic, retryKey: "contract-guest-form-0003" })).toMatchObject({ ok: true });
+        const toms = async () => (await stand.rows("tickets")).find((t) => t["subject"] === "Tom's boiler" || t["name"] === "Tom Keller");
+        const ruth = async () => (await stand.rows("customers")).find((c) => String(c["id"]) === id)!;
+        const id = String((await stand.rows("customers")).find((c) => c["email"] === address)!["id"]);
+        const refusal = (p: Promise<unknown>) => p.then(() => null, (e: unknown) => [(e as { status?: number }).status, (e as { code?: string }).code]);
+
+        const found = await records.addressPeople(id);
+        // From before the list, Adminium is asked by the address alone, as it always was.
+        if (found !== null) {
+          expect(found.people.map((p) => [p.name, p.customer]).sort()).toEqual([["Ruth Keller", true], ["Tom Keller", false]]);
+          expect([mustChoose(found), tickedAtFirst(found)]).toEqual([true, []]);
+          for (const ask of [() => records.erasePreview(id), () => records.prepareExport(id, []), () => records.erase(id)]) expect(await refusal(ask())).toEqual([409, "choose-people"]);
+          const [tom] = found.people.filter((p) => p.name === "Tom Keller").map((p) => p.id);
+          const [her] = found.people.filter((p) => p.customer).map((p) => p.id);
+          expect((await records.prepareExport(id, [], her)).status).toBe("queued");
+          expect((await records.erasePreview(id, [her!])).tickets).toBeGreaterThan((await records.erasePreview(id, [tom!])).tickets);
+          // Confirmed by the name of the one ticked, and never by the address they share.
+          expect(await refusal(records.erase(id, { people: [tom!], confirm: address }))).toEqual([409, "confirm-mismatch"]);
+          await records.erase(id, { people: [tom!], confirm: confirmWord(found, [tom!], address) });
+          expect(await toms()).toBeUndefined();
+          expect(await ruth()).toMatchObject({ name: "Ruth Keller", email: address });
+          expect(mustChoose(await records.addressPeople(id))).toBe(false);
+        }
+        expect((await records.prepareExport(id, [])).status).toBe("queued");
+        expect((await records.erasePreview(id)).goes).toContainEqual({ key: "name", count: 1 });
+        // An Adminium from before the list stops at a ticket's words, and answers that nothing is sure.
+        if (found === null) return;
+        await records.erase(id);
+        expect((await ruth())["name"]).not.toBe("Ruth Keller");
+        expect((await ruth())["erased_at"]).not.toBeNull();
       }, 300_000);
     });
   });

@@ -1093,5 +1093,18 @@
   "spamOnlyThis": "仅此工单。对方之后的邮件照常进来。",
   "why_code_DESK_ASSIGN_RIGHT_THEIRS": "只有团队负责人可以接手同事的工单，或把工单转到其他团队",
   "why_code_DESK_NO_UPDATE_REACH": "你可以查看此工单，但无权更改",
-  "erNoteFiles": "其备注中的 {count} 个文件"
+  "erNoteFiles": "其备注中的 {count} 个文件",
+  "shTitle": "多人共用此地址",
+  "shErase": "勾选要抹除的人。其他人保持不变。",
+  "shExport": "选择导出谁的数据。一个文件只包含一个人。",
+  "shEraseDo": "抹除已勾选的人",
+  "shCustomer": "此客户",
+  "shLetters": "仅其邮件寄到此地址",
+  "shChild": "由其中一人照管的孩子",
+  "shMaybe": "可能是其他人",
+  "shNoName": "无姓名",
+  "shMore": "此处未列出所有人。其余的人在 Adminium 的隐私页面。",
+  "shChoose": "未执行任何操作，因为不清楚指的是谁。请重新查看并选择，或在 Adminium 的隐私页面处理。",
+  "shLook": "重新查看",
+  "shPage": "打开隐私页面"
 }

@@ -1093,5 +1093,18 @@
   "spamOnlyThis": "Nur dieses Ticket. Spätere Mails des Absenders kommen wie gewohnt an.",
   "why_code_DESK_ASSIGN_RIGHT_THEIRS": "Nur eine Teamleitung übernimmt Tickets anderer oder verschiebt sie in ein anderes Team",
   "why_code_DESK_NO_UPDATE_REACH": "Sie können dieses Ticket lesen, aber nicht ändern",
-  "erNoteFiles": "{count} Datei an einer Notiz von ihnen|{count} Dateien an Notizen von ihnen"
+  "erNoteFiles": "{count} Datei an einer Notiz von ihnen|{count} Dateien an Notizen von ihnen",
+  "shTitle": "Mehrere Personen teilen sich diese Adresse",
+  "shErase": "Haken Sie an, wen Sie löschen. Alle anderen bleiben, wie sie sind.",
+  "shExport": "Wählen Sie, um wessen Export es geht. Eine Datei enthält eine Person.",
+  "shEraseDo": "Angehakte löschen",
+  "shCustomer": "Diese Kundschaft",
+  "shLetters": "Nur ihre Post geht dorthin",
+  "shChild": "Ein Kind, um das sich eine der Personen kümmert",
+  "shMaybe": "Vielleicht jemand anderes",
+  "shNoName": "Ohne Namen",
+  "shMore": "Nicht alle sind aufgeführt. Die übrigen stehen auf der Datenschutzseite von Adminium.",
+  "shChoose": "Es ist nichts geschehen, weil nicht klar ist, wer gemeint ist. Sehen Sie noch einmal nach und wählen Sie, oder erledigen Sie es auf der Datenschutzseite von Adminium.",
+  "shLook": "Noch einmal nachsehen",
+  "shPage": "Datenschutzseite öffnen"
 }

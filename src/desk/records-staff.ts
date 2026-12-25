@@ -10,13 +10,16 @@
  *                    `surveys`), never a column of the app
  *   export, erase    Adminium's own privacy doors (`/privacy/…`), by the
  *                    customer's one sign-in address: the right is Adminium's
- *                    privacy right, which the server checks, never the desk's
+ *                    privacy right, which the server checks, never the desk's.
+ *                    Where several people share the address, they name whom
+ *                    they are about (`address-people.ts`)
  *   help centre      its tables as plain rows (the knowledge role's grants)
  *   saved replies    `macros` as plain rows: the server's row limits keep a
  *                    person to the shared ones and their own, and only the
  *                    desk's macros right writes a shared one
  */
 import { configBase } from "../help/config.ts";
+import { addressPeople } from "./address-people.ts";
 import { DeskError, LostReply, isDeskState, isPriority, type DeskState } from "./port.ts";
 import type {
   ArticleVisibility,
@@ -258,18 +261,27 @@ export function staffRecordsPort(config: StaffDeskConfig, fetchImpl: typeof fetc
         return { id: String(n["id"]), code: text(n["code"]) ?? "", createdAt: String(n["createdAt"]), author: text(n["author"]), text: text(n["text"]) ?? "" };
       });
     },
-    async prepareExport(id, withhold) {
+    async addressPeople(id) {
+      const customer = await one("customers", id);
+      const address = text(customer["email"]);
+      return address === null ? null : addressPeople(record(await send("POST", "/privacy/find", { address }))["data"], text(customer["name"]) ?? "");
+    },
+    async prepareExport(id, withhold, person) {
       const address = await addressOf(id);
-      const body = withhold.length === 0 ? { address } : { address, withhold: withhold.map((note) => ({ connectionId: config.connectionId, table: real("ticket_notes"), key: note })) };
+      const body = {
+        address,
+        ...(person === undefined ? {} : { people: [person] }),
+        ...(withhold.length === 0 ? {} : { withhold: withhold.map((note) => ({ connectionId: config.connectionId, table: real("ticket_notes"), key: note })) }),
+      };
       return exportOf(record(await send("POST", "/privacy/exports", body))["data"]);
     },
     async exportState(exportId) {
       return exportOf(record(await send("GET", `/privacy/exports/${encodeURIComponent(exportId)}`))["data"]);
     },
     exportUrl: (exportId) => `${API}/privacy/exports/${encodeURIComponent(exportId)}/download`,
-    async erasePreview(id) {
+    async erasePreview(id, people) {
       const address = await addressOf(id);
-      const d = record(record(await send("POST", "/privacy/erase/preview", { address }))["data"]);
+      const d = record(record(await send("POST", "/privacy/erase/preview", people === undefined ? { address } : { address, people }))["data"]);
       const deskPart = record(d["desk"]);
       const items = record(deskPart["items"]);
       const item = (k: EraseItem["key"], from = k): EraseItem[] => (num(items[from]) > 0 || k === "addresses" || k === "files" ? [{ key: k, count: num(items[from]) }] : []);
@@ -287,9 +299,9 @@ export function staffRecordsPort(config: StaffDeskConfig, fetchImpl: typeof fetc
         }),
       } satisfies ErasePreview;
     },
-    async erase(id) {
+    async erase(id, ticked) {
       const address = await addressOf(id);
-      await send("POST", "/privacy/erase", { address, confirm: address });
+      await send("POST", "/privacy/erase", ticked === undefined ? { address, confirm: address } : { address, ...ticked });
       return { at: new Date().toISOString() };
     },
 

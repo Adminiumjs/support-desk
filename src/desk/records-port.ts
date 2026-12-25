@@ -104,6 +104,32 @@ export interface ExportState {
   expiresAt: string | null;
 }
 
+/** One person a customer's address may mean, as Adminium lists them. */
+export interface AddressPerson {
+  id: string;
+  name: string | null;
+  /** `letters`: only their mail goes there. `child`: one of the others looks after them. `address`: what is kept with nobody's name. */
+  by: "own" | "letters" | "child" | "address";
+  /** It may be somebody else. */
+  maybe: boolean;
+  /** The lists they are on, each with its app. */
+  places: { app: string; label: string }[];
+  /** They are the customer this page is about. */
+  customer: boolean;
+}
+
+export interface AddressPeople {
+  people: AddressPerson[];
+  /** How many more there are than the list names. */
+  more: number;
+}
+
+/** Whom an erase is about, where the address is several people's: the ticked ones, and what was typed again. */
+export interface Ticked {
+  people: string[];
+  confirm: string;
+}
+
 /** One line of what an erase changes. */
 export interface EraseItem {
   key: "name" | "addresses" | "files" | "subjects" | "customerMessages" | "chatLines" | "cc" | "held" | "ratingComments" | "noteFiles" | "other";
@@ -210,14 +236,16 @@ export interface RecordsPort {
   noSurveys(id: string): Promise<boolean | null>;
   exportFacts(id: string): Promise<ExportFacts>;
   exportNotes(id: string): Promise<ExportNote[]>;
-  /** Asks for the export (a .zip the server writes); `withhold` names the notes left out. */
-  prepareExport(id: string, withhold: string[]): Promise<ExportState>;
+  /** Everybody the customer's address may mean; null where there is none, or from an Adminium that keeps no such list. */
+  addressPeople(id: string): Promise<AddressPeople | null>;
+  /** Asks for the export (a .zip the server writes); `withhold` names the notes left out, `person` whose it is where several share the address. */
+  prepareExport(id: string, withhold: string[], person?: string): Promise<ExportState>;
   exportState(exportId: string): Promise<ExportState>;
   /** Where the browser downloads a ready export from; null in the sample. */
   exportUrl(exportId: string): string | null;
-  erasePreview(id: string): Promise<ErasePreview>;
-  /** Erases them, confirmed by their main address typed again by the screen (the server's own check). */
-  erase(id: string): Promise<EraseResult>;
+  erasePreview(id: string, people?: string[]): Promise<ErasePreview>;
+  /** Erases them, confirmed by their main address typed again by the screen (the server's own check), or whoever is ticked. */
+  erase(id: string, ticked?: Ticked): Promise<EraseResult>;
 
   categories(): Promise<KbCategory[]>;
   reorderCategories(ids: string[]): Promise<void>;

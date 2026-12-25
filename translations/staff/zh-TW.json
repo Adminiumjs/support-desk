@@ -1093,5 +1093,18 @@
   "spamOnlyThis": "僅此工單。對方之後的信件照常進來。",
   "why_code_DESK_ASSIGN_RIGHT_THEIRS": "只有團隊負責人可以接手同事的工單，或把工單轉到其他團隊",
   "why_code_DESK_NO_UPDATE_REACH": "你可以檢視此工單，但無權變更",
-  "erNoteFiles": "其備註中的 {count} 個檔案"
+  "erNoteFiles": "其備註中的 {count} 個檔案",
+  "shTitle": "多人共用此地址",
+  "shErase": "勾選要抹除的人。其他人維持不變。",
+  "shExport": "選擇匯出誰的資料。一個檔案只包含一個人。",
+  "shEraseDo": "抹除已勾選的人",
+  "shCustomer": "此客戶",
+  "shLetters": "僅其郵件寄到此地址",
+  "shChild": "由其中一人照顧的孩子",
+  "shMaybe": "可能是其他人",
+  "shNoName": "沒有姓名",
+  "shMore": "此處未列出所有人。其餘的人在 Adminium 的隱私權頁面。",
+  "shChoose": "未執行任何動作，因為不清楚指的是誰。請重新查看並選擇，或在 Adminium 的隱私權頁面處理。",
+  "shLook": "重新查看",
+  "shPage": "開啟隱私權頁面"
 }

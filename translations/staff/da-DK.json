@@ -1093,5 +1093,18 @@
   "spamOnlyThis": "Kun denne sag. Afsenderens senere mails kommer ind som normalt.",
   "why_code_DESK_ASSIGN_RIGHT_THEIRS": "Kun en teamleder tager en kollegas sag eller flytter en sag til et andet team",
   "why_code_DESK_NO_UPDATE_REACH": "Du kan læse sagen, men ikke ændre den",
-  "erNoteFiles": "{count} fil på en note fra dem|{count} filer på noter fra dem"
+  "erNoteFiles": "{count} fil på en note fra dem|{count} filer på noter fra dem",
+  "shTitle": "Flere personer deler denne adresse",
+  "shErase": "Sæt flueben ved dem, der skal slettes. Alle andre bliver, som de er.",
+  "shExport": "Vælg, hvis eksport det er. En fil rummer én person.",
+  "shEraseDo": "Slet dem med flueben",
+  "shCustomer": "Denne kunde",
+  "shLetters": "Kun deres post går dertil",
+  "shChild": "Et barn, som en af dem tager sig af",
+  "shMaybe": "Måske en anden",
+  "shNoName": "Intet navn",
+  "shMore": "Ikke alle er på listen. Resten står på Adminiums side om privatliv.",
+  "shChoose": "Der er ikke sket noget, for det er ikke klart, hvem der menes. Se efter igen og vælg, eller gør det på Adminiums side om privatliv.",
+  "shLook": "Se efter igen",
+  "shPage": "Åbn siden om privatliv"
 }

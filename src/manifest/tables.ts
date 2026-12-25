@@ -177,8 +177,9 @@ const tickets: Table = {
     // Never empty, or the link would never end: a ticket made before its first mail has a link that has already ended.
     at("link_expires_at", "Personal link expires", { default: "now" }),
     bool("link_stopped", "Personal link stopped", false),
-    // How far the address is proven; only the desk moves it.
-    choice("address_state", "Address check", { unverified: "Not confirmed", pending: "Waiting to confirm", confirmed: "Confirmed" }, { default: "unverified", tones: { unverified: "warn", pending: "info", confirmed: "pos" } }),
+    // How far the address is proven; only the desk moves it. Not personal data, though its name suggests an address: an
+    // erase would try to empty it, and a choice that is never empty takes no blank.
+    choice("address_state", "Address check", { unverified: "Not confirmed", pending: "Waiting to confirm", confirmed: "Confirmed" }, { default: "unverified", rules: { personal: false }, tones: { unverified: "warn", pending: "info", confirmed: "pos" } }),
     // The reply token is a keyed hash over the ticket and this number: nothing usable is stored.
     int("epoch", "Reply token round", { default: 0 }),
     created("Opened"),

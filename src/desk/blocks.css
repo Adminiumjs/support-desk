@@ -137,6 +137,8 @@
 .bk-check { display: inline-flex; align-items: center; gap: 8px; min-height: var(--tap); align-self: flex-start; font-weight: 700; font-size: 12.5px; cursor: pointer; }
 .bk-check input { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); }
 @media (max-width: 767px) { .bk-check { min-height: 44px; } }
+.bk-person { flex: 1; min-inline-size: 0; align-self: stretch; font-weight: 500; }
+.bk-person input { flex-shrink: 0; }
 
 /* the help centre's article, as its preview: the help centre's own prose rules, at the desk's size */
 .bk-prose { display: flex; flex-direction: column; gap: 14px; }

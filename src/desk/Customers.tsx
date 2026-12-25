@@ -3,17 +3,19 @@
  * customer's profile, addresses, requests and chats; and, for a holder of
  * Adminium's privacy right, their export and their erase.
  *
- * An erase shows everything it changes before it is confirmed with the
- * customer's name typed again, and afterwards no title names them. Counts are
+ * Where several people share the customer's address, both ask first whom they
+ * are about. An erase shows everything it changes before it is confirmed with
+ * the name typed again, and afterwards no title names them. Counts are
  * the server's; the words, and their plural forms, are chosen here.
  */
-import { AtSign, CircleAlert, CircleCheck, Download, Eraser, FileArchive, Inbox, LoaderCircle, MessagesSquare, Paperclip, Replace, Star, User, X, Check, ArrowLeft, ArrowRight } from "lucide-react";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { AtSign, CircleAlert, CircleCheck, Download, Eraser, FileArchive, Inbox, LoaderCircle, MessagesSquare, Paperclip, Replace, Star, User, Users, X, Check, ArrowLeft, ArrowRight } from "lucide-react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 
+import { confirmWord, mustChoose, tickedAtFirst } from "./address-people.ts";
 import { Blocks, Callout, Card, Fact, Failed, Form, List, Mono, Pill, Reading, Row, Table, TextField, Tile, Two, type Action } from "./blocks.tsx";
 import { intlTag, useDeskI18n, type DeskI18n } from "./i18n.tsx";
 import { LostReply } from "./port.ts";
-import { ERASED_WORDS, type CustomerChat, type CustomerView, type EraseItem, type ErasePreview, type ExportFacts, type ExportNote, type ExportState } from "./records-port.ts";
+import { ERASED_WORDS, type AddressPeople, type AddressPerson, type CustomerChat, type CustomerView, type EraseItem, type ErasePreview, type ExportFacts, type ExportNote, type ExportState, type Ticked } from "./records-port.ts";
 import { getRecords, readMay, setHeading, useRecords } from "./records-store.ts";
 import { go, showToast, useDesk } from "./store.ts";
 import { readOf, useRead, type Read } from "./use-read.ts";
@@ -53,8 +55,8 @@ const toCustomer = (id: string, ...rest: string[]) => go({ screen: "section", se
 export function CustomersSection({ path }: { path: string[] }): ReactNode {
   const [id, part] = path;
   if (id === undefined) return <CustomerList />;
-  if (part === "export") return <ExportScreen id={id} />;
-  if (part === "erase") return <EraseScreen id={id} />;
+  if (part === "export") return <Afresh key={id} id={id} of={ExportScreen} />;
+  if (part === "erase") return <Afresh key={id} id={id} of={EraseScreen} />;
   return <CustomerProfile id={id} />;
 }
 
@@ -70,7 +72,62 @@ function NotThere({ read, again }: { read: Read<unknown>; again: () => void }): 
         </button>
       </div>
     );
+  if (read.state === "conflict") return <Shared again={again} />;
   return <Failed refused={read.state === "refused"} onRetry={again} />;
+}
+
+/** Adminium's own page for a person's data, on the same address as the desk. */
+const PRIVACY_PAGE = "/studio/privacy?tab=person";
+
+/** Adminium did nothing, as it no longer knows who is meant: several people share the address. */
+function Shared({ again }: { again: () => void }): ReactNode {
+  const { t } = useDeskI18n();
+  return (
+    <Blocks>
+      <Callout tone="warn" icon={Users} title={t("shTitle")} text={t("shChoose")} live actions={[{ label: t("shLook"), primary: true, onClick: again }, { label: t("shPage"), href: PRIVACY_PAGE, external: true }]} />
+    </Blocks>
+  );
+}
+
+/** Everybody at the address, to choose from: any number of them, or (`one`) a single one. */
+function PeopleList({ found, picked, onPick, one = false, hint, disabled = false }: { found: AddressPeople; picked: readonly string[]; onPick: (ids: string[]) => void; one?: boolean; hint: string; disabled?: boolean }): ReactNode {
+  const { t } = useDeskI18n();
+  const group = useId();
+  const nameOf = (p: AddressPerson): string => p.name ?? t("shNoName");
+  return (
+    <List title={t("shTitle")} hint={hint}>
+      {found.people.map((p) => (
+        <li key={p.id} className="bk-row">
+          <label className="bk-check bk-person">
+            <input
+              type={one ? "radio" : "checkbox"}
+              name={one ? group : undefined}
+              checked={picked.includes(p.id)}
+              disabled={disabled}
+              onChange={(e) => onPick(one ? [p.id] : e.target.checked ? [...picked, p.id] : picked.filter((id) => id !== p.id))}
+            />
+            <span className="bk-row-body">
+              <span className="bk-row-line">
+                <strong>
+                  <bdi>{nameOf(p)}</bdi>
+                </strong>
+                {p.customer && <Pill tone="info">{t("shCustomer")}</Pill>}
+                {p.by === "letters" && <Pill tone="neutral">{t("shLetters")}</Pill>}
+                {p.by === "child" && <Pill tone="neutral">{t("shChild")}</Pill>}
+                {p.maybe && <Pill tone="warn">{t("shMaybe")}</Pill>}
+              </span>
+              {p.places.length > 0 && (
+                <span className="bk-row-sub">
+                  <bdi>{p.places.map((at) => `${at.label} — ${at.app}`).join(", ")}</bdi>
+                </span>
+              )}
+            </span>
+          </label>
+        </li>
+      ))}
+      {found.more > 0 && <Row icon={Users} title={t("shMore")} actions={[{ label: t("shPage"), href: PRIVACY_PAGE, external: true }]} />}
+    </List>
+  );
 }
 
 // ── the list ────────────────────────────────────────────────────────────
@@ -230,6 +287,18 @@ function CustomerProfile({ id }: { id: string }): ReactNode {
   );
 }
 
+interface PrivacyScreen {
+  id: string;
+  /** Starts the page over: every read again, and nothing ticked or typed. */
+  onLookAgain: () => void;
+}
+
+/** A page about a person's data, started over once who shares their address has changed under it. */
+function Afresh({ id, of: Screen }: { id: string; of: (props: PrivacyScreen) => ReactNode }): ReactNode {
+  const [round, setRound] = useState(0);
+  return <Screen key={round} id={id} onLookAgain={() => setRound((n) => n + 1)} />;
+}
+
 // ── export ──────────────────────────────────────────────────────────────
 
 function useCustomerAndMay(id: string): { view: Read<CustomerView>; again: () => void; mayPrivacy: boolean | null } {
@@ -241,10 +310,13 @@ function useCustomerAndMay(id: string): { view: Read<CustomerView>; again: () =>
   return { view: read, again, mayPrivacy: may === null ? null : may.privacy };
 }
 
-function ExportScreen({ id }: { id: string }): ReactNode {
+function ExportScreen({ id, onLookAgain }: PrivacyScreen): ReactNode {
   const i18n = useDeskI18n();
   const { t } = i18n;
   const { view, again, mayPrivacy } = useCustomerAndMay(id);
+  const people = useRead<AddressPeople | null>(() => getRecords().addressPeople(id), [id]);
+  const [picked, setPicked] = useState<string | null>(null);
+  const [changed, setChanged] = useState(false);
   const facts = useRead<ExportFacts>(() => getRecords().exportFacts(id), [id]);
   const notes = useRead<ExportNote[]>(() => getRecords().exportNotes(id), [id]);
   const [withhold, setWithhold] = useState<string[]>([]);
@@ -278,17 +350,25 @@ function ExportScreen({ id }: { id: string }): ReactNode {
         <Callout tone="neutral" icon={Eraser} title={t("erasedTitle")} text={t("erasedText", { when: i18n.stamp(c.erasedAt) })} actions={[{ label: t("custBack"), onClick: toCustomers }]} />
       </Blocks>
     );
+  if (people.read.state !== "ready") return <NotThere read={people.read} again={people.again} />;
+  if (changed) return <Shared again={onLookAgain} />;
+  const found = people.read.data;
+  const chooses = mustChoose(found);
+  const person = chooses ? (picked ?? tickedAtFirst(found)[0] ?? null) : null;
+  // Of somebody else at the address, the desk's own counts and notes say nothing.
+  const theirs = !chooses || found.people.some((p) => p.id === person && p.customer);
   const main = c.addresses.find((e) => e.main) ?? null;
 
   const prepare = (): void => {
     setAsking(true);
     setLost(false);
     getRecords()
-      .prepareExport(id, withhold)
+      .prepareExport(id, theirs ? withhold : [], person ?? undefined)
       .then(
         (state) => setJob(state),
         (error: unknown) => {
           if (error instanceof LostReply) setLost(true);
+          else if (readOf(error).state === "conflict") setChanged(true);
           else showToast(t("exFailed"));
         },
       )
@@ -298,9 +378,23 @@ function ExportScreen({ id }: { id: string }): ReactNode {
 
   return (
     <Blocks>
+      {chooses && (
+        <PeopleList
+          one
+          found={found}
+          picked={person === null ? [] : [person]}
+          hint={t("shExport")}
+          disabled={asking}
+          onPick={([next]) => {
+            setPicked(next ?? null);
+            setJob(null);
+            setLost(false);
+          }}
+        />
+      )}
       <List title={t("exIncluded")} span="half">
         <Row icon={User} title={t("exProfile")} />
-        {f === null ? (
+        {!theirs ? null : f === null ? (
           <Row icon={LoaderCircle} title={t("loading")} />
         ) : (
           <>
@@ -336,7 +430,7 @@ function ExportScreen({ id }: { id: string }): ReactNode {
         )}
         {main !== null && !main.confirmed && <span className="bk-hint">{t("exUnconfirmed")}</span>}
       </Card>
-      {notes.read.state === "ready" && notes.read.data.length > 0 && (
+      {theirs && notes.read.state === "ready" && notes.read.data.length > 0 && (
         <List title={t("exNotes", {}, notes.read.data.length)} hint={t("exNotesHint")}>
           {notes.read.data.map((n) => (
             <NoteRow key={n.id} note={n} out={withhold.includes(n.id)} disabled={job !== null} onToggle={(out) => setWithhold((w) => (out ? [...w, n.id] : w.filter((one) => one !== n.id)))} />
@@ -348,9 +442,9 @@ function ExportScreen({ id }: { id: string }): ReactNode {
           tone={lost ? "danger" : "neutral"}
           icon={lost ? CircleAlert : FileArchive}
           title={lost ? t("exLost") : t("exReady")}
-          text={lost ? t("exLostText") : withhold.length > 0 ? t("exWithheld", {}, withhold.length) : t("exReadyText")}
+          text={lost ? t("exLostText") : theirs && withhold.length > 0 ? t("exWithheld", {}, withhold.length) : t("exReadyText")}
           live={lost}
-          actions={[{ label: asking ? t("exPreparing") : t("exPrepare"), primary: true, disabled: asking, onClick: prepare }]}
+          actions={[{ label: asking ? t("exPreparing") : t("exPrepare"), primary: true, disabled: asking || (chooses && person === null), onClick: prepare }]}
         />
       ) : job.status === "ready" ? (
         <Callout
@@ -428,24 +522,27 @@ function goesWord(item: EraseItem, t: DeskI18n["t"]): string {
   }
 }
 
-function EraseScreen({ id }: { id: string }): ReactNode {
+function EraseScreen({ id, onLookAgain }: PrivacyScreen): ReactNode {
   const i18n = useDeskI18n();
   const { t } = i18n;
   const { view, again, mayPrivacy } = useCustomerAndMay(id);
-  const preview = useRead<ErasePreview>(() => getRecords().erasePreview(id), [id]);
-  const [typed, setTyped] = useState("");
+  const people = useRead<AddressPeople | null>(() => getRecords().addressPeople(id), [id]);
+  const [ticked, setTicked] = useState<string[] | null>(null);
   const [erasing, setErasing] = useState(false);
   const [done, setDone] = useState<string | null>(null);
-  const [failed, setFailed] = useState<"lost" | "refused" | null>(null);
-  const field = useRef<HTMLInputElement>(null);
   const c = view.state === "ready" ? view.data : null;
-  const name = useMemo(() => c?.name ?? "", [c]);
+
+  const found = people.read.state === "ready" ? people.read.data : null;
+  const chooses = mustChoose(found);
+  const chosen = ticked ?? tickedAtFirst(found);
+  // Somebody else at the address was erased: the customer is still there.
+  const theirs = !chooses || found.people.some((p) => p.customer && chosen.includes(p.id));
 
   useEffect(() => {
-    if (done !== null) setHeading(t("erasedCustomer"), t("erDoneText", { when: i18n.stamp(done) }));
+    if (done !== null) setHeading(t(theirs ? "erasedCustomer" : "navCustomers"), t("erDoneText", { when: i18n.stamp(done) }));
     else if (c === null) setHeading(t("navCustomers"));
     else setHeading(t("eraseTitle", { name: c.name }), t("eraseSub"));
-  }, [c, done, t, i18n]);
+  }, [c, done, theirs, t, i18n]);
 
   if (mayPrivacy === false) return <Failed refused onRetry={again} />;
   if (done !== null)
@@ -461,6 +558,27 @@ function EraseScreen({ id }: { id: string }): ReactNode {
         <Callout tone="neutral" icon={Eraser} title={t("erasedTitle")} text={t("erasedText", { when: i18n.stamp(c.erasedAt) })} actions={[{ label: t("custBack"), onClick: toCustomers }]} />
       </Blocks>
     );
+  if (people.read.state !== "ready") return <NotThere read={people.read} again={people.again} />;
+  // Each choice is looked at anew: what was read, and typed, was about the last one.
+  const about = chooses ? { people: chosen, confirm: confirmWord(found, chosen, c.addresses.find((e) => e.main)?.address ?? c.name) } : null;
+
+  return (
+    <Blocks>
+      {chooses && <PeopleList found={found} picked={chosen} hint={t("shErase")} disabled={erasing} onPick={setTicked} />}
+      {about?.people.length !== 0 && <EraseOf key={chosen.join()} id={id} name={about?.confirm ?? c.name} about={about} erasing={erasing} setErasing={setErasing} onDone={setDone} onShared={onLookAgain} />}
+    </Blocks>
+  );
+}
+
+/** What an erase changes, and its confirmation. `about`: the ticked ones, where several people share the address. */
+function EraseOf({ id, name, about, erasing, setErasing, onDone, onShared }: { id: string; name: string; about: Ticked | null; erasing: boolean; setErasing: (on: boolean) => void; onDone: (at: string) => void; onShared: () => void }): ReactNode {
+  const { t } = useDeskI18n();
+  const preview = useRead<ErasePreview>(() => getRecords().erasePreview(id, about?.people), [id]);
+  const [typed, setTyped] = useState("");
+  const [failed, setFailed] = useState<"lost" | "refused" | "conflict" | null>(null);
+  const field = useRef<HTMLInputElement>(null);
+
+  if (failed === "conflict" || preview.read.state === "conflict") return <Shared again={onShared} />;
   if (preview.read.state !== "ready") return <NotThere read={preview.read} again={preview.again} />;
   const p = preview.read.data;
   const matches = same(typed, name);
@@ -473,19 +591,22 @@ function EraseScreen({ id }: { id: string }): ReactNode {
     setErasing(true);
     setFailed(null);
     getRecords()
-      .erase(id)
+      .erase(id, about ?? undefined)
       .then(
         (r) => {
-          setDone(r.at);
+          onDone(r.at);
           useDesk.setState({ said: t("erDone") });
         },
-        (error: unknown) => setFailed(readOf(error).state === "refused" ? "refused" : "lost"),
+        (error: unknown) => {
+          const { state } = readOf(error);
+          setFailed(state === "refused" || state === "conflict" ? state : "lost");
+        },
       )
       .finally(() => setErasing(false));
   };
 
   return (
-    <Blocks>
+    <>
       {p.openTickets.length > 0 && <Callout tone="warn" icon={CircleAlert} title={t("erOpenTitle", {}, p.openTickets.length)} text={t("erOpenText", { codes: p.openTickets.join(", ") }, p.openTickets.length)} />}
       <List title={t("erRemoved")} span="half">
         {p.goes.map((item) => (
@@ -509,11 +630,11 @@ function EraseScreen({ id }: { id: string }): ReactNode {
         onSubmit={erase}
         actions={[
           { label: t("cancel"), onClick: () => toCustomer(id) },
-          { label: erasing ? t("erErasing") : t("erDo"), danger: true, primary: true, disabled: !matches || erasing, onClick: erase },
+          { label: erasing ? t("erErasing") : about === null ? t("erDo") : t("shEraseDo"), danger: true, primary: true, disabled: !matches || erasing, onClick: erase },
         ]}
       >
         <TextField inputRef={field} label={t("erType", { name })} hint={t("erTypeHint")} value={typed} onChange={setTyped} />
       </Form>
-    </Blocks>
+    </>
   );
 }

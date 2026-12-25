@@ -134,6 +134,8 @@ export function sampleRecordsPort(options: RecordsSampleOptions = {}): RecordsPo
         privacy();
         return live(customerOf(r, id)).flatMap((t) => t.notes.map((n) => ({ ...n, code: t.code })));
       }),
+    // Nobody in the sample shares an address.
+    addressPeople: () => answer(() => null),
     prepareExport: (id) =>
       answer((r) => {
         privacy();

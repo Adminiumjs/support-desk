@@ -16,6 +16,7 @@ import { ERASED_WORDS, type ReplyInput } from "./records-port.ts";
 import { monthAfter, sampleRecordsPort } from "./records-sample.ts";
 import { staffRecordsPort } from "./records-staff.ts";
 import type { StaffDeskConfig } from "./staff-port.ts";
+import { readOf } from "./use-read.ts";
 
 const refusal = async (p: Promise<unknown>): Promise<string> => {
   try {
@@ -202,6 +203,31 @@ describe("the staff records port", () => {
       { key: "held", count: 1 },
       { key: "noteFiles", count: 2 },
     ]);
+  });
+
+  it("names whom an export and an erase are about where several people share the address", async () => {
+    const { calls, impl } = fake((url) => (url.includes("/data/") ? { status: 200, body: { data: [{ id: "7", email: "bram@example.org" }] } } : { status: 200, body: { data: { id: "e1", status: "queued" } } }));
+    const port = staffRecordsPort(config, impl);
+    await port.erasePreview("7", ["a", "b"]);
+    await port.prepareExport("7", ["31"], "a");
+    await port.erase("7", { people: ["a"], confirm: "Bram Visser" });
+    const sent = (path: string) => JSON.parse(String(calls.find((c) => c.url.endsWith(path))!.init.body)) as unknown;
+    expect(sent("/privacy/erase/preview")).toEqual({ address: "bram@example.org", people: ["a", "b"] });
+    expect(sent("/privacy/exports")).toEqual({ address: "bram@example.org", people: ["a"], withhold: [{ connectionId: "main", table: "ticket_notes", key: "31" }] });
+    expect(sent("/privacy/erase")).toEqual({ address: "bram@example.org", people: ["a"], confirm: "Bram Visser" });
+  });
+
+  it("asks an Adminium with no list of people by the address alone, and nobody of a customer with none", async () => {
+    const old = fake((url) => (url.includes("/data/") ? { status: 200, body: { data: [{ id: "7", name: "Bram Visser", email: "bram@example.org" }] } } : { status: 200, body: { data: { address: "bram@example.org", found: true, sources: [] } } }));
+    expect(await staffRecordsPort(config, old.impl).addressPeople("7")).toBeNull();
+    const none = fake(() => ({ status: 200, body: { data: [{ id: "7", name: "Bram Visser", email: null }] } }));
+    expect(await staffRecordsPort(config, none.impl).addressPeople("7")).toBeNull();
+    expect(none.calls).toHaveLength(1);
+  });
+
+  it("tells a conflict from a lost answer", async () => {
+    const { impl } = fake((url) => (url.includes("/data/") ? { status: 200, body: { data: [{ id: "7", email: "bram@example.org" }] } } : { status: 409, body: { error: { code: "CONFLICT", details: { reason: "choose-people" } } } }));
+    expect(await staffRecordsPort(config, impl).erasePreview("7").catch(readOf)).toEqual({ state: "conflict", code: "choose-people" });
   });
 
   it("refuses to erase a customer with no address", async () => {

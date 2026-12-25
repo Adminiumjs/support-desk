@@ -4021,6 +4021,7 @@
             },
             "default": "unverified",
             "rules": {
+              "personal": false,
               "enumLabels": {
                 "labels": {
                   "unverified": {

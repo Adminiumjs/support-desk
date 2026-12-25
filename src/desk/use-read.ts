@@ -1,18 +1,20 @@
 /**
  * One read for a records screen: loading, then the answer, a lost reply
- * (try again) or a refusal (this person may not), never a guess. A newer
+ * (try again), a refusal (this person may not) or a conflict (things are not
+ * as the screen says), never a guess. A newer
  * read wins over an older one still on its way.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { DeskError } from "./port.ts";
 
-export type Read<T> = { state: "loading" } | { state: "ready"; data: T } | { state: "lost" } | { state: "refused"; code: string } | { state: "missing" };
+export type Read<T> = { state: "loading" } | { state: "ready"; data: T } | { state: "lost" } | { state: "refused"; code: string } | { state: "missing" } | { state: "conflict"; code: string };
 
 export function readOf(error: unknown): Exclude<Read<never>, { state: "loading" | "ready" }> {
   if (error instanceof DeskError) {
     if (error.status === 404) return { state: "missing" };
     if (error.status === 403) return { state: "refused", code: error.code };
+    if (error.status === 409) return { state: "conflict", code: error.code };
   }
   return { state: "lost" };
 }
