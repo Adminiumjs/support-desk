@@ -41,9 +41,11 @@ export function addressPeople(found: unknown, customer: string): AddressPeople |
 /** Whether somebody has to say who is meant: more than one person, or one who only may be. */
 export const mustChoose = (found: AddressPeople | null): found is AddressPeople => found !== null && (found.people.length > 1 || found.people.some((p) => p.maybe));
 
-/** Ticked to begin with: the only one whose address it may be. Among several, nobody. */
+/** Ticked to begin with: the only one whose address it may be. Among several, nobody; and never what carries no name, beside somebody named. */
 export function tickedAtFirst(found: AddressPeople | null): string[] {
-  const own = (found?.people ?? []).filter((p) => p.by !== "child");
+  const people = found?.people ?? [];
+  const named = people.filter((p) => p.by !== "child" && p.by !== "address");
+  const own = named.length > 0 || people.length > 1 ? named : people;
   return own.length === 1 && !own[0]!.maybe ? [own[0]!.id] : [];
 }
 

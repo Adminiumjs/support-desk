@@ -27,6 +27,13 @@ describe("who a customer's address may mean", () => {
     expect([mustChoose(found), tickedAtFirst(found), found.people[1]!.customer]).toEqual([true, ["a"], false]);
   });
 
+  it("is one person beside rows with nobody's name: the person is ticked, the rows are not", () => {
+    const found = of(person("a", "Bram Visser"), person("d", null, { by: "address" }));
+    expect([mustChoose(found), tickedAtFirst(found), found.people[1]!.customer]).toEqual([true, ["a"], false]);
+    expect(tickedAtFirst(of(person("d", null, { by: "address" }), person("k", "Mia Visser", { by: "child" })))).toEqual([]);
+    expect(tickedAtFirst(of(person("d", null, { by: "address" })))).toEqual(["d"]);
+  });
+
   it("is confirmed by the name of a single one ticked, else by the address", () => {
     const found = of(person("a", "Bram Visser"), person("b", "Lena Visser"), person("d", null, { by: "address" }));
     expect(confirmWord(found, ["b"], "bram@example.org")).toBe("Lena Visser");
