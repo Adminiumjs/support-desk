@@ -22,9 +22,8 @@
 #                  manifest validator and the desk core. Each check fails
 #                  when its copy no longer matches its source.
 #
-# The engine is checked out at the desk's floor, `v<minAdminiumVersion>`, the
-# first release that reads the desk word. Raise `ADMINIUM_REF` together with
-# `MIN_ADMINIUM` in `src/manifest/build.ts`.
+# The engine is checked out at the desk's floor, `v<minAdminiumVersion>`.
+# Raise `ADMINIUM_REF` together with `MIN_ADMINIUM` in `src/manifest/build.ts`.
 #
 # The product checkouts are moved out of the workspace before the suite
 # runs: vitest collects every `*.test.ts` under the repo root, and the
@@ -39,7 +38,7 @@ on:
   workflow_dispatch:
 
 env:
-  ADMINIUM_REF: v0.4.5
+  ADMINIUM_REF: v0.4.17
 
 jobs:
   contract:

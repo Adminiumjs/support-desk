@@ -5,7 +5,7 @@
  * On each engine: a desk with one of those tickets is updated in place; the
  * ticket keeps the code its customer was given and still takes their reply,
  * and the next ticket has the neutral prefix and the next number. A customer
- * can be erased there, too, by an Adminium that can.
+ * can be erased there, too.
  */
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -113,9 +113,7 @@ describe.skipIf(why !== null)(`a desk from 0.2.0${why === null ? "" : ` — skip
         const port = staffDeskPort(config!, fetchAdmin, () => Promise.resolve(config));
         for (const code of [old.code, next.code]) expect((await port.ticket(code)).ticket.code).toBe(code);
 
-        // An Adminium from before the list of people stops an erase at a ticket's words.
         const address = "jo.park@example.net";
-        if (ok(await stand.staff.post<{ data: { people?: unknown[] } }>("/api/v1/privacy/find", { address })).data.people === undefined) return;
         ok(await stand.staff.post("/api/v1/privacy/erase", { address, confirm: address }));
         const kept = (await stand.rows("tickets")).find((t: Row) => t["code"] === next.code)!;
         expect([kept["email"], kept["name"], kept["address_state"]]).toEqual([null, null, "confirmed"]);

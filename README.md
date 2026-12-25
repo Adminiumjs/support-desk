@@ -15,7 +15,7 @@ sensors), with its tickets, articles, teams and working hours.
 
 ## What it needs
 
-- Adminium **0.4.5** or later, on SQLite, Postgres or MySQL.
+- Adminium **0.4.17** or later, on SQLite, Postgres or MySQL.
 - A mailbox connected in Adminium, so customers' e-mails become tickets and replies go out.
 - Nothing else. Three add-ons are offered at install, and the desk works with none of them:
 

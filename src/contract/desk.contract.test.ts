@@ -655,27 +655,22 @@ describe.skipIf(why !== null)(`Hearth's desk${why === null ? "" : ` — skipped:
         const id = String((await stand.rows("customers")).find((c) => c["email"] === address)!["id"]);
         const refusal = (p: Promise<unknown>) => p.then(() => null, (e: unknown) => [(e as { status?: number }).status, (e as { code?: string }).code]);
 
-        const found = await records.addressPeople(id);
-        // From before the list, Adminium is asked by the address alone, as it always was.
-        if (found !== null) {
-          expect(found.people.map((p) => [p.name, p.customer]).sort()).toEqual([["Ruth Keller", true], ["Tom Keller", false]]);
-          expect([mustChoose(found), tickedAtFirst(found)]).toEqual([true, []]);
-          for (const ask of [() => records.erasePreview(id), () => records.prepareExport(id, []), () => records.erase(id)]) expect(await refusal(ask())).toEqual([409, "choose-people"]);
-          const [tom] = found.people.filter((p) => p.name === "Tom Keller").map((p) => p.id);
-          const [her] = found.people.filter((p) => p.customer).map((p) => p.id);
-          expect((await records.prepareExport(id, [], her)).status).toBe("queued");
-          expect((await records.erasePreview(id, [her!])).tickets).toBeGreaterThan((await records.erasePreview(id, [tom!])).tickets);
-          // Confirmed by the name of the one ticked, and never by the address they share.
-          expect(await refusal(records.erase(id, { people: [tom!], confirm: address }))).toEqual([409, "confirm-mismatch"]);
-          await records.erase(id, { people: [tom!], confirm: confirmWord(found, [tom!], address) });
-          expect(await toms()).toBeUndefined();
-          expect(await ruth()).toMatchObject({ name: "Ruth Keller", email: address });
-          expect(mustChoose(await records.addressPeople(id))).toBe(false);
-        }
+        const found = (await records.addressPeople(id))!;
+        expect(found.people.map((p) => [p.name, p.customer]).sort()).toEqual([["Ruth Keller", true], ["Tom Keller", false]]);
+        expect([mustChoose(found), tickedAtFirst(found)]).toEqual([true, []]);
+        for (const ask of [() => records.erasePreview(id), () => records.prepareExport(id, []), () => records.erase(id)]) expect(await refusal(ask())).toEqual([409, "choose-people"]);
+        const [tom] = found.people.filter((p) => p.name === "Tom Keller").map((p) => p.id);
+        const [her] = found.people.filter((p) => p.customer).map((p) => p.id);
+        expect((await records.prepareExport(id, [], her)).status).toBe("queued");
+        expect((await records.erasePreview(id, [her!])).tickets).toBeGreaterThan((await records.erasePreview(id, [tom!])).tickets);
+        // Confirmed by the name of the one ticked, and never by the address they share.
+        expect(await refusal(records.erase(id, { people: [tom!], confirm: address }))).toEqual([409, "confirm-mismatch"]);
+        await records.erase(id, { people: [tom!], confirm: confirmWord(found, [tom!], address) });
+        expect(await toms()).toBeUndefined();
+        expect(await ruth()).toMatchObject({ name: "Ruth Keller", email: address });
+        expect(mustChoose(await records.addressPeople(id))).toBe(false);
         expect((await records.prepareExport(id, [])).status).toBe("queued");
         expect((await records.erasePreview(id)).goes).toContainEqual({ key: "name", count: 1 });
-        // An Adminium from before the list stops at a ticket's words, and answers that nothing is sure.
-        if (found === null) return;
         await records.erase(id);
         expect((await ruth())["name"]).not.toBe("Ruth Keller");
         expect((await ruth())["erased_at"]).not.toBeNull();

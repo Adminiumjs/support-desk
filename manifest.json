@@ -18,7 +18,7 @@
     "crm"
   ],
   "compatibility": {
-    "minAdminiumVersion": "0.4.5",
+    "minAdminiumVersion": "0.4.17",
     "updatesFrom": ">=0.2.0",
     "engines": [
       "sqlite",
