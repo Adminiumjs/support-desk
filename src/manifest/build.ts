@@ -23,7 +23,7 @@ import { TABLES } from "./tables.ts";
  * mock-up whose tables had another shape and no prefix, and it was never
  * released, so nothing updates from it.
  */
-export const VERSION = "0.2.1";
+export const VERSION = "0.2.2";
 
 /** The first Adminium that says which people an address may mean, so an export and an erase name whom they are about. */
 export const MIN_ADMINIUM = "0.4.17";
