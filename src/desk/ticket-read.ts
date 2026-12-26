@@ -5,7 +5,7 @@
  * is offered).
  */
 import * as desk from "../desk-core/index.ts";
-import type { ClockName, ClockRead, DeskRight, DeskState, Me, TicketFile, TicketView } from "./port.ts";
+import type { ClockName, ClockRead, DeskRight, DeskState, Me, TicketFile, TicketMessage, TicketView } from "./port.ts";
 
 /** One round of a clock, its instants as ISO text. */
 export interface ClockRow {
@@ -44,6 +44,21 @@ export function readClocks(rows: readonly ClockRow[], calendar: desk.WorkingCale
 /** Whether the ticket waits for its customer's address: a guest's request, or a chat's ticket nobody has asked to confirm. */
 export const waitsForAddress = (t: { addressState: string | null; source: string | null }): boolean =>
   t.addressState === "pending" || (t.source === "chat" && t.addressState === "unverified");
+
+/** How Adminium begins the words of a mail it held because the request is a sample's: fixed, in no language but this. */
+const HELD_SAMPLE = "Sample data (never sent): ";
+
+/**
+ * A mail the desk writes by itself: its words, and why it did not go (null
+ * when it went). `sample`: about a sample request. `stopped`: the address is
+ * on the stop list. `failed`: there was no mail service, or no address to
+ * send to; the message keeps no more than that.
+ */
+export function autoMail(m: Pick<TicketMessage, "body" | "delivery">): { unsent: "sample" | "stopped" | "failed" | null; words: string } {
+  if (m.delivery === "failed") return { unsent: "failed", words: m.body };
+  if (m.delivery !== "suppressed") return { unsent: null, words: m.body };
+  return m.body.startsWith(HELD_SAMPLE) ? { unsent: "sample", words: m.body.slice(HELD_SAMPLE.length) } : { unsent: "stopped", words: m.body };
+}
 
 /** The name a ticket shows: its own, the erased word once its customer was erased, or "no name given". */
 export const ticketName = (name: string | null, erased: boolean, t: (key: "erasedCustomer" | "noName") => string): string =>

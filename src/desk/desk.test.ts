@@ -17,7 +17,7 @@ import { askFor, type Line } from "./port.ts";
 import { sampleDeskPort } from "./sample-port.ts";
 import { lineOf } from "./staff-port.ts";
 import { initialsOf, tintOf, TINTS } from "./tiles.ts";
-import { isPicture, replyBlock, ticketActions, ticketName } from "./ticket-read.ts";
+import { autoMail, isPicture, replyBlock, ticketActions, ticketName } from "./ticket-read.ts";
 import { assignRefusal, chipOf, refusedWhy } from "./words.ts";
 
 describe("the sample desk", () => {
@@ -377,6 +377,24 @@ describe("the desk's words", () => {
       expect(refusedWhy(code, "refused", t)).toBe(t(`why_code_${code}` as DeskKey));
     expect(refusedWhy(null, "not_run", t)).toBe(t("why_code_not_run"));
     expect(refusedWhy("SOMETHING_NEW", "refused", t)).toBe(t("why_code_other"));
+  });
+});
+
+describe("a mail the desk writes by itself", () => {
+  it("says it went, or why it did not, and shows the words without the server's note", () => {
+    const words = "We got your request.";
+    for (const delivery of ["queued", "sent", "accepted"] as const) expect(autoMail({ body: words, delivery })).toEqual({ unsent: null, words });
+    expect(autoMail({ body: `Sample data (never sent): ${words}`, delivery: "suppressed" })).toEqual({ unsent: "sample", words });
+    expect(autoMail({ body: words, delivery: "suppressed" })).toEqual({ unsent: "stopped", words });
+    expect(autoMail({ body: words, delivery: "failed" })).toEqual({ unsent: "failed", words });
+  });
+
+  it("has a line for each reason in every language", () => {
+    for (const tag of LOCALE_TAGS) {
+      const t = makeT(tag);
+      const lines = [t("autoSent"), t("autoNotSent"), t("autoSample"), t("mSuppressedHelp"), t("autoNoMail")];
+      expect(new Set(lines).size, tag).toBe(5);
+    }
   });
 });
 

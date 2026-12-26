@@ -422,6 +422,7 @@ html[lang^="ar"] body { font-family: system-ui, "Segoe UI", Tahoma, sans-serif; 
 .tk-sys-icon { padding-top: 2px; }
 .tk-sys-text { flex: 1; text-wrap: pretty; }
 .tk-sys-sub { display: block; opacity: 0.9; }
+.tk-sys-why { display: block; color: var(--fg-muted); }
 .tk-when { font-family: var(--mono); font-weight: 500; font-size: 11px; color: var(--fg-subtle); white-space: nowrap; }
 .tk-item { display: flex; gap: 10px; }
 .tk-split-tick { width: 44px; min-height: 44px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }

@@ -23,6 +23,7 @@ import {
   MailCheck,
   MailOpen,
   MailQuestion,
+  MailX,
   Merge,
   MessageSquareText,
   MessagesSquare,
@@ -61,7 +62,7 @@ import { getRecords } from "./records-store.ts";
 import { getPort, go, showToast, useDesk } from "./store.ts";
 import { initialsOf } from "./tiles.ts";
 import { TicketDialogs } from "./TicketDialogs.tsx";
-import { isErased, isPicture, replyBlock, ticketActions, ticketName, type TicketAction } from "./ticket-read.ts";
+import { autoMail, isErased, isPicture, replyBlock, ticketActions, ticketName, type TicketAction } from "./ticket-read.ts";
 import {
   addNote,
   askToConfirm,
@@ -572,8 +573,11 @@ function Banners({ view }: { view: TicketView }): ReactNode {
   );
 }
 
+/** Why a mail the desk writes by itself did not go. */
+const WHY_UNSENT = { sample: "autoSample", stopped: "mSuppressedHelp", failed: "autoNoMail" } as const;
+
 type Item =
-  | { kind: "sys"; key: string; at: string; icon: ReactNode; text: string; sub?: string }
+  | { kind: "sys"; key: string; at: string; icon: ReactNode; text: string; why?: string; sub?: string }
   | { kind: "msg"; key: string; at: string; m: TicketMessage }
   | { kind: "note"; key: string; at: string; authorId: string | null; body: string };
 
@@ -645,8 +649,11 @@ function Timeline({ view }: { view: TicketView }): ReactNode {
   const items = useMemo(() => {
     const out: Item[] = [];
     for (const m of view.messages) {
-      if (m.side === "system") out.push({ kind: "sys", key: `m-${m.id}`, at: m.createdAt, icon: <MailCheck size={13} aria-hidden />, text: t("autoSent"), sub: m.body });
-      else out.push({ kind: "msg", key: `m-${m.id}`, at: m.createdAt, m });
+      if (m.side === "system") {
+        const { unsent, words } = autoMail(m);
+        const icon = unsent === null ? <MailCheck size={13} aria-hidden /> : <MailX size={13} aria-hidden />;
+        out.push({ kind: "sys", key: `m-${m.id}`, at: m.createdAt, icon, text: unsent === null ? t("autoSent") : t("autoNotSent"), ...(unsent === null ? {} : { why: t(WHY_UNSENT[unsent]) }), sub: words });
+      } else out.push({ kind: "msg", key: `m-${m.id}`, at: m.createdAt, m });
     }
     for (const n of view.notes) out.push({ kind: "note", key: `n-${n.id}`, at: n.createdAt, authorId: n.authorId, body: n.body });
     // A ticket a chat made has no messages of its own: its chat's lines are its conversation, read-only.
@@ -677,7 +684,12 @@ function Timeline({ view }: { view: TicketView }): ReactNode {
               <span className="tk-sys-icon">{it.icon}</span>
               <span className="tk-sys-text" dir="auto">
                 {it.text}
-                {it.sub !== undefined && <span className="tk-sys-sub">{it.sub}</span>}
+                {it.why !== undefined && <span className="tk-sys-why">{it.why}</span>}
+                {it.sub !== undefined && (
+                  <span className="tk-sys-sub">
+                    <bdi>{it.sub}</bdi>
+                  </span>
+                )}
               </span>
               <span className="tk-when">{whenOf(i18n, it.at)}</span>
             </div>
