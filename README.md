@@ -29,8 +29,9 @@ sensors), with its tickets, articles, teams and working hours.
 
 - **For the team** (inside Adminium): the queue with saved views, a ticket with its thread, notes
   and files, saved replies, customers, held mail (an e-mail whose sender could not be proven), merging
-  tickets, reports by team, and the desk's setup: inboxes, teams, topics, products, routing, reply
-  targets, working hours and closed days, the help centre's articles and the status page.
+  tickets, reports by team, and the desk's setup: inboxes, who is on which team, routing, reply
+  targets, working hours and closed days, the help centre's articles and the status page. Products and
+  the desk's settings also have a page in the app's section in Adminium.
 - **For customers** (the help centre, its own pages): search and read the articles, open a request,
   follow their requests and reply, the service status, and the legal pages. A business can give the
   help centre its own look with a skin.
@@ -48,10 +49,33 @@ sensors), with its tickets, articles, teams and working hours.
 | **Desk admin** | Also: inboxes, routing, reply targets, hours, the status page and the desk's settings; every ticket; a person's data export and erasure. |
 | **Service intake** | For an API key only: opens requests through the trusted door. |
 
+## Points to check
+
+Where the law or the tax office may ask something of your desk, the app says what it does, why that
+can matter and what we chose. Adminium lists these points beside your legal texts, in eight
+languages, each until you mark it as checked. Nothing is blocked while one is open. They are product
+research, not legal advice: requests about personal data, mail that waits, complaints, how long
+tickets are kept, ratings of your team, automatic answers and more
+([`src/legal/points-to-check.json`](src/legal/points-to-check.json)).
+
+Two of them are worth reading before you switch something on:
+
+- **"Did we help?"** goes to every customer with a confirmed address, also to one who said no to
+  surveys: the desk can't leave one person out yet. It is off until you switch it on.
+- **The month for a request about personal data** starts, for somebody who isn't signed in, when they
+  confirm their address. The law counts from the day the request reached you, so count from that day.
+
 ## Install
 
 Install it from **Apps** in your Adminium. The
 sample data can be shown at install and removed later, leaving only the starting rows.
+
+## Updating to the next version
+
+Update Adminium to 0.4.34 or later first: an older one refuses this version. There is nothing else to
+do before, and no ticket, setting or text of yours changes. Afterwards the points to check stand
+beside your legal texts. Beside the request form, the line on the sender's name and address no longer says
+that they are used *only* to answer, so look whether your privacy page names every use.
 
 ## Develop
 
