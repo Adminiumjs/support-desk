@@ -9,6 +9,7 @@
  * it and the modules disagree (`npm run manifest` re-writes it).
  */
 import SKIN_CONTRACT from "../../public/skin-contract.json";
+import { POINTS_TO_CHECK } from "../legal/points-to-check.ts";
 import { SAMPLE_PEOPLE } from "../sample/hearth.ts";
 import { ADD_ONS } from "./add-ons.ts";
 import { untranslated } from "./labels.ts";
@@ -124,6 +125,7 @@ export function buildManifest(): Record<string, unknown> {
     publicAccess: PUBLIC_ACCESS,
     people: PEOPLE,
     legal: LEGAL,
+    points: POINTS_TO_CHECK,
     sampleData: { file: "seeds/helpdesk.sample.json", people: SAMPLE_PEOPLE },
   };
 }

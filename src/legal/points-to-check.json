@@ -1,0 +1,1069 @@
+{
+  "repository": "https://github.com/Adminiumjs/support-desk",
+  "list": [
+    {
+      "key": "privacy-requests",
+      "rev": 1,
+      "ask": "lawyer",
+      "countries": [
+        "EU",
+        "GB",
+        "US"
+      ],
+      "where": [
+        "setting:topics.kind",
+        "words:customer:dpLine"
+      ],
+      "title": {
+        "en-US": "Requests about personal data",
+        "de-DE": "Anfragen zu persönlichen Daten",
+        "fr-FR": "Les demandes sur les données personnelles",
+        "da-DK": "Henvendelser om personlige oplysninger",
+        "cs-CZ": "Žádosti o osobní údaje",
+        "ar-EG": "طلبات تخص البيانات الشخصية",
+        "zh-CN": "关于个人数据的请求",
+        "zh-TW": "關於個人資料的請求"
+      },
+      "does": {
+        "en-US": "When somebody picks your data-protection topic in the form, the ticket gets a date one calendar month on. For who isn't signed in, the month starts when they confirm their address. A request that comes by e-mail gets no such date.",
+        "de-DE": "Wählt jemand im Formular Ihr Thema zum Datenschutz, bekommt das Ticket ein Datum einen Kalendermonat später. Wer nicht angemeldet ist, bei dem beginnt der Monat erst mit der bestätigten Adresse. Eine Anfrage, die per E-Mail kommt, bekommt kein solches Datum.",
+        "fr-FR": "Quand quelqu’un choisit dans le formulaire votre sujet sur la protection des données, le ticket reçoit une date, un mois civil plus tard. Pour qui n’est pas connecté, le mois commence quand l’adresse est confirmée. Une demande arrivée par e-mail ne reçoit pas cette date.",
+        "da-DK": "Når nogen vælger dit emne om databeskyttelse i formularen, får sagen en dato en kalendermåned frem. For den, der ikke er logget ind, begynder måneden, når adressen er bekræftet. En henvendelse, der kommer på mail, får ingen sådan dato.",
+        "cs-CZ": "Když si někdo ve formuláři vybere vaše téma ochrany údajů, tiket dostane datum o kalendářní měsíc později. Kdo není přihlášený, tomu měsíc začne, až potvrdí svou adresu. Žádost, která přijde e-mailem, takové datum nedostane.",
+        "ar-EG": "عندما يختار أحد في النموذج موضوع حماية البيانات، تحصل التذكرة على موعد بعد شهر تقويمي. ولمن لم يسجل الدخول يبدأ الشهر عند تأكيد عنوانه. أما الطلب الذي يصل بالبريد الإلكتروني فلا يحصل على هذا الموعد.",
+        "zh-CN": "有人在表单中选择您的数据保护主题时，工单会得到一个日历月之后的日期。未登录的人确认邮箱地址后才开始计时。通过电子邮件收到的请求没有这样的日期。",
+        "zh-TW": "有人在表單中選擇您的資料保護主題時，工單會得到一個日曆月之後的日期。未登入的人確認電子郵件地址後才開始計時。透過電子郵件收到的請求沒有這樣的日期。"
+      },
+      "why": {
+        "en-US": "In the EU and the United Kingdom you answer within a month of the day the request reaches you, whatever way it came. Larger businesses in California confirm it within ten working days and answer within 45 days.",
+        "de-DE": "In der EU und im Vereinigten Königreich antworten Sie innerhalb eines Monats ab dem Tag, an dem die Anfrage bei Ihnen ankommt, egal auf welchem Weg. Größere Unternehmen in Kalifornien bestätigen sie innerhalb von zehn Arbeitstagen und antworten innerhalb von 45 Tagen.",
+        "fr-FR": "Dans l’UE et au Royaume-Uni, vous répondez dans le mois qui suit l’arrivée de la demande, par quelque voie qu’elle arrive. En Californie, les entreprises plus grandes la confirment sous dix jours ouvrés et répondent sous 45 jours.",
+        "da-DK": "I EU og Storbritannien svarer du inden en måned fra den dag, henvendelsen når dig, uanset hvordan den kom. Større virksomheder i Californien bekræfter den inden ti arbejdsdage og svarer inden 45 dage.",
+        "cs-CZ": "V EU a ve Spojeném království odpovíte do měsíce ode dne, kdy k vám žádost dorazí, ať přišla jakkoli. Větší firmy v Kalifornii ji potvrdí do deseti pracovních dnů a odpoví do 45 dnů.",
+        "ar-EG": "في الاتحاد الأوروبي والمملكة المتحدة تردّ خلال شهر من يوم وصول الطلب إليك، أيًا كانت الطريقة. وفي كاليفورنيا تؤكد الشركات الأكبر استلامه خلال عشرة أيام عمل وتردّ خلال 45 يومًا.",
+        "zh-CN": "在欧盟和英国，无论请求以何种方式到达，您都要在收到之日起一个月内答复。在加利福尼亚州，较大的企业须在十个工作日内确认收到，并在 45 天内答复。",
+        "zh-TW": "在歐盟和英國，無論請求以何種方式到達，您都要在收到之日起一個月內答覆。在加州，較大的企業須在十個工作日內確認收到，並在 45 天內答覆。"
+      },
+      "choice": {
+        "en-US": "We ask for the address first, so nobody gets somebody else's data. Count from the day the request came in, not from the date on the ticket, and look through your e-mails for such requests. Export and Erase are on the customer's page.",
+        "de-DE": "Wir lassen zuerst die Adresse bestätigen, damit niemand fremde Daten bekommt. Zählen Sie ab dem Tag des Eingangs, nicht ab dem Datum am Ticket, und achten Sie in Ihren E-Mails auf solche Anfragen. Exportieren und Löschen finden Sie auf der Seite des Kunden.",
+        "fr-FR": "Nous faisons d’abord confirmer l’adresse, pour que personne ne reçoive les données d’autrui. Comptez à partir du jour d’arrivée, pas de la date du ticket, et repérez ces demandes dans vos e-mails. L’export et l’effacement se trouvent sur la page du client.",
+        "da-DK": "Vi beder først om bekræftelse af adressen, så ingen får en andens oplysninger. Tæl fra den dag, henvendelsen kom ind, ikke fra datoen på sagen, og hold øje med sådanne henvendelser i dine mails. Eksport og sletning findes på kundens side.",
+        "cs-CZ": "Nejdřív necháme potvrdit adresu, aby nikdo nedostal cizí údaje. Počítejte ode dne, kdy žádost přišla, ne od data na tiketu, a hledejte takové žádosti i v e-mailech. Export a výmaz jsou na stránce zákazníka.",
+        "ar-EG": "نطلب تأكيد العنوان أولًا كي لا يحصل أحد على بيانات غيره. احسب من يوم وصول الطلب لا من تاريخ التذكرة، وابحث في بريدك عن مثل هذه الطلبات. التصدير والمحو في صفحة العميل.",
+        "zh-CN": "我们先要求确认邮箱地址，以免有人拿到他人的数据。请从收到请求的当天算起，而不是按工单上的日期，并留意邮件中的此类请求。导出和删除功能在客户页面上。",
+        "zh-TW": "我們先要求確認電子郵件地址，以免有人拿到他人的資料。請從收到請求的當天算起，而不是按工單上的日期，並留意郵件中的此類請求。匯出和刪除功能在客戶頁面上。"
+      }
+    },
+    {
+      "key": "messages-waiting",
+      "rev": 1,
+      "ask": "lawyer",
+      "where": [
+        "setting:desk_settings.unconfirmed_days",
+        "setting:held_mail.reason"
+      ],
+      "title": {
+        "en-US": "Messages that wait",
+        "de-DE": "Nachrichten, die warten",
+        "fr-FR": "Les messages en attente",
+        "da-DK": "Beskeder, der venter",
+        "cs-CZ": "Zprávy, které čekají",
+        "ar-EG": "رسائل تنتظر",
+        "zh-CN": "等待处理的消息",
+        "zh-TW": "等待處理的訊息"
+      },
+      "does": {
+        "en-US": "A request from the form waits until the sender confirms their address, and closes by itself after the days you set, 14 at the start. E-mail is held when nobody can tell who really sent it, or when the sender was marked as spam. The sender isn't told that it is held.",
+        "de-DE": "Eine Anfrage aus dem Formular wartet, bis die Adresse bestätigt ist, und schließt nach den Tagen, die Sie einstellen, von selbst, anfangs nach 14. E-Mails werden zurückgehalten, wenn der Absender nicht sicher ist oder als Spam markiert wurde. Der Absender erfährt davon nichts.",
+        "fr-FR": "Une demande du formulaire attend que l’adresse soit confirmée et se ferme d’elle-même après le nombre de jours réglé, 14 au départ. Un e-mail est retenu quand on ne sait pas qui l’a vraiment envoyé, ou si l’expéditeur est marqué comme spam. L’expéditeur n’en est pas informé.",
+        "da-DK": "En henvendelse fra formularen venter, til adressen er bekræftet, og lukker af sig selv efter de dage, du vælger, 14 fra start. Mails holdes tilbage, når det ikke er sikkert, hvem der har sendt dem, eller når afsenderen er markeret som spam. Afsenderen får det ikke at vide.",
+        "cs-CZ": "Žádost z formuláře čeká, až odesílatel potvrdí adresu, a po nastaveném počtu dnů se sama uzavře, na začátku po 14. E-mail se zadrží, když není jisté, kdo ho opravdu poslal, nebo když je odesílatel označen jako spam. Odesílatel se to nedozví.",
+        "ar-EG": "ينتظر الطلب الوارد من النموذج حتى يؤكد المرسل عنوانه، ويُغلق تلقائيًا بعد الأيام التي تحددها، وهي 14 في البداية. ويُحتجز البريد عندما لا يُعرف مرسله الحقيقي أو عندما يكون المرسل معلّمًا كمزعج. ولا يُبلَّغ المرسل بذلك.",
+        "zh-CN": "表单中的请求会等待发送者确认邮箱地址，超过您设置的天数（初始为 14 天）后自动关闭。如果无法确定邮件真正的发送者，或者发送者已被标记为垃圾邮件，邮件会被暂扣。发送者不会收到通知。",
+        "zh-TW": "表單中的請求會等待寄件人確認電子郵件地址，超過您設定的天數（初始為 14 天）後自動關閉。如果無法確定郵件真正的寄件人，或者寄件人已被標記為垃圾郵件，郵件會被暫扣。寄件人不會收到通知。"
+      },
+      "why": {
+        "en-US": "A message can count from the day it reached you, even if nobody read it. There can be a cancellation, a complaint or a fixed date in it.",
+        "de-DE": "Eine Nachricht kann ab dem Tag gelten, an dem sie bei Ihnen ankam, auch wenn sie niemand gelesen hat. Darin kann eine Kündigung, eine Beschwerde oder eine Frist stehen.",
+        "fr-FR": "Un message peut compter dès le jour où il vous est parvenu, même si personne ne l’a lu. Il peut contenir une résiliation, une réclamation ou un délai.",
+        "da-DK": "En besked kan gælde fra den dag, den nåede dig, også selv om ingen har læst den. Der kan stå en opsigelse, en klage eller en frist i den.",
+        "cs-CZ": "Zpráva může platit ode dne, kdy k vám dorazila, i když ji nikdo nečetl. Může v ní být výpověď, stížnost nebo lhůta.",
+        "ar-EG": "قد تُحتسب الرسالة من يوم وصولها إليك حتى لو لم يقرأها أحد. وقد يكون فيها إلغاء أو شكوى أو مهلة.",
+        "zh-CN": "消息可能从到达您那里的当天起就算数，即使没有人读过。其中可能有解约、投诉或期限。",
+        "zh-TW": "訊息可能從到達您那裡的當天起就算數，即使沒有人讀過。其中可能有解約、投訴或期限。"
+      },
+      "choice": {
+        "en-US": "We hold such mail so nobody can write in another person's name. Look through Held mail every working day, spam is listed there too, and name a second way to reach you, such as a phone number.",
+        "de-DE": "Wir halten solche E-Mails zurück, damit niemand unter fremdem Namen schreiben kann. Sehen Sie jeden Arbeitstag unter „Zurückgehaltene Mails“ nach, dort steht auch der Spam, und nennen Sie einen zweiten Weg zu Ihnen, etwa eine Telefonnummer.",
+        "fr-FR": "Nous retenons ces e-mails pour que personne n’écrive au nom d’un autre. Regardez chaque jour ouvré « Courriers retenus », où se trouvent aussi les spams, et indiquez une deuxième façon de vous joindre, par exemple un téléphone.",
+        "da-DK": "Vi holder sådanne mails tilbage, så ingen kan skrive i en andens navn. Se på „Tilbageholdt post“ hver arbejdsdag, hvor spam også ligger, og giv folk en anden måde at nå dig på, for eksempel et telefonnummer.",
+        "cs-CZ": "Takovou poštu zadržujeme, aby nikdo nemohl psát cizím jménem. Každý pracovní den projděte „Zadrženou poštu“, je v ní i spam, a uveďte i druhý způsob, jak se k vám dostat, třeba telefon.",
+        "ar-EG": "نحتجز هذا البريد كي لا يكتب أحد باسم غيره. راجع «البريد المحتجز» كل يوم عمل، ففيه الرسائل المزعجة أيضًا، واذكر طريقة ثانية للوصول إليك، كرقم هاتف.",
+        "zh-CN": "我们暂扣此类邮件，以免有人冒用他人名义。请每个工作日查看“暂扣邮件”（垃圾邮件也列在其中），并提供第二种联系方式，例如电话号码。",
+        "zh-TW": "我們暫扣此類郵件，以免有人冒用他人名義。請每個工作日查看「暫扣郵件」（垃圾郵件也列在其中），並提供第二種聯絡方式，例如電話號碼。"
+      }
+    },
+    {
+      "key": "cancellations",
+      "rev": 1,
+      "ask": "lawyer",
+      "countries": [
+        "EU",
+        "GB"
+      ],
+      "title": {
+        "en-US": "Cancellations and faulty goods in a ticket",
+        "de-DE": "Kündigung, Widerruf und defekte Ware im Ticket",
+        "fr-FR": "Résiliations et produits défectueux dans un ticket",
+        "da-DK": "Opsigelser og defekte varer i en sag",
+        "cs-CZ": "Odstoupení a vadné zboží v tiketu",
+        "ar-EG": "الإلغاء والبضاعة المعيبة داخل تذكرة",
+        "zh-CN": "工单中的解约与瑕疵商品",
+        "zh-TW": "工單中的解約與瑕疵商品"
+      },
+      "does": {
+        "en-US": "When somebody writes that they cancel, withdraw or that something is broken, it is a ticket like any other. The app doesn't spot it, sets no date for it and sends no receipt of its own for it.",
+        "de-DE": "Schreibt jemand, dass er kündigt, widerruft oder etwas defekt ist, ist das ein Ticket wie jedes andere. Die App erkennt es nicht, setzt keinen Termin dafür und schickt keine eigene Bestätigung.",
+        "fr-FR": "Quand quelqu’un écrit qu’il résilie, se rétracte ou qu’un produit est défectueux, c’est un ticket comme un autre. L’application ne le repère pas, ne fixe pas de date et n’envoie pas d’accusé particulier.",
+        "da-DK": "Når nogen skriver, at de opsiger, fortryder eller har fået noget defekt, er det en sag som alle andre. Appen opdager det ikke, sætter ingen dato for det og sender ingen særlig kvittering.",
+        "cs-CZ": "Když někdo napíše, že končí smlouvu, odstupuje od ní nebo že je něco rozbité, je to tiket jako každý jiný. Aplikace to nepozná, nenastaví pro to datum a nepošle zvláštní potvrzení.",
+        "ar-EG": "عندما يكتب أحد أنه يلغي العقد أو يتراجع عنه أو أن شيئًا معطل، فهي تذكرة كأي تذكرة. لا يتعرف عليها التطبيق، ولا يحدد لها موعدًا، ولا يرسل لها إيصالًا خاصًا.",
+        "zh-CN": "有人写信表示解约、撤回合同或商品损坏时，这只是一张普通工单。应用不会识别，不会为其设定日期，也不会发送专门的回执。",
+        "zh-TW": "有人寫信表示解約、撤回合約或商品損壞時，這只是一張普通工單。應用程式不會辨識，不會為其設定日期，也不會寄出專門的回執。"
+      },
+      "why": {
+        "en-US": "A clear sentence is enough to withdraw from a purchase, and for the time limit it counts when it was sent. Who sold a faulty thing puts it right within a reasonable time, free of charge.",
+        "de-DE": "Ein klarer Satz reicht für einen Widerruf, und für die Frist zählt, wann er abgeschickt wurde. Wer etwas Mangelhaftes verkauft hat, bringt es in angemessener Zeit kostenlos in Ordnung.",
+        "fr-FR": "Une phrase claire suffit pour se rétracter d’un achat, et c’est la date d’envoi qui compte pour le délai. Qui a vendu un produit défectueux y remédie gratuitement dans un délai raisonnable.",
+        "da-DK": "En klar sætning er nok til at fortryde et køb, og for fristen tæller det, hvornår den blev sendt. Den, der solgte noget defekt, bringer det i orden gratis inden for rimelig tid.",
+        "cs-CZ": "K odstoupení od nákupu stačí jasná věta a pro lhůtu se počítá, kdy byla odeslána. Kdo prodal vadnou věc, dá ji zdarma a v přiměřené době do pořádku.",
+        "ar-EG": "تكفي جملة واضحة للتراجع عن الشراء، والمعتبر في المهلة وقت إرسالها. ومن باع شيئًا معيبًا يصلحه مجانًا خلال وقت معقول.",
+        "zh-CN": "一句明确的话就足以撤回购买，期限以发出时间为准。出售瑕疵商品的一方须在合理时间内免费处理。",
+        "zh-TW": "一句明確的話就足以撤回購買，期限以發出時間為準。出售瑕疵商品的一方須在合理時間內免費處理。"
+      },
+      "choice": {
+        "en-US": "We left this to your team, because the desk doesn't know what you sold. Under Routing rules you can give tickets with words such as “cancel” in the subject a high priority. Confirm in your reply the day the message came in.",
+        "de-DE": "Das haben wir Ihrem Team überlassen, denn der Helpdesk weiß nicht, was Sie verkauft haben. Unter „Weiterleitungsregeln“ können Sie Tickets mit Wörtern wie „Widerruf“ im Betreff eine hohe Priorität geben. Bestätigen Sie in Ihrer Antwort den Tag des Eingangs.",
+        "fr-FR": "Nous avons laissé cela à votre équipe, car le support ne sait pas ce que vous avez vendu. Dans « Règles de routage », vous pouvez donner une priorité haute aux tickets dont l’objet contient un mot comme « résiliation ». Confirmez dans votre réponse le jour d’arrivée du message.",
+        "da-DK": "Det har vi overladt til dit team, for supporten ved ikke, hvad du har solgt. Under „Fordelingsregler“ kan du give sager med ord som „opsigelse“ i emnet høj prioritet. Bekræft i dit svar, hvilken dag beskeden kom ind.",
+        "cs-CZ": "To jsme nechali na vašem týmu, protože podpora neví, co jste prodali. V „Pravidlech směrování“ můžete tiketům se slovy jako „odstoupení“ v předmětu dát vysokou prioritu. V odpovědi potvrďte den, kdy zpráva přišla.",
+        "ar-EG": "تركنا هذا لفريقك لأن مكتب الدعم لا يعرف ما بعته. في «قواعد التوجيه» يمكنك إعطاء أولوية عالية للتذاكر التي يحتوي عنوانها على كلمات مثل «إلغاء». وأكد في ردك يوم وصول الرسالة.",
+        "zh-CN": "我们把这件事交给您的团队，因为服务台不知道您卖了什么。在“分派规则”中，您可以让主题含有“解约”等词的工单获得高优先级。请在回复中确认收到消息的日期。",
+        "zh-TW": "我們把這件事交給您的團隊，因為服務台不知道您賣了什麼。在「分派規則」中，您可以讓主旨含有「解約」等詞的工單獲得高優先順序。請在回覆中確認收到訊息的日期。"
+      }
+    },
+    {
+      "key": "complaints",
+      "rev": 1,
+      "ask": "lawyer",
+      "where": [
+        "setting:sla_targets.resolution_min"
+      ],
+      "title": {
+        "en-US": "Complaints with a fixed time",
+        "de-DE": "Beschwerden mit fester Frist",
+        "fr-FR": "Les réclamations avec un délai fixé",
+        "da-DK": "Klager med en fast frist",
+        "cs-CZ": "Stížnosti s pevnou lhůtou",
+        "ar-EG": "شكاوى لها مهلة محددة",
+        "zh-CN": "有固定期限的投诉",
+        "zh-TW": "有固定期限的投訴"
+      },
+      "does": {
+        "en-US": "Your reply targets are your own goals, counted in your working hours. The app knows no legal time for a complaint and doesn't tell one from a question.",
+        "de-DE": "Ihre Antwortziele sind Ihre eigenen Ziele, gezählt in Ihren Arbeitszeiten. Die App kennt keine gesetzliche Frist für eine Beschwerde und unterscheidet sie nicht von einer Frage.",
+        "fr-FR": "Vos objectifs de réponse sont les vôtres, comptés pendant vos heures de travail. L’application ne connaît aucun délai légal pour une réclamation et ne la distingue pas d’une question.",
+        "da-DK": "Dine svarmål er dine egne mål, talt i jeres arbejdstid. Appen kender ingen lovbestemt frist for en klage og skelner den ikke fra et spørgsmål.",
+        "cs-CZ": "Vaše cíle odpovědí jsou vaše vlastní a počítají se v pracovní době. Aplikace nezná žádnou zákonnou lhůtu pro stížnost a nerozliší ji od dotazu.",
+        "ar-EG": "أهداف الرد لديك هي أهدافك أنت، وتُحسب ضمن ساعات عملك. لا يعرف التطبيق مهلة قانونية للشكوى ولا يميزها عن السؤال.",
+        "zh-CN": "您的回复目标由您自己设定，按工作时间计算。应用不知道投诉的法定期限，也不会把投诉与普通问题区分开。",
+        "zh-TW": "您的回覆目標由您自己設定，按工作時間計算。應用程式不知道投訴的法定期限，也不會把投訴與普通問題區分開。"
+      },
+      "why": {
+        "en-US": "Some complaints have a fixed time. In the United Kingdom you confirm a complaint about personal data within 30 days, since June 2026. In Spain large companies, and suppliers such as energy or telecoms, solve a complaint within 15 working days.",
+        "de-DE": "Für manche Beschwerden gibt es feste Fristen. Im Vereinigten Königreich bestätigen Sie eine Beschwerde zum Datenschutz seit Juni 2026 innerhalb von 30 Tagen. In Spanien lösen große Unternehmen und Anbieter etwa von Energie oder Telefon eine Beschwerde innerhalb von 15 Arbeitstagen.",
+        "fr-FR": "Certaines réclamations ont un délai fixé. Au Royaume-Uni, depuis juin 2026, vous accusez réception sous 30 jours d’une réclamation sur les données personnelles. En Espagne, les grandes entreprises et les fournisseurs d’énergie ou de télécoms, par exemple, règlent une réclamation sous 15 jours ouvrés.",
+        "da-DK": "Nogle klager har en fast frist. I Storbritannien bekræfter du siden juni 2026 en klage om personlige oplysninger inden 30 dage. I Spanien løser store virksomheder og leverandører af for eksempel energi eller telefoni en klage inden 15 arbejdsdage.",
+        "cs-CZ": "Některé stížnosti mají pevnou lhůtu. Ve Spojeném království od června 2026 potvrdíte stížnost na osobní údaje do 30 dnů. Ve Španělsku velké firmy a třeba dodavatelé energií nebo telefonu vyřeší stížnost do 15 pracovních dnů.",
+        "ar-EG": "لبعض الشكاوى مهلة محددة. ففي المملكة المتحدة تؤكد منذ يونيو 2026 استلام شكوى البيانات الشخصية خلال 30 يومًا. وفي إسبانيا تحل الشركات الكبيرة وموردو الطاقة أو الاتصالات مثلًا الشكوى خلال 15 يوم عمل.",
+        "zh-CN": "有些投诉有固定期限。在英国，自 2026 年 6 月起，您须在 30 天内确认收到有关个人数据的投诉。在西班牙，大型企业以及能源、电信等供应商须在 15 个工作日内解决投诉。",
+        "zh-TW": "有些投訴有固定期限。在英國，自 2026 年 6 月起，您須在 30 天內確認收到有關個人資料的投訴。在西班牙，大型企業以及能源、電信等供應商須在 15 個工作日內解決投訴。"
+      },
+      "choice": {
+        "en-US": "Our targets are a start for a small team, not a rule of law. Ask once which times hold in your trade, such as banking, insurance or travel, and set your targets shorter than those.",
+        "de-DE": "Unsere Ziele sind ein Anfang für ein kleines Team, keine Vorgabe eines Gesetzes. Fragen Sie einmal, welche Fristen in Ihrer Branche gelten, etwa bei Bank, Versicherung oder Reise, und setzen Sie Ihre Ziele kürzer.",
+        "fr-FR": "Nos objectifs sont un point de départ pour une petite équipe, pas une règle de droit. Demandez une fois quels délais valent dans votre métier, comme la banque, l’assurance ou le voyage, et fixez des objectifs plus courts.",
+        "da-DK": "Vores mål er en begyndelse for et lille team, ikke en regel i loven. Spørg én gang, hvilke frister der gælder i din branche, for eksempel bank, forsikring eller rejser, og sæt dine mål kortere.",
+        "cs-CZ": "Naše cíle jsou začátek pro malý tým, ne pravidlo ze zákona. Zeptejte se jednou, jaké lhůty platí ve vašem oboru, třeba v bankovnictví, pojišťovnictví nebo cestování, a cíle nastavte kratší.",
+        "ar-EG": "أهدافنا بداية لفريق صغير وليست قاعدة قانونية. اسأل مرة واحدة عن المهل السارية في مجالك، كالبنوك أو التأمين أو السفر، واجعل أهدافك أقصر منها.",
+        "zh-CN": "我们的目标只是小团队的起点，并非法律规定。请咨询一次您所在行业（如银行、保险或旅游）适用的期限，并把目标设得更短。",
+        "zh-TW": "我們的目標只是小團隊的起點，並非法律規定。請諮詢一次您所在行業（如銀行、保險或旅遊）適用的期限，並把目標設得更短。"
+      }
+    },
+    {
+      "key": "unsafe-products",
+      "rev": 1,
+      "ask": "lawyer",
+      "countries": [
+        "EU",
+        "GB",
+        "US"
+      ],
+      "where": [
+        "setting:tickets.product_id"
+      ],
+      "title": {
+        "en-US": "When a product has hurt somebody",
+        "de-DE": "Wenn ein Produkt jemanden verletzt hat",
+        "fr-FR": "Quand un produit a blessé quelqu’un",
+        "da-DK": "Når et produkt har skadet nogen",
+        "cs-CZ": "Když výrobek někomu ublížil",
+        "ar-EG": "عندما يؤذي منتج شخصًا",
+        "zh-CN": "当产品伤到人时",
+        "zh-TW": "當產品傷到人時"
+      },
+      "does": {
+        "en-US": "A message about a dangerous product or an accident is a ticket like any other. The app tells no authority and keeps no separate list of such tickets.",
+        "de-DE": "Eine Nachricht über ein gefährliches Produkt oder einen Unfall ist ein Ticket wie jedes andere. Die App meldet nichts an eine Behörde und führt keine eigene Liste solcher Tickets.",
+        "fr-FR": "Un message sur un produit dangereux ou un accident est un ticket comme un autre. L’application ne prévient aucune autorité et ne tient pas de liste à part.",
+        "da-DK": "En besked om et farligt produkt eller en ulykke er en sag som alle andre. Appen giver ingen myndighed besked og fører ingen særskilt liste over de sager.",
+        "cs-CZ": "Zpráva o nebezpečném výrobku nebo nehodě je tiket jako každý jiný. Aplikace nic nehlásí úřadům a nevede zvláštní seznam takových tiketů.",
+        "ar-EG": "الرسالة عن منتج خطير أو حادث تذكرة كأي تذكرة. لا يبلّغ التطبيق أي جهة ولا يحتفظ بقائمة منفصلة لهذه التذاكر.",
+        "zh-CN": "关于危险产品或事故的消息只是一张普通工单。应用不会通知任何主管机关，也不会单独列出此类工单。",
+        "zh-TW": "關於危險產品或事故的訊息只是一張普通工單。應用程式不會通知任何主管機關，也不會單獨列出此類工單。"
+      },
+      "why": {
+        "en-US": "In the EU a maker looks into such messages, keeps a list of them and reports an accident without delay; a seller tells the maker. In the United States a report is due within 24 hours, from sellers too. In the United Kingdom a seller tells the maker or Trading Standards.",
+        "de-DE": "In der EU geht ein Hersteller solchen Meldungen nach, führt ein Verzeichnis und meldet einen Unfall unverzüglich; ein Händler sagt es dem Hersteller. In den USA ist eine Meldung innerhalb von 24 Stunden fällig, auch von Händlern. Im Vereinigten Königreich sagt es der Händler dem Hersteller oder Trading Standards.",
+        "fr-FR": "Dans l’UE, un fabricant examine ces messages, en tient un registre et signale un accident sans tarder ; un vendeur prévient le fabricant. Aux États-Unis, le signalement est dû sous 24 heures, par les vendeurs aussi. Au Royaume-Uni, le vendeur prévient le fabricant ou Trading Standards.",
+        "da-DK": "I EU undersøger en producent sådanne beskeder, fører en liste over dem og anmelder en ulykke uden ophold; en sælger siger det til producenten. I USA skal det anmeldes inden 24 timer, også af sælgere. I Storbritannien siger sælgeren det til producenten eller Trading Standards.",
+        "cs-CZ": "V EU výrobce takové zprávy prověří, vede jejich seznam a nehodu bez prodlení nahlásí; prodejce to řekne výrobci. V USA se hlásí do 24 hodin, i od prodejců. Ve Spojeném království to prodejce řekne výrobci nebo úřadu Trading Standards.",
+        "ar-EG": "في الاتحاد الأوروبي يبحث المُصنّع في هذه الرسائل ويحتفظ بسجل لها ويبلّغ عن الحادث دون تأخير، ويخبر البائع المُصنّع. وفي الولايات المتحدة يجب الإبلاغ خلال 24 ساعة، ومن البائعين أيضًا. وفي المملكة المتحدة يخبر البائع المُصنّع أو هيئة Trading Standards.",
+        "zh-CN": "在欧盟，制造商要调查此类消息、保存登记并立即报告事故；销售者须告知制造商。在美国，须在 24 小时内报告，销售者也一样。在英国，销售者须告知制造商或 Trading Standards。",
+        "zh-TW": "在歐盟，製造商要調查此類訊息、保存登記並立即通報事故；銷售者須告知製造商。在美國，須在 24 小時內通報，銷售者也一樣。在英國，銷售者須告知製造商或 Trading Standards。"
+      },
+      "choice": {
+        "en-US": "We can't judge what is dangerous. If you make, import or sell products, tell your team who has to know the same day, and keep your own list of these tickets by their code.",
+        "de-DE": "Was gefährlich ist, können wir nicht beurteilen. Wenn Sie Produkte herstellen, einführen oder verkaufen, sagen Sie Ihrem Team, wer es am selben Tag wissen muss, und führen Sie eine eigene Liste dieser Tickets mit ihrer Nummer.",
+        "fr-FR": "Nous ne pouvons pas juger ce qui est dangereux. Si vous fabriquez, importez ou vendez des produits, dites à votre équipe qui doit le savoir le jour même, et tenez votre propre liste de ces tickets avec leur numéro.",
+        "da-DK": "Vi kan ikke vurdere, hvad der er farligt. Hvis du laver, importerer eller sælger produkter, så fortæl dit team, hvem der skal vide det samme dag, og før din egen liste over de sager med deres nummer.",
+        "cs-CZ": "Co je nebezpečné, posoudit neumíme. Pokud výrobky vyrábíte, dovážíte nebo prodáváte, řekněte týmu, kdo se to musí dozvědět ještě týž den, a veďte si vlastní seznam těchto tiketů s jejich čísly.",
+        "ar-EG": "لا يمكننا الحكم على ما هو خطير. إن كنت تصنع منتجات أو تستوردها أو تبيعها، فأخبر فريقك بمن يجب أن يعلم في اليوم نفسه، واحتفظ بقائمة خاصة بك لهذه التذاكر برموزها.",
+        "zh-CN": "我们无法判断什么是危险的。如果您制造、进口或销售产品，请告诉团队当天必须通知谁，并自行记录这些工单的编号。",
+        "zh-TW": "我們無法判斷什麼是危險的。如果您製造、進口或銷售產品，請告訴團隊當天必須通知誰，並自行記錄這些工單的編號。"
+      }
+    },
+    {
+      "key": "tickets-kept",
+      "rev": 1,
+      "ask": "lawyer",
+      "countries": [
+        "EU",
+        "GB"
+      ],
+      "where": [
+        "setting:desk_settings.close_after_days",
+        "legal:privacy"
+      ],
+      "title": {
+        "en-US": "How long tickets are kept",
+        "de-DE": "Wie lange Tickets bleiben",
+        "fr-FR": "Combien de temps les tickets sont gardés",
+        "da-DK": "Hvor længe sager gemmes",
+        "cs-CZ": "Jak dlouho tikety zůstávají",
+        "ar-EG": "مدة حفظ التذاكر",
+        "zh-CN": "工单保存多久",
+        "zh-TW": "工單保存多久"
+      },
+      "does": {
+        "en-US": "A solved ticket closes by itself but stays, with its messages, files and notes. The app deletes no ticket and no customer by itself. Words people searched for without finding anything go after 90 days.",
+        "de-DE": "Ein gelöstes Ticket schließt von selbst, bleibt aber mit Nachrichten, Dateien und Notizen da. Die App löscht von sich aus kein Ticket und keinen Kunden. Suchwörter, zu denen nichts gefunden wurde, verschwinden nach 90 Tagen.",
+        "fr-FR": "Un ticket résolu se ferme de lui-même mais reste, avec ses messages, fichiers et notes. L’application ne supprime d’elle-même ni ticket ni client. Les mots recherchés sans résultat disparaissent après 90 jours.",
+        "da-DK": "En løst sag lukker af sig selv, men bliver der med beskeder, filer og noter. Appen sletter ingen sag og ingen kunde af sig selv. Søgeord, der ikke gav noget, forsvinder efter 90 dage.",
+        "cs-CZ": "Vyřešený tiket se sám uzavře, ale zůstane i se zprávami, soubory a poznámkami. Aplikace sama nesmaže žádný tiket ani zákazníka. Hledaná slova bez výsledku zmizí po 90 dnech.",
+        "ar-EG": "تُغلق التذكرة المحلولة تلقائيًا لكنها تبقى برسائلها وملفاتها وملاحظاتها. لا يحذف التطبيق من تلقاء نفسه أي تذكرة أو عميل. أما كلمات البحث التي لم تعطِ نتيجة فتُحذف بعد 90 يومًا.",
+        "zh-CN": "已解决的工单会自动关闭，但连同消息、文件和备注一起保留。应用不会自行删除任何工单或客户。没有结果的搜索词会在 90 天后删除。",
+        "zh-TW": "已解決的工單會自動關閉，但連同訊息、檔案和備註一起保留。應用程式不會自行刪除任何工單或客戶。沒有結果的搜尋詞會在 90 天後刪除。"
+      },
+      "why": {
+        "en-US": "Personal data may stay only as long as you need it for its purpose, and your privacy page has to say how long that is.",
+        "de-DE": "Persönliche Daten dürfen nur so lange bleiben, wie Sie sie für ihren Zweck brauchen, und Ihre Datenschutzerklärung muss sagen, wie lange das ist.",
+        "fr-FR": "Les données personnelles ne restent que le temps nécessaire à leur but, et votre page de confidentialité doit dire combien de temps.",
+        "da-DK": "Personlige oplysninger må kun blive, så længe du skal bruge dem til deres formål, og din side om privatliv skal sige hvor længe.",
+        "cs-CZ": "Osobní údaje smějí zůstat jen tak dlouho, jak je pro jejich účel potřebujete, a vaše stránka o soukromí musí říct, jak dlouho to je.",
+        "ar-EG": "لا يجوز أن تبقى البيانات الشخصية إلا بقدر ما تحتاجها لغرضها، ويجب أن تذكر صفحة الخصوصية لديك هذه المدة.",
+        "zh-CN": "个人数据只能在实现目的所需的时间内保留，您的隐私页面必须说明保留多久。",
+        "zh-TW": "個人資料只能在實現目的所需的時間內保留，您的隱私頁面必須說明保留多久。"
+      },
+      "choice": {
+        "en-US": "We delete nothing for you, because a faulty thing can come back after years. Choose a time, write it into your privacy page, and once a year erase customers you haven't heard from for that long.",
+        "de-DE": "Wir löschen nichts für Sie, denn ein Mangel kann sich noch nach Jahren zeigen. Wählen Sie eine Zeit, schreiben Sie sie in Ihre Datenschutzerklärung und löschen Sie einmal im Jahr Kunden, von denen Sie so lange nichts gehört haben.",
+        "fr-FR": "Nous ne supprimons rien à votre place, car un défaut peut apparaître des années plus tard. Choisissez une durée, écrivez-la dans votre page de confidentialité et effacez une fois par an les clients muets depuis ce temps.",
+        "da-DK": "Vi sletter intet for dig, for en fejl kan dukke op efter flere år. Vælg en tid, skriv den på din side om privatliv, og slet en gang om året de kunder, du ikke har hørt fra så længe.",
+        "cs-CZ": "Nic za vás nemažeme, protože vada se může ukázat i po letech. Zvolte dobu, napište ji na stránku o soukromí a jednou za rok vymažte zákazníky, o kterých jste tak dlouho neslyšeli.",
+        "ar-EG": "لا نحذف شيئًا نيابة عنك، فقد يظهر العيب بعد سنوات. اختر مدة واكتبها في صفحة الخصوصية، وامحُ مرة في السنة العملاء الذين لم تسمع منهم طوال تلك المدة.",
+        "zh-CN": "我们不会替您删除任何内容，因为瑕疵可能几年后才出现。请选定一个期限，写入隐私页面，并每年删除一次超过该期限没有联系的客户。",
+        "zh-TW": "我們不會替您刪除任何內容，因為瑕疵可能幾年後才出現。請選定一個期限，寫入隱私頁面，並每年刪除一次超過該期限沒有聯絡的客戶。"
+      }
+    },
+    {
+      "key": "business-letters",
+      "rev": 1,
+      "ask": "tax",
+      "countries": [
+        "DE"
+      ],
+      "title": {
+        "en-US": "Tickets that are business letters",
+        "de-DE": "Tickets, die Geschäftsbriefe sind",
+        "fr-FR": "Les tickets qui sont des lettres commerciales",
+        "da-DK": "Sager, der er forretningsbreve",
+        "cs-CZ": "Tikety, které jsou obchodní dopisy",
+        "ar-EG": "تذاكر تُعد مراسلات تجارية",
+        "zh-CN": "属于商业信函的工单",
+        "zh-TW": "屬於商業信函的工單"
+      },
+      "does": {
+        "en-US": "Messages about an order stay in their ticket. When you erase a customer, their words and files go, whatever they were about. The app asks for no reason to keep one.",
+        "de-DE": "Nachrichten über einen Auftrag bleiben im Ticket. Löschen Sie einen Kunden, verschwinden seine Worte und Dateien, egal worum es ging. Die App fragt nicht nach einem Grund, etwas zu behalten.",
+        "fr-FR": "Les messages sur une commande restent dans leur ticket. Quand vous effacez un client, ses mots et ses fichiers partent, quel qu’en soit le sujet. L’application ne demande pas s’il faut en garder.",
+        "da-DK": "Beskeder om en ordre bliver i deres sag. Når du sletter en kunde, forsvinder kundens ord og filer, uanset hvad de handlede om. Appen spørger ikke, om noget skal gemmes.",
+        "cs-CZ": "Zprávy o objednávce zůstávají v tiketu. Když vymažete zákazníka, zmizí jeho slova i soubory, ať šlo o cokoli. Aplikace se neptá, zda je důvod něco ponechat.",
+        "ar-EG": "تبقى الرسائل عن الطلبيات في تذكرتها. وعند محو عميل تزول كلماته وملفاته أيًا كان موضوعها. ولا يسأل التطبيق عن سبب للاحتفاظ بشيء.",
+        "zh-CN": "关于订单的消息保留在工单中。删除客户时，无论内容涉及什么，其文字和文件都会消失。应用不会询问是否有理由保留。",
+        "zh-TW": "關於訂單的訊息保留在工單中。刪除客戶時，無論內容涉及什麼，其文字和檔案都會消失。應用程式不會詢問是否有理由保留。"
+      },
+      "why": {
+        "en-US": "In Germany a business keeps the letters about its trade for six years, e-mails too. What has to be kept isn't erased before that.",
+        "de-DE": "In Deutschland hebt ein Unternehmen Briefe über seine Geschäfte sechs Jahre auf, auch E-Mails. Was bleiben muss, wird vorher nicht gelöscht.",
+        "fr-FR": "En Allemagne, une entreprise garde six ans les lettres sur ses affaires, e-mails compris. Ce qui doit être gardé n’est pas effacé avant.",
+        "da-DK": "I Tyskland gemmer en virksomhed breve om sine handler i seks år, også mails. Det, der skal gemmes, slettes ikke før.",
+        "cs-CZ": "V Německu podnik uchovává dopisy o svých obchodech šest let, i e-maily. Co se uchovávat musí, se dřív nemaže.",
+        "ar-EG": "في ألمانيا تحتفظ الشركة بالمراسلات المتعلقة بأعمالها ست سنوات، والبريد الإلكتروني أيضًا. وما يجب حفظه لا يُمحى قبل ذلك.",
+        "zh-CN": "在德国，企业须将与业务有关的信函保存六年，电子邮件也一样。必须保存的内容在此之前不会删除。",
+        "zh-TW": "在德國，企業須將與業務有關的信函保存六年，電子郵件也一樣。必須保存的內容在此之前不會刪除。"
+      },
+      "choice": {
+        "en-US": "The app can't tell an order from a question about a setting, so it leaves the choice to you. Make the customer's export before you erase them, and keep only the letters you must with your books.",
+        "de-DE": "Die App kann einen Auftrag nicht von einer Frage zur Bedienung unterscheiden, also entscheiden Sie. Erstellen Sie vor dem Löschen den Export des Kunden und legen Sie nur die Briefe, die bleiben müssen, zu Ihren Büchern.",
+        "fr-FR": "L’application ne distingue pas une commande d’une question d’utilisation ; le choix vous revient. Faites l’export du client avant de l’effacer, et gardez avec vos livres seulement les lettres obligatoires.",
+        "da-DK": "Appen kan ikke skelne en ordre fra et spørgsmål om brugen, så du vælger selv. Lav kundens eksport, før du sletter, og gem kun de breve, der skal gemmes, sammen med dit regnskab.",
+        "cs-CZ": "Aplikace nerozliší objednávku od dotazu na nastavení, rozhodnutí je proto na vás. Před výmazem udělejte export zákazníka a k účetnictví si nechte jen dopisy, které musíte.",
+        "ar-EG": "لا يميز التطبيق بين طلبية وسؤال عن إعداد، لذلك يترك القرار لك. أنشئ تصدير العميل قبل محوه، واحتفظ مع دفاترك بالمراسلات الواجب حفظها فقط.",
+        "zh-CN": "应用无法区分订单与设置问题，因此由您决定。删除客户之前请先导出其资料，只把必须保存的信函与账册放在一起。",
+        "zh-TW": "應用程式無法區分訂單與設定問題，因此由您決定。刪除客戶之前請先匯出其資料，只把必須保存的信函與帳冊放在一起。"
+      }
+    },
+    {
+      "key": "sensitive-details",
+      "rev": 1,
+      "ask": "lawyer",
+      "countries": [
+        "EU",
+        "GB"
+      ],
+      "where": [
+        "setting:ticket_files.name"
+      ],
+      "title": {
+        "en-US": "Health details, ID cards and passwords in tickets",
+        "de-DE": "Gesundheit, Ausweise und Passwörter in Tickets",
+        "fr-FR": "Santé, pièces d’identité et mots de passe dans les tickets",
+        "da-DK": "Helbred, legitimation og adgangskoder i sager",
+        "cs-CZ": "Zdraví, doklady a hesla v tiketech",
+        "ar-EG": "معلومات صحية وهويات وكلمات مرور في التذاكر",
+        "zh-CN": "工单中的健康信息、证件和密码",
+        "zh-TW": "工單中的健康資訊、證件和密碼"
+      },
+      "does": {
+        "en-US": "Customers can write anything and add files. The app asks for none of these things and doesn't look for them. Your team can't take a file or a line out of a ticket; it stays until you erase the customer.",
+        "de-DE": "Kunden können alles schreiben und Dateien anhängen. Die App fragt nach nichts davon und sucht nicht danach. Ihr Team kann keine einzelne Datei und keine Zeile aus einem Ticket entfernen; sie bleibt, bis Sie den Kunden löschen.",
+        "fr-FR": "Les clients peuvent tout écrire et joindre des fichiers. L’application ne demande rien de cela et ne le cherche pas. Votre équipe ne peut pas retirer un fichier ou une ligne d’un ticket ; cela reste jusqu’à l’effacement du client.",
+        "da-DK": "Kunder kan skrive hvad som helst og vedhæfte filer. Appen beder ikke om noget af det og leder ikke efter det. Dit team kan ikke fjerne en enkelt fil eller linje fra en sag; den bliver, til du sletter kunden.",
+        "cs-CZ": "Zákazníci mohou napsat cokoli a přidat soubory. Aplikace nic z toho nechce a nehledá to. Váš tým nemůže z tiketu odebrat jediný soubor ani řádek; zůstane, dokud zákazníka nevymažete.",
+        "ar-EG": "يمكن للعملاء كتابة أي شيء وإضافة ملفات. لا يطلب التطبيق شيئًا من ذلك ولا يبحث عنه. ولا يستطيع فريقك إزالة ملف أو سطر من تذكرة، فهو يبقى حتى تمحو العميل.",
+        "zh-CN": "客户可以写任何内容并添加文件。应用不会要求提供这些信息，也不会查找它们。您的团队无法从工单中移除单个文件或一行文字，它会一直保留到您删除该客户。",
+        "zh-TW": "客戶可以寫任何內容並新增檔案。應用程式不會要求提供這些資訊，也不會查找它們。您的團隊無法從工單中移除單一檔案或一行文字，它會一直保留到您刪除該客戶。"
+      },
+      "why": {
+        "en-US": "Details about health, faith or politics have stricter rules. You may keep only what you need to answer.",
+        "de-DE": "Für Angaben zu Gesundheit, Glauben oder Politik gelten strengere Regeln. Behalten dürfen Sie nur, was Sie zum Antworten brauchen.",
+        "fr-FR": "La santé, la religion ou la politique suivent des règles plus strictes. Vous ne gardez que ce qu’il faut pour répondre.",
+        "da-DK": "Oplysninger om helbred, tro eller politik har strengere regler. Du må kun gemme det, du skal bruge for at svare.",
+        "cs-CZ": "Údaje o zdraví, víře nebo politice mají přísnější pravidla. Nechat si smíte jen to, co potřebujete k odpovědi.",
+        "ar-EG": "للمعلومات عن الصحة أو الدين أو السياسة قواعد أشد. ولا تحتفظ إلا بما تحتاجه للرد.",
+        "zh-CN": "涉及健康、信仰或政治的信息适用更严格的规定。您只能保留答复所需的内容。",
+        "zh-TW": "涉及健康、信仰或政治的資訊適用更嚴格的規定。您只能保留答覆所需的內容。"
+      },
+      "choice": {
+        "en-US": "We built no delete button for one message, so that nobody can change what was said. Write in the help centre what people should leave out, and never ask for a password or a copy of an ID card.",
+        "de-DE": "Einen Löschknopf für einzelne Nachrichten gibt es nicht, damit niemand ändern kann, was gesagt wurde. Schreiben Sie ins Hilfecenter, was man weglassen soll, und fragen Sie nie nach einem Passwort oder einer Ausweiskopie.",
+        "fr-FR": "Il n’y a pas de bouton pour supprimer un message, pour que personne ne change ce qui a été dit. Écrivez dans le centre d’aide ce qu’il ne faut pas envoyer, et ne demandez jamais un mot de passe ni une copie de pièce d’identité.",
+        "da-DK": "Der er ingen knap til at slette en enkelt besked, så ingen kan ændre, hvad der blev sagt. Skriv i hjælpecentret, hvad folk skal lade være med at sende, og bed aldrig om en adgangskode eller en kopi af legitimation.",
+        "cs-CZ": "Tlačítko na smazání jedné zprávy jsme neudělali, aby nikdo nemohl změnit, co zaznělo. Do centra nápovědy napište, co nemají lidé posílat, a nikdy si neříkejte o heslo ani kopii dokladu.",
+        "ar-EG": "لم نضع زرًا لحذف رسالة واحدة كي لا يغيّر أحد ما قيل. اكتب في مركز المساعدة ما ينبغي عدم إرساله، ولا تطلب أبدًا كلمة مرور أو صورة هوية.",
+        "zh-CN": "我们没有提供删除单条消息的按钮，以免有人改动说过的内容。请在帮助中心写明哪些内容不要发送，切勿索要密码或证件复印件。",
+        "zh-TW": "我們沒有提供刪除單則訊息的按鈕，以免有人改動說過的內容。請在說明中心寫明哪些內容不要傳送，切勿索取密碼或證件影本。"
+      }
+    },
+    {
+      "key": "who-reads",
+      "rev": 1,
+      "ask": "lawyer",
+      "countries": [
+        "EU",
+        "GB"
+      ],
+      "where": [
+        "setting:team_members.agent_id",
+        "setting:ticket_people.address"
+      ],
+      "title": {
+        "en-US": "Who can read a ticket",
+        "de-DE": "Wer ein Ticket lesen kann",
+        "fr-FR": "Qui peut lire un ticket",
+        "da-DK": "Hvem der kan læse en sag",
+        "cs-CZ": "Kdo může číst tiket",
+        "ar-EG": "من يمكنه قراءة التذكرة",
+        "zh-CN": "谁能阅读工单",
+        "zh-TW": "誰能閱讀工單"
+      },
+      "does": {
+        "en-US": "An agent reads the tickets of their teams and any handed to them, and the list of all customers with their addresses. A desk admin reads every ticket. Whoever stands on a ticket's Cc gets each new reply by e-mail.",
+        "de-DE": "Agenten lesen die Tickets ihrer Teams, die ihnen übergebenen und die Liste aller Kunden mit ihren Adressen. Wer den Helpdesk verwaltet, liest jedes Ticket. Wer im Cc eines Tickets steht, bekommt jede neue Antwort per E-Mail.",
+        "fr-FR": "Un agent lit les tickets de ses équipes et ceux qui lui sont confiés, ainsi que la liste de tous les clients avec leurs adresses. L’administrateur du support lit tous les tickets. Qui est en Cc d’un ticket reçoit chaque nouvelle réponse par e-mail.",
+        "da-DK": "En medarbejder læser sagerne i sine teams, de sager, der er givet til vedkommende, og listen over alle kunder med adresser. En administrator læser alle sager. Den, der står som Cc på en sag, får hvert nyt svar på mail.",
+        "cs-CZ": "Pracovník čte tikety svých týmů, ty, které mu předali, a seznam všech zákazníků s adresami. Správce podpory čte všechny tikety. Kdo je u tiketu v kopii, dostane každou novou odpověď e-mailem.",
+        "ar-EG": "يقرأ الموظف تذاكر فرقه وما أُسند إليه، وقائمة كل العملاء بعناوينهم. ويقرأ مدير مكتب الدعم كل التذاكر. ومن كان في نسخة التذكرة يصله كل رد جديد بالبريد.",
+        "zh-CN": "客服人员可以阅读所在团队的工单、交给自己的工单，以及所有客户及其邮箱地址的列表。服务台管理员可以阅读所有工单。工单的抄送人会通过邮件收到每条新回复。",
+        "zh-TW": "客服人員可以閱讀所在團隊的工單、交給自己的工單，以及所有客戶及其電子郵件地址的清單。服務台管理員可以閱讀所有工單。工單的副本收件人會透過郵件收到每則新回覆。"
+      },
+      "why": {
+        "en-US": "Only people who need personal data for their work should see them, and your customer may not know who is in Cc.",
+        "de-DE": "Persönliche Daten sollen nur die sehen, die sie für ihre Arbeit brauchen, und Ihr Kunde weiß vielleicht nicht, wer im Cc steht.",
+        "fr-FR": "Seules les personnes qui en ont besoin pour leur travail devraient voir des données personnelles, et votre client ignore peut-être qui est en Cc.",
+        "da-DK": "Kun de, der skal bruge personlige oplysninger i deres arbejde, bør se dem, og din kunde ved måske ikke, hvem der står som Cc.",
+        "cs-CZ": "Osobní údaje mají vidět jen ti, kdo je potřebují k práci, a váš zákazník možná neví, kdo je v kopii.",
+        "ar-EG": "ينبغي ألا يرى البيانات الشخصية إلا من يحتاجها في عمله، وقد لا يعرف عميلك من الموجود في النسخة.",
+        "zh-CN": "只有工作需要的人才应看到个人数据，而您的客户可能不知道谁在抄送名单中。",
+        "zh-TW": "只有工作需要的人才應看到個人資料，而您的客戶可能不知道誰在副本名單中。"
+      },
+      "choice": {
+        "en-US": "We split tickets by team, so a team of its own keeps delicate matters apart. Keep the group of desk admins small, take people out when they leave, and read the Cc line before you answer.",
+        "de-DE": "Wir trennen Tickets nach Teams; ein eigenes Team hält heikle Themen für sich. Halten Sie die Gruppe der Helpdesk-Admins klein, nehmen Sie Ausgeschiedene heraus und lesen Sie die Cc-Zeile, bevor Sie antworten.",
+        "fr-FR": "Nous séparons les tickets par équipe ; une équipe à part isole les sujets délicats. Limitez le nombre d’administrateurs, retirez qui s’en va et lisez la ligne Cc avant de répondre.",
+        "da-DK": "Vi deler sager efter team, så et eget team holder følsomme emner for sig. Hold gruppen af administratorer lille, fjern folk, der stopper, og læs Cc-linjen, før du svarer.",
+        "cs-CZ": "Tikety dělíme podle týmů, takže choulostivé věci oddělíte vlastním týmem. Správců mějte málo, odcházející lidi odeberte a před odpovědí si přečtěte řádek Kopie.",
+        "ar-EG": "نفصل التذاكر حسب الفريق، ففريق مستقل يبقي المسائل الحساسة وحدها. اجعل عدد المديرين قليلًا، وأزل من يغادر، واقرأ سطر النسخة قبل الرد.",
+        "zh-CN": "我们按团队划分工单，因此可以用单独的团队处理敏感事项。请控制管理员人数，及时移除离职人员，回复前先查看抄送栏。",
+        "zh-TW": "我們按團隊劃分工單，因此可以用單獨的團隊處理敏感事項。請控制管理員人數，及時移除離職人員，回覆前先查看副本欄。"
+      }
+    },
+    {
+      "key": "notes-on-people",
+      "rev": 1,
+      "ask": "lawyer",
+      "countries": [
+        "EU",
+        "GB"
+      ],
+      "where": [
+        "setting:ticket_notes.body"
+      ],
+      "title": {
+        "en-US": "What your team writes about people",
+        "de-DE": "Was Ihr Team über Menschen schreibt",
+        "fr-FR": "Ce que votre équipe écrit sur les gens",
+        "da-DK": "Hvad dit team skriver om folk",
+        "cs-CZ": "Co váš tým píše o lidech",
+        "ar-EG": "ما يكتبه فريقك عن الناس",
+        "zh-CN": "团队写下的关于他人的内容",
+        "zh-TW": "團隊寫下的關於他人的內容"
+      },
+      "does": {
+        "en-US": "Internal notes never show on the customer's pages. But they are part of the customer's export unless somebody leaves one out, and they stay when you erase the customer.",
+        "de-DE": "Interne Notizen stehen nie auf den Seiten für Kunden. Sie gehören aber zum Export des Kunden, außer jemand lässt eine weg, und sie bleiben, wenn Sie den Kunden löschen.",
+        "fr-FR": "Les notes internes n’apparaissent jamais sur les pages du client. Mais elles font partie de son export, sauf si quelqu’un en écarte une, et elles restent quand vous effacez le client.",
+        "da-DK": "Interne noter vises aldrig på kundens sider. Men de er med i kundens eksport, medmindre nogen udelader en, og de bliver, når du sletter kunden.",
+        "cs-CZ": "Interní poznámky se zákazníkovi na stránkách nikdy nezobrazí. Jsou ale součástí jeho exportu, pokud některou někdo nevynechá, a po výmazu zákazníka zůstanou.",
+        "ar-EG": "لا تظهر الملاحظات الداخلية أبدًا في صفحات العميل. لكنها جزء من تصدير بياناته ما لم يستبعد أحد إحداها، وتبقى عند محو العميل.",
+        "zh-CN": "内部备注绝不会显示在客户页面上。但除非有人排除某条备注，它们会包含在客户的导出文件中；删除客户后备注仍会保留。",
+        "zh-TW": "內部備註絕不會顯示在客戶頁面上。但除非有人排除某則備註，它們會包含在客戶的匯出檔案中；刪除客戶後備註仍會保留。"
+      },
+      "why": {
+        "en-US": "Anybody can ask you for a copy of what you hold about them, and your notes are part of it. They must be to the point and not hurtful. Words about health, faith or politics have stricter rules.",
+        "de-DE": "Jeder kann eine Kopie dessen verlangen, was Sie über ihn haben, und Ihre Notizen gehören dazu. Sie müssen sachlich sein und dürfen nicht verletzen. Für Gesundheit, Glauben oder Politik gelten strengere Regeln.",
+        "fr-FR": "Chacun peut demander une copie de ce que vous avez sur lui, notes comprises. Elles doivent être objectives et jamais blessantes. La santé, la foi ou la politique ont des règles plus strictes.",
+        "da-DK": "Enhver kan bede om en kopi af det, du har om dem, og dine noter hører med. De skal være saglige og må ikke såre. Ord om helbred, tro eller politik har strengere regler.",
+        "cs-CZ": "Každý si může vyžádat kopii toho, co o něm máte, a poznámky k tomu patří. Musí být věcné a nesmějí urážet. Pro zdraví, víru nebo politiku platí přísnější pravidla.",
+        "ar-EG": "يحق لأي شخص أن يطلب نسخة مما لديك عنه، وملاحظاتك جزء منه. ويجب أن تكون موضوعية وغير جارحة. وللكلام عن الصحة أو الدين أو السياسة قواعد أشد.",
+        "zh-CN": "任何人都可以索取您所持有的关于他的资料副本，您的笔记也包括在内。笔记必须客观，不得伤人。涉及健康、信仰或政治的内容规则更严。",
+        "zh-TW": "任何人都可以索取您所持有的關於他的資料副本，您的筆記也包括在內。筆記必須客觀，不得傷人。涉及健康、信仰或政治的內容規則更嚴。"
+      },
+      "choice": {
+        "en-US": "We leave the notes, because they can hold what your team did and why. Write each one as if the customer reads it. After an erase, read the notes the screen counts for you and take names out by hand.",
+        "de-DE": "Wir lassen die Notizen stehen, weil darin stehen kann, was Ihr Team getan hat und warum. Schreiben Sie jede so, als ob der Kunde mitliest. Lesen Sie nach dem Löschen die Notizen, die Ihnen die Seite nennt, und nehmen Sie Namen von Hand heraus.",
+        "fr-FR": "Nous laissons les notes, car elles peuvent dire ce que votre équipe a fait et pourquoi. Écrivez chacune comme si le client la lisait. Après un effacement, relisez les notes que l’écran vous compte et ôtez les noms à la main.",
+        "da-DK": "Vi lader noterne stå, fordi de kan sige, hvad dit team gjorde og hvorfor. Skriv hver note, som om kunden læser med. Læs efter en sletning de noter, skærmen tæller op, og fjern navne i hånden.",
+        "cs-CZ": "Poznámky necháváme, protože v nich může být, co váš tým udělal a proč. Pište každou tak, jako by ji zákazník četl. Po výmazu si přečtěte poznámky, které vám obrazovka spočítá, a jména odstraňte ručně.",
+        "ar-EG": "نُبقي الملاحظات لأنها قد تبين ما فعله فريقك ولماذا. اكتب كل ملاحظة كأن العميل يقرؤها. وبعد المحو اقرأ الملاحظات التي تعدّها لك الشاشة وأزل الأسماء يدويًا.",
+        "zh-CN": "我们保留备注，因为其中可能写有团队做过什么以及原因。写每条备注时，请当作客户会读到。删除客户后，请查看页面列出数量的备注，并手动去掉姓名。",
+        "zh-TW": "我們保留備註，因為其中可能寫有團隊做過什麼以及原因。寫每則備註時，請當作客戶會讀到。刪除客戶後，請查看頁面列出數量的備註，並手動去掉姓名。"
+      }
+    },
+    {
+      "key": "erasing",
+      "rev": 1,
+      "ask": "lawyer",
+      "countries": [
+        "EU",
+        "GB"
+      ],
+      "where": [
+        "setting:customers.email"
+      ],
+      "title": {
+        "en-US": "What stays when you erase a customer",
+        "de-DE": "Was bleibt, wenn Sie einen Kunden löschen",
+        "fr-FR": "Ce qui reste quand vous effacez un client",
+        "da-DK": "Hvad der bliver, når du sletter en kunde",
+        "cs-CZ": "Co zůstane po výmazu zákazníka",
+        "ar-EG": "ما يبقى عند محو عميل",
+        "zh-CN": "删除客户后会留下什么",
+        "zh-TW": "刪除客戶後會留下什麼"
+      },
+      "does": {
+        "en-US": "Their name, addresses, words and files go, also from Cc lines, held mail and chats copied into tickets. Ticket codes, dates, your team's replies and the notes stay. So do copies in your connected mailbox and in your backups.",
+        "de-DE": "Name, Adressen, Worte und Dateien verschwinden, auch aus Cc-Zeilen, zurückgehaltenen E-Mails und Chats, die in Tickets kopiert sind. Ticketnummern, Daten, die Antworten Ihres Teams und die Notizen bleiben. Ebenso Kopien in Ihrem verbundenen Postfach und in Ihren Backups.",
+        "fr-FR": "Le nom, les adresses, les mots et les fichiers partent, aussi des lignes Cc, du courrier retenu et des chats copiés dans des tickets. Les numéros de ticket, les dates, les réponses de votre équipe et les notes restent. De même les copies dans votre boîte connectée et vos sauvegardes.",
+        "da-DK": "Navn, adresser, ord og filer forsvinder, også fra Cc-linjer, tilbageholdt post og chats kopieret ind i sager. Sagsnumre, datoer, dit teams svar og noterne bliver. Det gør kopier i din tilsluttede postkasse og dine backups også.",
+        "cs-CZ": "Jméno, adresy, slova a soubory zmizí, i z kopií, zadržené pošty a chatů zkopírovaných do tiketů. Čísla tiketů, data, odpovědi vašeho týmu a poznámky zůstanou. Stejně tak kopie v připojené schránce a v zálohách.",
+        "ar-EG": "يزول الاسم والعناوين والكلمات والملفات، ومن أسطر النسخ والبريد المحتجز والمحادثات المنسوخة إلى التذاكر أيضًا. وتبقى رموز التذاكر والتواريخ وردود فريقك والملاحظات. وكذلك النسخ في صندوق بريدك المتصل وفي نسخك الاحتياطية.",
+        "zh-CN": "姓名、地址、文字和文件都会删除，包括抄送栏、暂扣邮件以及复制到工单中的聊天。工单编号、日期、团队的回复和备注会保留。已连接邮箱和备份中的副本也会保留。",
+        "zh-TW": "姓名、地址、文字和檔案都會刪除，包括副本欄、暫扣郵件以及複製到工單中的聊天。工單編號、日期、團隊的回覆和備註會保留。已連接信箱和備份中的副本也會保留。"
+      },
+      "why": {
+        "en-US": "Who asks you to erase them gets a true answer, and you need a reason for what stays.",
+        "de-DE": "Wer Sie ums Löschen bittet, bekommt eine wahre Antwort, und für das, was bleibt, brauchen Sie einen Grund.",
+        "fr-FR": "Qui vous demande de l’effacer reçoit une réponse exacte, et vous avez besoin d’une raison pour ce qui reste.",
+        "da-DK": "Den, der beder om at blive slettet, skal have et sandt svar, og du skal have en grund til det, der bliver.",
+        "cs-CZ": "Kdo vás požádá o výmaz, dostane pravdivou odpověď, a pro to, co zůstane, potřebujete důvod.",
+        "ar-EG": "من يطلب منك محوه يحصل على جواب صادق، وتحتاج إلى سبب لما يبقى.",
+        "zh-CN": "请求删除的人应得到真实的答复，而对于保留的内容，您需要有理由。",
+        "zh-TW": "請求刪除的人應得到真實的答覆，而對於保留的內容，您需要有理由。"
+      },
+      "choice": {
+        "en-US": "Codes and dates stay so that your figures still add up. The screen shows before you confirm what goes and what stays. Delete the copies in the mailbox by hand, and say in your privacy page how long your backups are kept.",
+        "de-DE": "Nummern und Daten bleiben, damit Ihre Zahlen weiter stimmen. Vor dem Bestätigen zeigt die Seite, was geht und was bleibt. Löschen Sie die Kopien im Postfach von Hand, und schreiben Sie in Ihre Datenschutzerklärung, wie lange Backups bleiben.",
+        "fr-FR": "Les numéros et les dates restent pour que vos chiffres soient justes. Avant la confirmation, l’écran montre ce qui part et ce qui reste. Supprimez à la main les copies de la boîte, et dites dans votre page de confidentialité combien de temps vos sauvegardes sont gardées.",
+        "da-DK": "Numre og datoer bliver, så dine tal stadig stemmer. Før du bekræfter, viser skærmen, hvad der forsvinder, og hvad der bliver. Slet selv kopierne i postkassen, og skriv på din side om privatliv, hvor længe backups gemmes.",
+        "cs-CZ": "Čísla a data zůstávají, aby vaše přehledy seděly. Než výmaz potvrdíte, obrazovka ukáže, co zmizí a co zůstane. Kopie ve schránce smažte ručně a na stránce o soukromí uveďte, jak dlouho se drží zálohy.",
+        "ar-EG": "تبقى الرموز والتواريخ لتظل أرقامك صحيحة. وقبل التأكيد تبين الشاشة ما يزول وما يبقى. احذف النسخ من صندوق البريد يدويًا، واذكر في صفحة الخصوصية مدة حفظ نسخك الاحتياطية.",
+        "zh-CN": "保留编号和日期，是为了让统计数字仍然准确。确认之前，页面会显示删除哪些、保留哪些。请手动删除邮箱中的副本，并在隐私页面说明备份保留多久。",
+        "zh-TW": "保留編號和日期，是為了讓統計數字仍然準確。確認之前，頁面會顯示刪除哪些、保留哪些。請手動刪除信箱中的副本，並在隱私頁面說明備份保留多久。"
+      }
+    },
+    {
+      "key": "team-figures",
+      "rev": 1,
+      "ask": "lawyer",
+      "where": [
+        "setting:desk_settings.per_person",
+        "setting:desk_settings.ratings_on"
+      ],
+      "title": {
+        "en-US": "Figures and ratings about your team",
+        "de-DE": "Zahlen und Bewertungen über Ihr Team",
+        "fr-FR": "Les chiffres et les notes sur votre équipe",
+        "da-DK": "Tal og vurderinger om dit team",
+        "cs-CZ": "Čísla a hodnocení vašeho týmu",
+        "ar-EG": "أرقام وتقييمات عن فريقك",
+        "zh-CN": "关于团队的数据和评价",
+        "zh-TW": "關於團隊的數據和評價"
+      },
+      "does": {
+        "en-US": "Reports and ratings count by team, and a team of fewer than three people gets no row. How many open tickets each person has shows only if you switch it on. Each reply and change carries a name and a time, and the customer sees the first name of who answered.",
+        "de-DE": "Berichte und Bewertungen zählen nach Teams, und ein Team mit weniger als drei Personen bekommt keine Zeile. Wie viele offene Tickets jede Person hat, zeigt sich nur, wenn Sie es einschalten. Jede Antwort und Änderung trägt Namen und Uhrzeit, und der Kunde sieht den Vornamen der Person, die geantwortet hat.",
+        "fr-FR": "Les rapports et les notes comptent par équipe, et une équipe de moins de trois personnes n’a pas de ligne. Le nombre de tickets ouverts par personne n’apparaît que si vous l’activez. Chaque réponse et chaque changement porte un nom et une heure, et le client voit le prénom de qui a répondu.",
+        "da-DK": "Rapporter og vurderinger tæller efter team, og et team med færre end tre personer får ingen række. Hvor mange åbne sager hver person har, vises kun, hvis du slår det til. Hvert svar og hver ændring bærer navn og tidspunkt, og kunden ser fornavnet på den, der svarede.",
+        "cs-CZ": "Přehledy a hodnocení se počítají po týmech a tým s méně než třemi lidmi nemá řádek. Kolik otevřených tiketů má kdo, uvidíte, jen když to zapnete. Každá odpověď a změna nese jméno a čas a zákazník vidí křestní jméno toho, kdo odpověděl.",
+        "ar-EG": "تُحسب التقارير والتقييمات حسب الفريق، ولا يظهر صف لفريق يقل عن ثلاثة أشخاص. ولا يظهر عدد التذاكر المفتوحة لكل شخص إلا إذا فعّلته. ويحمل كل رد وتغيير اسمًا ووقتًا، ويرى العميل الاسم الأول لمن أجاب.",
+        "zh-CN": "报告和评价按团队统计，少于三人的团队不单独显示。只有在您开启后，才会显示每个人有多少未结工单。每条回复和更改都带有姓名和时间，客户能看到回复者的名字。",
+        "zh-TW": "報告和評價按團隊統計，少於三人的團隊不單獨顯示。只有在您開啟後，才會顯示每個人有多少未結工單。每則回覆和變更都帶有姓名和時間，客戶能看到回覆者的名字。"
+      },
+      "why": {
+        "en-US": "In Germany a works council has a say when a tool can watch how people work. In France you tell your team, and the CSE where there is one, before you start. In the EU and the United Kingdom your team must know what is kept about them and why.",
+        "de-DE": "In Deutschland bestimmt ein Betriebsrat mit, wenn ein Programm überwachen kann, wie Menschen arbeiten. In Frankreich sagen Sie es vorher Ihrem Team und, wo es ihn gibt, dem CSE. In der EU und im Vereinigten Königreich muss Ihr Team wissen, was über es gespeichert wird und warum.",
+        "fr-FR": "En Allemagne, le comité d’entreprise a son mot à dire quand un outil peut surveiller le travail. En France, vous informez avant l’équipe et, s’il existe, consultez le CSE. Dans l’UE et au Royaume-Uni, votre équipe doit savoir ce qui est conservé sur elle et pourquoi.",
+        "da-DK": "I Tyskland har et samarbejdsudvalg medbestemmelse, når et værktøj kan overvåge, hvordan folk arbejder. I Frankrig siger du det til teamet og til CSE, hvor det findes, før du begynder. I EU og Storbritannien skal dit team vide, hvad der gemmes om dem og hvorfor.",
+        "cs-CZ": "V Německu spolurozhoduje rada zaměstnanců, když nástroj může sledovat, jak lidé pracují. Ve Francii to předem řeknete týmu a radě CSE, pokud ji máte. V EU a ve Spojeném království musí tým vědět, co se o něm uchovává a proč.",
+        "ar-EG": "في ألمانيا لمجلس العمال رأي عندما يمكن لأداة أن تراقب طريقة عمل الناس. وفي فرنسا تخبر فريقك ولجنة CSE إن وُجدت قبل أن تبدأ. وفي الاتحاد الأوروبي والمملكة المتحدة يجب أن يعرف فريقك ما يُحفظ عنه ولماذا.",
+        "zh-CN": "在德国，如果工具能够监控员工的工作方式，企业职工委员会有共同决定权。在法国，您须事先告知团队以及 CSE（如有）。在欧盟和英国，您的团队必须知道保存了哪些与他们有关的信息以及原因。",
+        "zh-TW": "在德國，如果工具能夠監控員工的工作方式，企業職工委員會有共同決定權。在法國，您須事先告知團隊以及 CSE（如有）。在歐盟和英國，您的團隊必須知道保存了哪些與他們有關的資訊以及原因。"
+      },
+      "choice": {
+        "en-US": "We built no ranking of people, on purpose. Tell your team in writing what is kept, and settle it with the works council before you start, not only before you switch on ratings or the workload of each person.",
+        "de-DE": "Eine Rangliste von Personen haben wir mit Absicht nicht gebaut. Sagen Sie Ihrem Team schriftlich, was gespeichert wird, und klären Sie es mit dem Betriebsrat, bevor Sie anfangen, nicht erst vor dem Einschalten von Bewertungen oder Auslastung pro Person.",
+        "fr-FR": "Nous n’avons volontairement créé aucun classement des personnes. Dites par écrit à votre équipe ce qui est conservé, et réglez-le avec ses représentants avant de commencer, pas seulement avant d’activer les notes ou la charge par personne.",
+        "da-DK": "Vi har med vilje ikke lavet en rangliste over personer. Fortæl dit team skriftligt, hvad der gemmes, og få det på plads med samarbejdsudvalget, før I begynder, ikke kun før du slår vurderinger eller arbejdsbyrde pr. person til.",
+        "cs-CZ": "Žebříček lidí jsme záměrně neudělali. Řekněte týmu písemně, co se uchovává, a vyřešte to s radou zaměstnanců dřív, než začnete, ne až před zapnutím hodnocení nebo vytížení podle lidí.",
+        "ar-EG": "لم نُنشئ ترتيبًا للأشخاص عن قصد. أخبر فريقك كتابةً بما يُحفظ، واتفق عليه مع مجلس العمال قبل أن تبدأ، لا قبل تفعيل التقييمات أو عبء العمل لكل شخص فقط.",
+        "zh-CN": "我们有意不做个人排名。请书面告知团队保存了哪些信息，并在开始使用之前与职工委员会商定，而不只是在开启评价或个人工作量之前。",
+        "zh-TW": "我們有意不做個人排名。請書面告知團隊保存了哪些資訊，並在開始使用之前與職工委員會商定，而不只是在開啟評價或個人工作量之前。"
+      }
+    },
+    {
+      "key": "rating-mails",
+      "rev": 1,
+      "ask": "lawyer",
+      "where": [
+        "setting:desk_settings.ratings_on"
+      ],
+      "title": {
+        "en-US": "E-mails that ask “Did we help?”",
+        "de-DE": "E-Mails mit der Frage „Haben wir geholfen?“",
+        "fr-FR": "Les e-mails qui demandent si l’aide a servi",
+        "da-DK": "Mails, der spørger, om I hjalp",
+        "cs-CZ": "E-maily s dotazem, zda jsme pomohli",
+        "ar-EG": "رسائل تسأل إن كنا قد ساعدنا",
+        "zh-CN": "询问“我们帮到您了吗”的邮件",
+        "zh-TW": "詢問「我們幫到您了嗎」的郵件"
+      },
+      "does": {
+        "en-US": "Off until you switch it on. Then each customer with a confirmed address gets one e-mail about a day after a request is solved, also somebody whose page says they said no to surveys. The e-mail has no link to stop them.",
+        "de-DE": "Aus, bis Sie es einschalten. Dann bekommt jeder Kunde mit bestätigter Adresse etwa einen Tag nach der Lösung eine E-Mail, auch wer laut seiner Kundenseite keine Umfragen wünscht. Einen Link zum Abbestellen hat die E-Mail nicht.",
+        "fr-FR": "Désactivé au départ. Une fois activé, chaque client à l’adresse confirmée reçoit un e-mail environ un jour après la résolution, même celui dont la page dit qu’il a refusé les enquêtes. L’e-mail n’a pas de lien pour arrêter.",
+        "da-DK": "Slået fra, til du slår det til. Så får hver kunde med bekræftet adresse én mail cirka en dag efter løsningen, også den, hvis side siger nej til undersøgelser. Mailen har intet link til at stoppe dem.",
+        "cs-CZ": "Vypnuto, dokud to nezapnete. Pak každý zákazník s potvrzenou adresou dostane asi den po vyřešení jeden e-mail, i ten, kdo podle své stránky průzkumy odmítl. Odkaz na odhlášení v e-mailu není.",
+        "ar-EG": "متوقف حتى تفعّله. بعدها يتلقى كل عميل أكد عنوانه رسالة واحدة بعد نحو يوم من حل الطلب، حتى من تقول صفحته إنه رفض الاستبيانات. ولا تحتوي الرسالة على رابط لإيقافها.",
+        "zh-CN": "默认关闭。开启后，每位已确认邮箱地址的客户会在请求解决约一天后收到一封邮件，即使其页面显示已拒绝调查。邮件中没有退订链接。",
+        "zh-TW": "預設關閉。開啟後，每位已確認電子郵件地址的客戶會在請求解決約一天後收到一封郵件，即使其頁面顯示已拒絕調查。郵件中沒有取消訂閱連結。"
+      },
+      "why": {
+        "en-US": "Germany's highest civil court counts asking how satisfied somebody is as advertising. That needs a yes before, or an exception for your own customers that asks for a way to say no in every e-mail.",
+        "de-DE": "Der Bundesgerichtshof sieht die Frage nach der Zufriedenheit als Werbung an. Dafür braucht es vorher ein Ja oder eine Ausnahme für eigene Kunden, bei der jede E-Mail sagen muss, wie man widerspricht.",
+        "fr-FR": "La plus haute juridiction civile allemande voit une publicité dans une question sur la satisfaction. Il faut un oui préalable, ou une exception pour vos clients qui exige dans chaque e-mail un moyen de dire non.",
+        "da-DK": "Tysklands øverste civile domstol ser et spørgsmål om tilfredshed som reklame. Det kræver et ja først eller en undtagelse for egne kunder, hvor hver mail skal sige, hvordan man siger nej.",
+        "cs-CZ": "Nejvyšší německý civilní soud považuje dotaz na spokojenost za reklamu. K té je potřeba předchozí souhlas, nebo výjimka pro vlastní zákazníky, kdy každý e-mail musí říct, jak odmítnout.",
+        "ar-EG": "تعدّ أعلى محكمة مدنية في ألمانيا السؤال عن الرضا إعلانًا. ويحتاج ذلك إلى موافقة مسبقة، أو إلى استثناء لعملائك يشترط ذكر طريقة الرفض في كل رسالة.",
+        "zh-CN": "德国最高民事法院把满意度询问视为广告。这需要事先同意，或者符合针对自有客户的例外，而该例外要求每封邮件都说明如何拒绝。",
+        "zh-TW": "德國最高民事法院把滿意度詢問視為廣告。這需要事先同意，或者符合針對自有客戶的例外，而該例外要求每封郵件都說明如何拒絕。"
+      },
+      "choice": {
+        "en-US": "We left it off. This version can't leave one person out, so keep it off in Germany, and elsewhere switch it on only if you could live with asking everybody.",
+        "de-DE": "Wir haben es ausgeschaltet gelassen. Diese Version kann niemanden einzeln auslassen. Lassen Sie es in Deutschland aus, und schalten Sie es anderswo nur ein, wenn es für Sie in Ordnung ist, alle zu fragen.",
+        "fr-FR": "Nous l’avons laissé désactivé. Cette version ne peut pas épargner une seule personne : laissez-le désactivé en Allemagne, et ailleurs ne l’activez que si interroger tout le monde vous convient.",
+        "da-DK": "Vi lod det være slået fra. Denne version kan ikke springe en enkelt person over, så lad det være slået fra i Tyskland, og slå det kun til andre steder, hvis det er i orden at spørge alle.",
+        "cs-CZ": "Nechali jsme to vypnuté. Tato verze neumí vynechat jednoho člověka, v Německu to proto nechte vypnuté a jinde zapněte, jen pokud je v pořádku ptát se všech.",
+        "ar-EG": "تركناه متوقفًا. لا تستطيع هذه النسخة استثناء شخص واحد، فأبقه متوقفًا في ألمانيا، ولا تفعّله في غيرها إلا إن كان سؤال الجميع مقبولًا لديك.",
+        "zh-CN": "我们默认将其关闭。此版本无法单独排除某个人，因此在德国请保持关闭；在其他地方，只有在可以询问所有人的情况下才开启。",
+        "zh-TW": "我們預設將其關閉。此版本無法單獨排除某個人，因此在德國請保持關閉；在其他地方，只有在可以詢問所有人的情況下才開啟。"
+      }
+    },
+    {
+      "key": "automatic-answers",
+      "rev": 1,
+      "ask": "lawyer",
+      "countries": [
+        "EU"
+      ],
+      "where": [
+        "legal:privacy"
+      ],
+      "title": {
+        "en-US": "When a machine answers",
+        "de-DE": "Wenn eine Maschine antwortet",
+        "fr-FR": "Quand une machine répond",
+        "da-DK": "Når en maskine svarer",
+        "cs-CZ": "Když odpovídá stroj",
+        "ar-EG": "عندما تجيب آلة",
+        "zh-CN": "由机器回答时",
+        "zh-TW": "由機器回答時"
+      },
+      "does": {
+        "en-US": "On tickets only people answer; the desk's own e-mails are fixed texts. The add-on Live chat can let an AI service pick from answers you wrote. That is off at the start; once on, the chat says so in its first line, names the service and marks each automatic answer.",
+        "de-DE": "Auf Tickets antworten nur Menschen; die eigenen E-Mails des Helpdesks sind feste Texte. Das Add-on Live chat kann einen KI-Dienst aus Antworten wählen lassen, die Sie geschrieben haben. Das ist anfangs aus; ist es an, sagt es der Chat in der ersten Zeile, nennt den Dienst und kennzeichnet jede automatische Antwort.",
+        "fr-FR": "Sur les tickets, seules des personnes répondent ; les e-mails du support sont des textes fixes. L’add-on Live chat peut laisser un service d’IA choisir parmi vos réponses. C’est désactivé au départ ; une fois activé, le chat le dit dès la première ligne, nomme le service et signale chaque réponse automatique.",
+        "da-DK": "På sager svarer kun mennesker; supportens egne mails er faste tekster. Add-on’et Live chat kan lade en AI-tjeneste vælge blandt svar, du har skrevet. Det er slået fra i starten; når det er til, siger chatten det i første linje, nævner tjenesten og mærker hvert automatisk svar.",
+        "cs-CZ": "Na tikety odpovídají jen lidé; vlastní e-maily podpory jsou pevné texty. Doplněk Live chat může nechat službu AI vybírat z odpovědí, které jste napsali. Na začátku je to vypnuté; po zapnutí to chat řekne v prvním řádku, uvede službu a označí každou automatickou odpověď.",
+        "ar-EG": "لا يجيب عن التذاكر إلا أشخاص، ورسائل مكتب الدعم نصوص ثابتة. ويمكن لإضافة Live chat أن تجعل خدمة ذكاء اصطناعي تختار من إجابات كتبتها أنت. وهذا متوقف في البداية، وعند تفعيله تقول المحادثة ذلك في سطرها الأول وتسمي الخدمة وتميّز كل إجابة تلقائية.",
+        "zh-CN": "工单只由人回复；服务台自动发送的邮件是固定文本。附加组件 Live chat 可以让人工智能服务从您写好的答案中选择。该功能默认关闭；开启后，聊天会在第一行说明，写明服务名称，并标记每条自动回答。",
+        "zh-TW": "工單只由人回覆；服務台自動寄出的郵件是固定文字。附加元件 Live chat 可以讓人工智慧服務從您寫好的答案中選擇。該功能預設關閉；開啟後，聊天會在第一行說明，寫明服務名稱，並標記每則自動回答。"
+      },
+      "why": {
+        "en-US": "Since August 2026 people in the EU have to be told when they talk to a machine, unless it is plain to see. What they write goes to the AI service you chose.",
+        "de-DE": "Seit August 2026 müssen Menschen in der EU erfahren, wenn sie mit einer Maschine sprechen, außer es ist offensichtlich. Was sie schreiben, geht an den KI-Dienst, den Sie gewählt haben.",
+        "fr-FR": "Depuis août 2026, dans l’UE, les gens doivent savoir qu’ils parlent à une machine, sauf si cela saute aux yeux. Ce qu’ils écrivent part au service d’IA que vous avez choisi.",
+        "da-DK": "Siden august 2026 skal folk i EU have at vide, når de taler med en maskine, medmindre det er tydeligt. Det, de skriver, går til den AI-tjeneste, du har valgt.",
+        "cs-CZ": "Od srpna 2026 se lidé v EU musí dozvědět, že mluví se strojem, pokud to není zjevné. Co napíší, jde službě AI, kterou jste si vybrali.",
+        "ar-EG": "منذ أغسطس 2026 يجب إخبار الناس في الاتحاد الأوروبي عندما يتحدثون إلى آلة ما لم يكن ذلك واضحًا. وما يكتبونه يذهب إلى خدمة الذكاء الاصطناعي التي اخترتها.",
+        "zh-CN": "自 2026 年 8 月起，在欧盟必须告知人们正在与机器对话，除非显而易见。他们写的内容会发送到您选择的人工智能服务。",
+        "zh-TW": "自 2026 年 8 月起，在歐盟必須告知人們正在與機器對話，除非顯而易見。他們寫的內容會傳送到您選擇的人工智慧服務。"
+      },
+      "choice": {
+        "en-US": "We let the machine pick only answers you wrote, and a person can take over at any time. Name the AI service in your privacy page, and read your answers again now and then.",
+        "de-DE": "Die Maschine wählt nur aus Antworten, die Sie geschrieben haben, und eine Person kann jederzeit übernehmen. Nennen Sie den KI-Dienst in Ihrer Datenschutzerklärung und lesen Sie Ihre Antworten ab und zu wieder durch.",
+        "fr-FR": "La machine ne choisit que parmi vos réponses, et une personne peut prendre le relais à tout moment. Nommez le service d’IA dans votre page de confidentialité et relisez vos réponses de temps en temps.",
+        "da-DK": "Maskinen vælger kun blandt svar, du har skrevet, og et menneske kan altid tage over. Nævn AI-tjenesten på din side om privatliv, og læs dine svar igennem af og til.",
+        "cs-CZ": "Stroj vybírá jen z odpovědí, které jste napsali, a člověk může kdykoli převzít hovor. Službu AI uveďte na stránce o soukromí a své odpovědi si občas znovu přečtěte.",
+        "ar-EG": "لا تختار الآلة إلا من إجابات كتبتها، ويمكن لشخص أن يتولى المحادثة في أي وقت. اذكر خدمة الذكاء الاصطناعي في صفحة الخصوصية، وراجع إجاباتك من حين لآخر.",
+        "zh-CN": "机器只能从您写好的答案中选择，并且随时可以由人接手。请在隐私页面写明人工智能服务的名称，并不时重读您的答案。",
+        "zh-TW": "機器只能從您寫好的答案中選擇，並且隨時可以由人接手。請在隱私頁面寫明人工智慧服務的名稱，並不時重讀您的答案。"
+      }
+    },
+    {
+      "key": "chat-copies",
+      "rev": 1,
+      "ask": "lawyer",
+      "countries": [
+        "EU",
+        "GB"
+      ],
+      "where": [
+        "setting:ticket_chat_lines.body"
+      ],
+      "title": {
+        "en-US": "Chats copied into tickets",
+        "de-DE": "Chats, die in Tickets kopiert werden",
+        "fr-FR": "Les chats copiés dans les tickets",
+        "da-DK": "Chats, der kopieres ind i sager",
+        "cs-CZ": "Chaty zkopírované do tiketů",
+        "ar-EG": "محادثات منسوخة إلى التذاكر",
+        "zh-CN": "复制到工单中的聊天",
+        "zh-TW": "複製到工單中的聊天"
+      },
+      "does": {
+        "en-US": "When your team makes a chat into a ticket or adds it to one, its lines are copied there. Your team sees the copy; the customer doesn't. Live chat deletes old chats after the time you set there, 12 months at the start, but the copy stays.",
+        "de-DE": "Macht Ihr Team aus einem Chat ein Ticket oder fügt ihn einem hinzu, werden die Zeilen dorthin kopiert. Ihr Team sieht die Kopie, der Kunde nicht. Live chat löscht alte Chats nach der Zeit, die Sie dort einstellen, anfangs nach 12 Monaten, aber die Kopie bleibt.",
+        "fr-FR": "Quand votre équipe fait d’un chat un ticket ou l’ajoute à un ticket, ses lignes y sont copiées. Votre équipe voit la copie, pas le client. Live chat supprime les vieux chats après la durée réglée, 12 mois au départ, mais la copie reste.",
+        "da-DK": "Når dit team laver en chat om til en sag eller føjer den til en, kopieres linjerne dertil. Dit team ser kopien, kunden gør ikke. Live chat sletter gamle chats efter den tid, du vælger der, 12 måneder fra start, men kopien bliver.",
+        "cs-CZ": "Když váš tým udělá z chatu tiket nebo ho k němu přidá, řádky se tam zkopírují. Kopii vidí váš tým, zákazník ne. Live chat staré chaty po nastavené době smaže, na začátku po 12 měsících, ale kopie zůstane.",
+        "ar-EG": "عندما يحوّل فريقك محادثة إلى تذكرة أو يضيفها إلى تذكرة، تُنسخ أسطرها إليها. يرى فريقك النسخة ولا يراها العميل. وتحذف Live chat المحادثات القديمة بعد المدة التي تحددها هناك، وهي 12 شهرًا في البداية، لكن النسخة تبقى.",
+        "zh-CN": "团队把聊天转为工单或添加到工单时，聊天内容会复制过去。团队能看到副本，客户看不到。Live chat 会在您设定的时间（初始为 12 个月）后删除旧聊天，但副本仍然保留。",
+        "zh-TW": "團隊把聊天轉為工單或新增到工單時，聊天內容會複製過去。團隊能看到副本，客戶看不到。Live chat 會在您設定的時間（初始為 12 個月）後刪除舊聊天，但副本仍然保留。"
+      },
+      "why": {
+        "en-US": "Who chats may think the chat is gone when the window closes. Your privacy page has to say that it is kept, and for how long.",
+        "de-DE": "Wer chattet, glaubt vielleicht, dass der Chat mit dem Fenster verschwindet. Ihre Datenschutzerklärung muss sagen, dass er bleibt und wie lange.",
+        "fr-FR": "Qui discute peut croire que le chat disparaît avec la fenêtre. Votre page de confidentialité doit dire qu’il est gardé, et combien de temps.",
+        "da-DK": "Den, der chatter, tror måske, at chatten er væk, når vinduet lukkes. Din side om privatliv skal sige, at den gemmes, og hvor længe.",
+        "cs-CZ": "Kdo chatuje, si může myslet, že chat zmizí se zavřením okna. Vaše stránka o soukromí musí říct, že se uchovává a jak dlouho.",
+        "ar-EG": "قد يظن من يتحدث أن المحادثة تزول بإغلاق النافذة. ويجب أن تذكر صفحة الخصوصية أنها تُحفظ وإلى متى.",
+        "zh-CN": "聊天的人可能以为关闭窗口后聊天就消失了。您的隐私页面必须说明聊天会被保存以及保存多久。",
+        "zh-TW": "聊天的人可能以為關閉視窗後聊天就消失了。您的隱私頁面必須說明聊天會被保存以及保存多久。"
+      },
+      "choice": {
+        "en-US": "We copy the lines so that the ticket can be understood later. Name both times in your privacy page. When you erase a customer, what they wrote in the copy goes too.",
+        "de-DE": "Wir kopieren die Zeilen, damit man das Ticket später versteht. Nennen Sie beide Zeiten in Ihrer Datenschutzerklärung. Löschen Sie einen Kunden, verschwindet auch, was er in der Kopie geschrieben hat.",
+        "fr-FR": "Nous copions les lignes pour que le ticket reste compréhensible. Indiquez les deux durées dans votre page de confidentialité. Quand vous effacez un client, ce qu’il a écrit dans la copie part aussi.",
+        "da-DK": "Vi kopierer linjerne, så sagen kan forstås senere. Nævn begge tider på din side om privatliv. Når du sletter en kunde, forsvinder det, kunden skrev i kopien, også.",
+        "cs-CZ": "Řádky kopírujeme, aby byl tiket později srozumitelný. Na stránce o soukromí uveďte obě doby. Když zákazníka vymažete, zmizí i to, co v kopii napsal.",
+        "ar-EG": "ننسخ الأسطر كي تُفهم التذكرة لاحقًا. اذكر المدتين في صفحة الخصوصية. وعند محو عميل يزول أيضًا ما كتبه في النسخة.",
+        "zh-CN": "我们复制聊天内容，是为了日后能看懂工单。请在隐私页面写明两个期限。删除客户时，其在副本中写的内容也会删除。",
+        "zh-TW": "我們複製聊天內容，是為了日後能看懂工單。請在隱私頁面寫明兩個期限。刪除客戶時，其在副本中寫的內容也會刪除。"
+      }
+    },
+    {
+      "key": "browser-storage",
+      "rev": 1,
+      "ask": "lawyer",
+      "countries": [
+        "EU",
+        "GB"
+      ],
+      "where": [
+        "setting:kb_votes.visitor_key",
+        "legal:privacy"
+      ],
+      "title": {
+        "en-US": "What the help centre keeps in the browser",
+        "de-DE": "Was das Hilfecenter im Browser speichert",
+        "fr-FR": "Ce que le centre d’aide garde dans le navigateur",
+        "da-DK": "Hvad hjælpecentret gemmer i browseren",
+        "cs-CZ": "Co centrum nápovědy ukládá v prohlížeči",
+        "ar-EG": "ما يحفظه مركز المساعدة في المتصفح",
+        "zh-CN": "帮助中心在浏览器中保存什么",
+        "zh-TW": "說明中心在瀏覽器中保存什麼"
+      },
+      "does": {
+        "en-US": "The chosen language and display, whether a notice was closed, and a random number once somebody says if an article helped, so each browser counts once. The app's pages have no advertising and no tracking, so there is no cookie banner.",
+        "de-DE": "Die gewählte Sprache und Darstellung, ob ein Hinweis geschlossen wurde, und eine Zufallszahl, sobald jemand sagt, ob ein Artikel geholfen hat, damit jeder Browser einmal zählt. Die Seiten der App haben weder Werbung noch Tracking, darum gibt es kein Cookie-Banner.",
+        "fr-FR": "La langue et l’affichage choisis, si une annonce a été fermée, et un nombre aléatoire quand quelqu’un dit si un article a aidé, pour que chaque navigateur compte une fois. Les pages de l’application n’ont ni publicité ni suivi, donc pas de bandeau de cookies.",
+        "da-DK": "Det valgte sprog og udseende, om en meddelelse er lukket, og et tilfældigt tal, når nogen siger, om en artikel hjalp, så hver browser tæller én gang. Appens sider har hverken reklame eller sporing, så der er intet cookiebanner.",
+        "cs-CZ": "Zvolený jazyk a vzhled, zda bylo zavřeno oznámení, a náhodné číslo, jakmile někdo řekne, zda článek pomohl, aby se každý prohlížeč počítal jednou. Stránky aplikace nemají reklamu ani sledování, proto tu není cookie lišta.",
+        "ar-EG": "اللغة والعرض المختاران، وهل أُغلق إشعار، ورقم عشوائي عندما يقول أحد إن كان المقال قد ساعده، كي يُحسب كل متصفح مرة واحدة. لا إعلانات ولا تتبع في صفحات التطبيق، لذلك لا يوجد شريط ملفات تعريف الارتباط.",
+        "zh-CN": "所选语言和显示方式、是否关闭过公告，以及有人评价文章是否有帮助时生成的随机数，以便每个浏览器只计一次。应用的页面没有广告，也没有跟踪，因此没有 Cookie 横幅。",
+        "zh-TW": "所選語言和顯示方式、是否關閉過公告，以及有人評價文章是否有幫助時產生的隨機數，以便每個瀏覽器只計一次。應用程式的頁面沒有廣告，也沒有追蹤，因此沒有 Cookie 橫幅。"
+      },
+      "why": {
+        "en-US": "Keeping something in a visitor's browser needs a yes, unless it is needed for what the visitor asked for.",
+        "de-DE": "Etwas im Browser eines Besuchers zu speichern braucht ein Ja, außer es ist für das nötig, was er wollte.",
+        "fr-FR": "Garder quelque chose dans le navigateur d’un visiteur demande un oui, sauf si c’est nécessaire à ce qu’il a demandé.",
+        "da-DK": "At gemme noget i en besøgendes browser kræver et ja, medmindre det er nødvendigt for det, den besøgende bad om.",
+        "cs-CZ": "Ukládat něco v prohlížeči návštěvníka vyžaduje souhlas, pokud to není nutné k tomu, co chtěl.",
+        "ar-EG": "حفظ شيء في متصفح الزائر يحتاج إلى موافقة، ما لم يكن ضروريًا لما طلبه.",
+        "zh-CN": "在访客的浏览器中保存内容需要征得同意，除非这是提供访客所需服务所必需的。",
+        "zh-TW": "在訪客的瀏覽器中保存內容需要徵得同意，除非這是提供訪客所需服務所必需的。"
+      },
+      "choice": {
+        "en-US": "We see all of this as needed for what people pressed, and keep nothing before they press. Name it in your privacy page. If you add analytics, a chat or a video, ask again whether you need a banner.",
+        "de-DE": "Wir halten all das für nötig, weil es auf einen Klick folgt, und speichern vorher nichts. Nennen Sie es in Ihrer Datenschutzerklärung. Kommen Statistik, ein Chat oder ein Video dazu, fragen Sie neu, ob Sie ein Banner brauchen.",
+        "fr-FR": "Nous jugeons tout cela nécessaire, car cela suit un clic, et ne gardons rien avant. Citez-le dans votre page de confidentialité. Si vous ajoutez des statistiques, un chat ou une vidéo, demandez à nouveau s’il faut un bandeau.",
+        "da-DK": "Vi mener, at alt dette er nødvendigt, fordi det følger et klik, og vi gemmer intet før. Nævn det på din side om privatliv. Tilføjer du statistik, en chat eller en video, så spørg igen, om du skal have et banner.",
+        "cs-CZ": "To vše považujeme za nutné, protože to následuje po kliknutí, a předtím nic neukládáme. Uveďte to na stránce o soukromí. Přidáte-li statistiky, chat nebo video, zeptejte se znovu, zda lištu potřebujete.",
+        "ar-EG": "نرى كل هذا ضروريًا لأنه يتبع نقرة من الزائر، ولا نحفظ شيئًا قبلها. اذكره في صفحة الخصوصية. وإن أضفت إحصاءات أو محادثة أو فيديو، فاسأل مجددًا إن كنت تحتاج إلى شريط.",
+        "zh-CN": "我们认为这些都是必需的，因为它们是在访客点击之后产生的，点击之前不保存任何内容。请在隐私页面中写明。如果您添加了统计、聊天或视频，请重新确认是否需要横幅。",
+        "zh-TW": "我們認為這些都是必需的，因為它們是在訪客點擊之後產生的，點擊之前不保存任何內容。請在隱私頁面中寫明。如果您新增了統計、聊天或影片，請重新確認是否需要橫幅。"
+      }
+    },
+    {
+      "key": "personal-links",
+      "rev": 1,
+      "ask": "lawyer",
+      "countries": [
+        "EU",
+        "GB"
+      ],
+      "where": [
+        "setting:tickets.link_expires_at"
+      ],
+      "title": {
+        "en-US": "Links that open a request",
+        "de-DE": "Links, die eine Anfrage öffnen",
+        "fr-FR": "Les liens qui ouvrent une demande",
+        "da-DK": "Links, der åbner en henvendelse",
+        "cs-CZ": "Odkazy, které otevřou žádost",
+        "ar-EG": "روابط تفتح الطلب",
+        "zh-CN": "可打开请求的链接",
+        "zh-TW": "可開啟請求的連結"
+      },
+      "does": {
+        "en-US": "E-mails about a request carry a link that opens it without a password, for 30 days from the newest e-mail. Whoever has the e-mail can read the whole request and answer it. A Cc gets no such link.",
+        "de-DE": "E-Mails zu einer Anfrage enthalten einen Link, der sie ohne Passwort öffnet, 30 Tage ab der neuesten E-Mail. Wer die E-Mail hat, kann die ganze Anfrage lesen und antworten. Personen im Cc bekommen keinen solchen Link.",
+        "fr-FR": "Les e-mails sur une demande portent un lien qui l’ouvre sans mot de passe, 30 jours à partir du dernier e-mail. Qui a l’e-mail peut lire toute la demande et y répondre. Un Cc ne reçoit pas ce lien.",
+        "da-DK": "Mails om en henvendelse har et link, der åbner den uden adgangskode, i 30 dage fra den nyeste mail. Den, der har mailen, kan læse hele henvendelsen og svare. En Cc får ikke sådan et link.",
+        "cs-CZ": "E-maily o žádosti obsahují odkaz, který ji otevře bez hesla, 30 dní od nejnovějšího e-mailu. Kdo má e-mail, může celou žádost číst a odpovědět. Lidé v kopii takový odkaz nedostanou.",
+        "ar-EG": "تحمل رسائل الطلب رابطًا يفتحه دون كلمة مرور لمدة 30 يومًا من أحدث رسالة. ومن لديه الرسالة يستطيع قراءة الطلب كله والرد عليه. ولا يحصل من في النسخة على هذا الرابط.",
+        "zh-CN": "关于请求的邮件带有一个链接，无需密码即可打开该请求，自最新一封邮件起 30 天内有效。拿到邮件的人可以阅读整个请求并回复。抄送人不会收到这种链接。",
+        "zh-TW": "關於請求的郵件帶有一個連結，無需密碼即可開啟該請求，自最新一封郵件起 30 天內有效。拿到郵件的人可以閱讀整個請求並回覆。副本收件人不會收到這種連結。"
+      },
+      "why": {
+        "en-US": "You have to protect personal data as well as the matter calls for. A link in a forwarded e-mail or a shared mailbox can be opened by others.",
+        "de-DE": "Sie müssen persönliche Daten so gut schützen, wie es die Sache verlangt. Einen Link in einer weitergeleiteten E-Mail oder einem gemeinsamen Postfach können andere öffnen.",
+        "fr-FR": "Vous devez protéger les données autant que le sujet l’exige. Un lien dans un e-mail transféré ou une boîte partagée peut être ouvert par d’autres.",
+        "da-DK": "Du skal beskytte personlige oplysninger så godt, som sagen kræver. Et link i en videresendt mail eller en fælles postkasse kan åbnes af andre.",
+        "cs-CZ": "Osobní údaje musíte chránit tak, jak to věc vyžaduje. Odkaz v přeposlaném e-mailu nebo společné schránce mohou otevřít i jiní.",
+        "ar-EG": "عليك حماية البيانات الشخصية بقدر ما يتطلبه الأمر. ويمكن لغير صاحبه فتح رابط في رسالة أُعيد توجيهها أو في صندوق مشترك.",
+        "zh-CN": "您必须按事项的敏感程度保护个人数据。转发邮件或共享邮箱中的链接可能被他人打开。",
+        "zh-TW": "您必須按事項的敏感程度保護個人資料。轉寄郵件或共用信箱中的連結可能被他人開啟。"
+      },
+      "choice": {
+        "en-US": "We chose a link because nobody wants a password for one question, and the e-mail says not to pass it on. For very delicate matters choose another way, such as the phone.",
+        "de-DE": "Wir haben uns für einen Link entschieden, weil niemand für eine Frage ein Passwort will, und die E-Mail sagt, dass man ihn nicht weitergeben soll. Für sehr heikle Themen nehmen Sie einen anderen Weg, etwa das Telefon.",
+        "fr-FR": "Nous avons choisi un lien, car personne ne veut un mot de passe pour une question, et l’e-mail dit de ne pas le transmettre. Pour un sujet très délicat, prenez une autre voie, comme le téléphone.",
+        "da-DK": "Vi valgte et link, fordi ingen vil have en adgangskode for ét spørgsmål, og mailen siger, at det ikke skal sendes videre. Brug en anden vej, for eksempel telefonen, til meget følsomme emner.",
+        "cs-CZ": "Zvolili jsme odkaz, protože kvůli jednomu dotazu nikdo nechce heslo, a e-mail říká, ať ho nikdo nepřeposílá. Pro velmi choulostivé věci zvolte jinou cestu, třeba telefon.",
+        "ar-EG": "اخترنا الرابط لأن أحدًا لا يريد كلمة مرور من أجل سؤال واحد، والرسالة تطلب عدم تمريره. وللأمور شديدة الحساسية اختر طريقًا آخر كالهاتف.",
+        "zh-CN": "我们选择链接，是因为没有人愿意为一个问题设置密码，而且邮件提醒不要转发。对于非常敏感的事项，请改用其他方式，例如电话。",
+        "zh-TW": "我們選擇連結，是因為沒有人願意為一個問題設定密碼，而且郵件提醒不要轉寄。對於非常敏感的事項，請改用其他方式，例如電話。"
+      }
+    },
+    {
+      "key": "legal-notice",
+      "rev": 1,
+      "ask": "lawyer",
+      "countries": [
+        "DE"
+      ],
+      "where": [
+        "legal:legal_notice"
+      ],
+      "title": {
+        "en-US": "Your legal notice (Impressum)",
+        "de-DE": "Ihr Impressum",
+        "fr-FR": "Vos mentions légales (Impressum)",
+        "da-DK": "Dine juridiske oplysninger (Impressum)",
+        "cs-CZ": "Vaše právní údaje (Impressum)",
+        "ar-EG": "البيانات القانونية لديك (Impressum)",
+        "zh-CN": "您的法律声明（Impressum）",
+        "zh-TW": "您的法律聲明（Impressum）"
+      },
+      "does": {
+        "en-US": "You write it. Once it is there, every page of the help centre links to it at the bottom.",
+        "de-DE": "Sie schreiben es. Sobald es da ist, steht der Link unten auf jeder Seite des Hilfecenters.",
+        "fr-FR": "Vous les rédigez. Dès qu’elles existent, chaque page du centre d’aide y renvoie en bas.",
+        "da-DK": "Du skriver dem. Når de er der, er der et link nederst på hver side i hjælpecentret.",
+        "cs-CZ": "Píšete je vy. Jakmile tam jsou, odkaz na ně je dole na každé stránce centra nápovědy.",
+        "ar-EG": "أنت من يكتبها. وحين توجد يظهر رابطها أسفل كل صفحة من مركز المساعدة.",
+        "zh-CN": "由您撰写。写好后，帮助中心每个页面底部都会有链接。",
+        "zh-TW": "由您撰寫。寫好後，說明中心每個頁面底部都會有連結。"
+      },
+      "why": {
+        "en-US": "A business page in Germany names who is behind it, with a postal address and an e-mail address for quick contact. What else belongs in it depends on your legal form.",
+        "de-DE": "Eine geschäftliche Seite in Deutschland nennt, wer dahintersteht, mit Postanschrift und einer E-Mail-Adresse für schnellen Kontakt. Was noch hineingehört, hängt von Ihrer Rechtsform ab.",
+        "fr-FR": "Une page professionnelle en Allemagne nomme qui est derrière, avec une adresse postale et un e-mail pour un contact rapide. Le reste dépend de votre forme juridique.",
+        "da-DK": "En erhvervsside i Tyskland nævner, hvem der står bag, med postadresse og en mailadresse til hurtig kontakt. Hvad der ellers skal stå, afhænger af din virksomhedsform.",
+        "cs-CZ": "Firemní stránka v Německu uvádí, kdo za ní stojí, s poštovní adresou a e-mailem pro rychlý kontakt. Co dalšího do ní patří, závisí na právní formě.",
+        "ar-EG": "تذكر الصفحة التجارية في ألمانيا من يقف وراءها مع عنوان بريدي وبريد إلكتروني للتواصل السريع. وما عدا ذلك يتوقف على شكلك القانوني.",
+        "zh-CN": "德国的商业网页须写明经营者，并提供邮寄地址和便于快速联系的电子邮箱。其他内容取决于您的法律形式。",
+        "zh-TW": "德國的商業網頁須寫明經營者，並提供郵寄地址和便於快速聯絡的電子郵件地址。其他內容取決於您的法律形式。"
+      },
+      "choice": {
+        "en-US": "The request form doesn't replace the e-mail address, so write one into the notice. The app fills in nothing for you.",
+        "de-DE": "Das Anfrageformular ersetzt die E-Mail-Adresse nicht, schreiben Sie also eine ins Impressum. Die App füllt nichts für Sie aus.",
+        "fr-FR": "Le formulaire ne remplace pas l’adresse e-mail : indiquez-en une. L’application ne remplit rien à votre place.",
+        "da-DK": "Formularen erstatter ikke mailadressen, så skriv en i oplysningerne. Appen udfylder intet for dig.",
+        "cs-CZ": "Formulář e-mailovou adresu nenahrazuje, proto ji tam uveďte. Aplikace za vás nic nevyplní.",
+        "ar-EG": "لا يغني النموذج عن عنوان البريد الإلكتروني، فاكتب عنوانًا في البيانات. ولا يملأ التطبيق شيئًا عنك.",
+        "zh-CN": "请求表单不能代替电子邮箱，因此请在声明中写上一个。应用不会替您填写任何内容。",
+        "zh-TW": "請求表單不能代替電子郵件地址，因此請在聲明中寫上一個。應用程式不會替您填寫任何內容。"
+      }
+    },
+    {
+      "key": "privacy-text",
+      "rev": 1,
+      "ask": "lawyer",
+      "where": [
+        "legal:privacy",
+        "words:customer:privacySend"
+      ],
+      "title": {
+        "en-US": "Your privacy page",
+        "de-DE": "Ihre Datenschutzerklärung",
+        "fr-FR": "Votre page de confidentialité",
+        "da-DK": "Din side om privatliv",
+        "cs-CZ": "Vaše stránka o soukromí",
+        "ar-EG": "صفحة الخصوصية لديك",
+        "zh-CN": "您的隐私页面",
+        "zh-TW": "您的隱私頁面"
+      },
+      "does": {
+        "en-US": "You write it. The app stores customers' names, e-mail addresses, phone numbers and languages, their requests with files, chats, ratings and the notes of your team. Beside the form it says that the name and address are used to answer, and points to your page.",
+        "de-DE": "Sie schreiben sie. Die App speichert Namen, E-Mail-Adressen, Telefonnummern und Sprachen der Kunden, ihre Anfragen mit Dateien, Chats, Bewertungen und die Notizen Ihres Teams. Beim Formular steht, dass Name und Adresse zum Antworten genutzt werden, mit Verweis auf Ihre Seite.",
+        "fr-FR": "Vous l’écrivez. L’application enregistre les noms, adresses e-mail, téléphones et langues des clients, leurs demandes avec fichiers, les chats, les notes reçues et celles de votre équipe. Près du formulaire, elle dit que le nom et l’adresse servent à répondre et renvoie à votre page.",
+        "da-DK": "Du skriver den. Appen gemmer kundernes navne, mailadresser, telefonnumre og sprog, deres henvendelser med filer, chats, vurderinger og dit teams noter. Ved formularen står der, at navn og adresse bruges til at svare, med en henvisning til din side.",
+        "cs-CZ": "Píšete ji vy. Aplikace ukládá jména, e-mailové adresy, telefony a jazyky zákazníků, jejich žádosti se soubory, chaty, hodnocení a poznámky vašeho týmu. U formuláře stojí, že jméno a adresa slouží k odpovědi, s odkazem na vaši stránku.",
+        "ar-EG": "تكتبها أنت. يخزّن التطبيق أسماء العملاء وعناوين بريدهم وهواتفهم ولغاتهم، وطلباتهم مع الملفات، والمحادثات والتقييمات وملاحظات فريقك. وبجوار النموذج يذكر أن الاسم والعنوان يُستخدمان للرد ويشير إلى صفحتك.",
+        "zh-CN": "由您撰写。应用会保存客户的姓名、邮箱、电话和语言，请求及其文件、聊天、评价，以及团队的备注。表单旁会说明姓名和地址用于回复，并指向您的页面。",
+        "zh-TW": "由您撰寫。應用程式會保存客戶的姓名、電子郵件、電話和語言，請求及其檔案、聊天、評價，以及團隊的備註。表單旁會說明姓名和地址用於回覆，並指向您的頁面。"
+      },
+      "why": {
+        "en-US": "Only you know which hosting, e-mail and AI services you use, where they are, and what else you collect.",
+        "de-DE": "Nur Sie wissen, welche Dienste für Hosting, E-Mail und KI Sie nutzen, wo diese sitzen und was Sie sonst noch erheben.",
+        "fr-FR": "Vous seul savez quels services d’hébergement, d’e-mail et d’IA vous utilisez, où ils se trouvent et ce que vous recueillez d’autre.",
+        "da-DK": "Kun du ved, hvilke tjenester til hosting, mail og AI du bruger, hvor de er, og hvad du ellers indsamler.",
+        "cs-CZ": "Jen vy víte, jaký hosting, e-mail a služby AI používáte, kde sídlí a co dalšího sbíráte.",
+        "ar-EG": "أنت وحدك تعرف خدمات الاستضافة والبريد والذكاء الاصطناعي التي تستخدمها وأين تقع وماذا تجمع غير ذلك.",
+        "zh-CN": "只有您知道自己使用哪些托管、邮件和人工智能服务，它们位于何处，以及您还收集哪些信息。",
+        "zh-TW": "只有您知道自己使用哪些主機、郵件和人工智慧服務，它們位於何處，以及您還收集哪些資料。"
+      },
+      "choice": {
+        "en-US": "The app brings no finished text. Name each service, what it gets and how long you keep things, and say so too if you send “Did we help?”. Write the page before you open the form.",
+        "de-DE": "Die App bringt keinen fertigen Text mit. Nennen Sie jeden Dienst, was er bekommt und wie lange Sie etwas aufheben, und sagen Sie es auch, wenn Sie nach der Zufriedenheit fragen. Schreiben Sie die Seite, bevor Sie das Formular öffnen.",
+        "fr-FR": "L’application n’apporte pas de texte tout prêt. Nommez chaque service, ce qu’il reçoit et la durée de conservation, et dites-le aussi si vous demandez l’avis des clients. Écrivez la page avant d’ouvrir le formulaire.",
+        "da-DK": "Appen har ingen færdig tekst. Nævn hver tjeneste, hvad den får, og hvor længe du gemmer tingene, og sig det også, hvis du spørger, om I hjalp. Skriv siden, før du åbner formularen.",
+        "cs-CZ": "Aplikace nepřináší hotový text. Uveďte každou službu, co dostává a jak dlouho věci uchováváte, a také to, že se ptáte na spokojenost. Stránku napište dřív, než formulář otevřete.",
+        "ar-EG": "لا يأتي التطبيق بنص جاهز. اذكر كل خدمة وما تحصل عليه ومدة الحفظ، واذكر أيضًا إن كنت تسأل العملاء عن رأيهم. واكتب الصفحة قبل أن تفتح النموذج.",
+        "zh-CN": "应用没有现成的文本。请写明每项服务、它获得什么数据以及保存多久；如果您询问满意度，也请写明。请在开放表单之前写好页面。",
+        "zh-TW": "應用程式沒有現成的文本。請寫明每項服務、它獲得什麼資料以及保存多久；如果您詢問滿意度，也請寫明。請在開放表單之前寫好頁面。"
+      }
+    },
+    {
+      "key": "accessibility",
+      "rev": 1,
+      "ask": "lawyer",
+      "countries": [
+        "EU"
+      ],
+      "where": [
+        "setting:desk_settings.accessibility"
+      ],
+      "title": {
+        "en-US": "The accessibility statement",
+        "de-DE": "Die Erklärung zur Barrierefreiheit",
+        "fr-FR": "La déclaration d'accessibilité",
+        "da-DK": "Tilgængelighedserklæringen",
+        "cs-CZ": "Prohlášení o přístupnosti",
+        "ar-EG": "بيان سهولة الوصول",
+        "zh-CN": "无障碍声明",
+        "zh-TW": "無障礙聲明"
+      },
+      "does": {
+        "en-US": "The help centre has a page for it, and your text goes in under Look. Until you write it, customers don't see the page and nothing links to it.",
+        "de-DE": "Im Hilfecenter gibt es eine Seite dafür, den Text schreiben Sie unter Aussehen. Bis dahin sehen Kunden die Seite nicht, und nichts verweist auf sie.",
+        "fr-FR": "Le centre d’aide a une page pour elle, et votre texte s’écrit dans les réglages d’apparence. D’ici là, les clients ne voient pas la page et rien n’y renvoie.",
+        "da-DK": "Hjælpecentret har en side til den, og teksten skriver du under udseende. Indtil da ser kunderne ikke siden, og intet linker til den.",
+        "cs-CZ": "Centrum nápovědy pro něj má stránku a text píšete v nastavení vzhledu. Do té doby ji zákazníci nevidí a nic na ni neodkazuje.",
+        "ar-EG": "في مركز المساعدة صفحة له، وتكتب نصه ضمن إعدادات المظهر. وحتى ذلك الحين لا يرى العملاء الصفحة ولا يشير إليها شيء.",
+        "zh-CN": "帮助中心有专门的页面，您可以在外观设置中写入文字。在此之前，客户看不到该页面，也没有链接指向它。",
+        "zh-TW": "說明中心有專門的頁面，您可以在外觀設定中寫入文字。在此之前，客戶看不到該頁面，也沒有連結指向它。"
+      },
+      "why": {
+        "en-US": "The EU's rules hold for selling online and for some products, and a help desk then has to say, in a way everybody can use, how accessible your offer is. Services of the smallest businesses are left out: fewer than ten people and at most two million euros a year.",
+        "de-DE": "Die EU-Regeln gelten für den Verkauf im Netz und für manche Produkte, und ein Helpdesk muss dann für alle nutzbar sagen, wie barrierefrei Ihr Angebot ist. Dienstleistungen der kleinsten Betriebe sind ausgenommen: unter zehn Beschäftigte und höchstens zwei Millionen Euro im Jahr.",
+        "fr-FR": "Les règles de l’UE valent pour la vente en ligne et certains produits, et un support doit alors dire, de façon utilisable par tous, à quel point votre offre est accessible. Les services des plus petites entreprises en sont exclus : moins de dix personnes et deux millions d’euros par an au plus.",
+        "da-DK": "EU’s regler gælder salg på nettet og nogle produkter, og så skal en support kunne sige, på en måde alle kan bruge, hvor tilgængeligt dit tilbud er. Ydelser fra de mindste virksomheder er undtaget: færre end ti personer og højst to millioner euro om året.",
+        "cs-CZ": "Pravidla EU platí pro prodej přes internet a některé výrobky a podpora pak musí způsobem použitelným pro každého říct, jak je vaše nabídka přístupná. Služby nejmenších firem jsou vyňaty: méně než deset lidí a nejvýš dva miliony eur ročně.",
+        "ar-EG": "تسري قواعد الاتحاد الأوروبي على البيع عبر الإنترنت وبعض المنتجات، وعلى مكتب الدعم حينها أن يبين بطريقة تناسب الجميع مدى سهولة الوصول إلى عرضك. وتُستثنى خدمات أصغر الأعمال: أقل من عشرة أشخاص ومليوني يورو في السنة على الأكثر.",
+        "zh-CN": "欧盟的规定适用于网上销售和部分产品，此时服务台须以人人可用的方式说明您的产品或服务的无障碍程度。最小企业的服务除外：少于十人且年营业额不超过两百万欧元。",
+        "zh-TW": "歐盟的規定適用於網路銷售和部分產品，此時服務台須以人人可用的方式說明您的產品或服務的無障礙程度。最小企業的服務除外：少於十人且年營業額不超過兩百萬歐元。"
+      },
+      "choice": {
+        "en-US": "We can't write it for you, because it speaks of your whole offer. Write it anyway, even if no rule asks you to, and name a way to get help without the page, such as a phone number.",
+        "de-DE": "Schreiben können wir sie nicht für Sie, denn sie handelt von Ihrem ganzen Angebot. Schreiben Sie sie trotzdem, auch wenn keine Regel es verlangt, und nennen Sie einen Weg zur Hilfe ohne die Seite, etwa eine Telefonnummer.",
+        "fr-FR": "Nous ne pouvons pas l’écrire pour vous, car elle parle de toute votre offre. Écrivez-la même si aucune règle ne l’exige, et indiquez une aide sans la page, par exemple un téléphone.",
+        "da-DK": "Vi kan ikke skrive den for dig, for den handler om hele dit tilbud. Skriv den alligevel, også selv om ingen regel kræver det, og nævn en vej til hjælp uden siden, for eksempel et telefonnummer.",
+        "cs-CZ": "Nemůžeme ho napsat za vás, protože mluví o celé vaší nabídce. Napište ho, i když to žádné pravidlo nežádá, a uveďte pomoc i bez stránky, třeba telefon.",
+        "ar-EG": "لا يمكننا كتابته عنك لأنه يتناول عرضك كله. اكتبه حتى لو لم تطلبه قاعدة، واذكر طريقة للمساعدة دون الصفحة، كرقم هاتف.",
+        "zh-CN": "我们无法替您撰写，因为它涉及您的全部产品和服务。即使没有规定要求，也请写好，并提供不依赖该页面的求助方式，例如电话号码。",
+        "zh-TW": "我們無法替您撰寫，因為它涉及您的全部產品和服務。即使沒有規定要求，也請寫好，並提供不依賴該頁面的求助方式，例如電話號碼。"
+      }
+    },
+    {
+      "key": "languages",
+      "rev": 1,
+      "ask": "lawyer",
+      "title": {
+        "en-US": "The words in other languages",
+        "de-DE": "Die Texte in anderen Sprachen",
+        "fr-FR": "Les textes dans d'autres langues",
+        "da-DK": "Teksterne på andre sprog",
+        "cs-CZ": "Texty v jiných jazycích",
+        "ar-EG": "النصوص باللغات الأخرى",
+        "zh-CN": "其他语言的文字",
+        "zh-TW": "其他語言的文字"
+      },
+      "does": {
+        "en-US": "The app speaks eight languages. We wrote English and German first; the others are our translations.",
+        "de-DE": "Die App spricht acht Sprachen. Englisch und Deutsch haben wir zuerst geschrieben, die anderen sind unsere Übersetzungen.",
+        "fr-FR": "L'application parle huit langues. Nous avons d'abord écrit l'anglais et l'allemand ; les autres sont nos traductions.",
+        "da-DK": "Appen taler otte sprog. Vi skrev engelsk og tysk først; de andre er vores oversættelser.",
+        "cs-CZ": "Aplikace mluví osmi jazyky. Nejdřív jsme psali anglicky a německy; ostatní jsou naše překlady.",
+        "ar-EG": "يتحدث التطبيق ثماني لغات. كتبنا الإنجليزية والألمانية أولًا، والبقية ترجماتنا.",
+        "zh-CN": "应用支持八种语言。我们先写了英语和德语，其余为我们的译文。",
+        "zh-TW": "應用程式支援八種語言。我們先寫了英語和德語，其餘為我們的譯文。"
+      },
+      "why": {
+        "en-US": "No native speaker has checked the other words, and a legal word can mean something else in another country.",
+        "de-DE": "Die anderen Texte hat niemand geprüft, dessen Muttersprache es ist, und ein Rechtsbegriff kann in einem anderen Land etwas anderes bedeuten.",
+        "fr-FR": "Aucune personne de langue maternelle n'a vérifié les autres textes, et un terme juridique peut avoir un autre sens dans un autre pays.",
+        "da-DK": "Ingen med sproget som modersmål har tjekket de andre tekster, og et juridisk ord kan betyde noget andet i et andet land.",
+        "cs-CZ": "Ostatní texty nezkontroloval rodilý mluvčí a právní pojem může v jiné zemi znamenat něco jiného.",
+        "ar-EG": "لم يراجع النصوص الأخرى متحدث أصلي، وقد يعني المصطلح القانوني شيئًا آخر في بلد آخر.",
+        "zh-CN": "其他语言的文字未经母语人士检查，法律用语在其他国家也可能含义不同。",
+        "zh-TW": "其他語言的文字未經母語人士檢查，法律用語在其他國家也可能含義不同。"
+      },
+      "choice": {
+        "en-US": "Your own legal texts are never translated by the app. If a word is wrong, please suggest a better one.",
+        "de-DE": "Ihre eigenen Rechtstexte übersetzt die App nie. Wenn ein Wort falsch ist, schlagen Sie bitte ein besseres vor.",
+        "fr-FR": "Vos propres textes juridiques ne sont jamais traduits par l'application. Si un mot est faux, proposez-en un meilleur.",
+        "da-DK": "Appen oversætter aldrig dine egne juridiske tekster. Hvis et ord er forkert, så foreslå gerne et bedre.",
+        "cs-CZ": "Vaše vlastní právní texty aplikace nikdy nepřekládá. Je-li některé slovo špatně, navrhněte prosím lepší.",
+        "ar-EG": "لا يترجم التطبيق نصوصك القانونية أبدًا. إن كانت كلمة خاطئة، فاقترح كلمة أفضل.",
+        "zh-CN": "应用从不翻译您自己的法律文本。如有用词不当，欢迎提出更好的建议。",
+        "zh-TW": "應用程式從不翻譯您自己的法律文本。如有用詞不當，歡迎提出更好的建議。"
+      }
+    }
+  ]
+}
