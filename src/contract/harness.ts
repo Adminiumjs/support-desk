@@ -203,6 +203,26 @@ export function appBundle(options: { built?: boolean; manifest?: string; sample?
   return { ...bundle(files), key: manifest.key, version: manifest.version };
 }
 
+/**
+ * An earlier release as it shipped: the `.tgz` a path names, which `RELEASES.json` must record by its bytes, so an
+ * update is proven from what an operator holds and not from a copy made here.
+ */
+export function earlierBundle(where: string): Bundle & { key: string; version: string } {
+  const buffer = readFileSync(where);
+  const integrity = `sha512-${createHash("sha512").update(buffer).digest("base64")}`;
+  const ledger = JSON.parse(read(join(REPO, "RELEASES.json"))) as { releases: { version: string; integrity: string }[] };
+  const row = ledger.releases.find((r) => r.integrity === integrity);
+  if (row === undefined) throw new Error(`${where} is not a package RELEASES.json records (${integrity})`);
+  return { buffer, integrity, key: "helpdesk", version: row.version };
+}
+
+/** Why the earlier release an environment variable names cannot be used here, or null when it can. */
+export function earlierMissing(name: string): string | null {
+  const where = process.env[name] ?? "";
+  if (where === "") return `${name} is not set (the released package of that version, a .tgz)`;
+  return existsSync(where) ? null : `nothing at ${where} (${name})`;
+}
+
 /** A skin package from a folder of this repo (`skins/<name>`), each file changed first by `change`: what an owner uploads. */
 export function skinBundle(dir: string, change: (files: Record<string, Buffer>) => void = () => undefined): Bundle {
   const files: Record<string, Buffer> = {};

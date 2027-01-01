@@ -88,7 +88,7 @@ export function CodeChip({ code, large = false }: { code: string; large?: boolea
   );
 }
 
-/** "We use your address only to …; see Privacy": the line under every form that asks for an address. */
+/** "We use your address to …; see Privacy": the line under every form that asks for an address. */
 export function PrivacyLine({ which, ruled = false, id }: { which: "privacySend" | "privacyConfirm" | "privacySignIn" | "privacyCode"; ruled?: boolean; id?: string }) {
   const { t } = useHelpI18n();
   // While Privacy is unwritten, the line names it with no link (the band does the same).
