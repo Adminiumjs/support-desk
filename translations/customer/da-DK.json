@@ -237,8 +237,8 @@
   "done": "Færdig",
   "close": "Luk",
 
-  "privacySend": "Vi bruger kun dit navn og din adresse til at besvare denne henvendelse; se {privacy}",
-  "privacyConfirm": "Vi bruger kun din adresse til at bekræfte, at den er din, og til at besvare denne henvendelse; se {privacy}",
+  "privacySend": "Vi bruger dit navn og din adresse til at besvare denne henvendelse; se {privacy}",
+  "privacyConfirm": "Vi bruger din adresse til at bekræfte, at den er din, og til at besvare denne henvendelse; se {privacy}",
   "privacySignIn": "Vi bruger kun din adresse til at sende dig et login-link; se {privacy}",
   "privacyCode": "Vi bruger kun din adresse til at logge dig ind; se {privacy}",
   "privacyLink": "Privatliv",

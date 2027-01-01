@@ -237,8 +237,8 @@
   "done": "Hotovo",
   "close": "Zavřít",
 
-  "privacySend": "Vaše jméno a adresu použijeme jen k odpovědi na tento požadavek; viz {privacy}",
-  "privacyConfirm": "Vaši adresu použijeme jen k ověření, že je vaše, a k odpovědi na tento požadavek; viz {privacy}",
+  "privacySend": "Vaše jméno a adresu použijeme k odpovědi na tento požadavek; viz {privacy}",
+  "privacyConfirm": "Vaši adresu použijeme k ověření, že je vaše, a k odpovědi na tento požadavek; viz {privacy}",
   "privacySignIn": "Vaši adresu použijeme jen k zaslání odkazu pro přihlášení; viz {privacy}",
   "privacyCode": "Vaši adresu použijeme jen k vašemu přihlášení; viz {privacy}",
   "privacyLink": "Ochrana osobních údajů",

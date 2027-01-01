@@ -237,8 +237,8 @@
   "done": "完成",
   "close": "关闭",
 
-  "privacySend": "我们仅使用您的姓名和邮箱地址来回复此请求；详见{privacy}",
-  "privacyConfirm": "我们仅使用您的邮箱地址来确认其归属并回复此请求；详见{privacy}",
+  "privacySend": "我们使用您的姓名和邮箱地址来回复此请求；详见{privacy}",
+  "privacyConfirm": "我们使用您的邮箱地址来确认其归属并回复此请求；详见{privacy}",
   "privacySignIn": "我们仅使用您的邮箱地址向您发送登录链接；详见{privacy}",
   "privacyCode": "我们仅使用您的邮箱地址为您登录；详见{privacy}",
   "privacyLink": "隐私政策",

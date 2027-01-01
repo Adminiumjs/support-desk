@@ -237,8 +237,8 @@
   "done": "Terminé",
   "close": "Fermer",
 
-  "privacySend": "Nous utilisons votre nom et votre adresse uniquement pour répondre à cette demande ; voir {privacy}",
-  "privacyConfirm": "Nous utilisons votre adresse uniquement pour confirmer qu’elle est bien la vôtre et pour répondre à cette demande ; voir {privacy}",
+  "privacySend": "Nous utilisons votre nom et votre adresse pour répondre à cette demande ; voir {privacy}",
+  "privacyConfirm": "Nous utilisons votre adresse pour confirmer qu’elle est bien la vôtre et pour répondre à cette demande ; voir {privacy}",
   "privacySignIn": "Nous utilisons votre adresse uniquement pour vous envoyer un lien de connexion ; voir {privacy}",
   "privacyCode": "Nous utilisons votre adresse uniquement pour vous connecter ; voir {privacy}",
   "privacyLink": "Confidentialité",
