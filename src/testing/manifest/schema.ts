@@ -48,12 +48,15 @@ import { columnHistorySchema, removalIssues, removalSchema } from './removal.ts'
 import { rowHistoryIssues } from './row-history.ts';
 import { capacityIssues, capacitySchema, isLegacyCapacity, kindOf, rulesOf, viaIndexIssues, type Capacity } from './capacity.ts';
 import { appDocumentIssues, appDocumentSchema, mappingIssues, type AppDocument } from './documents.ts';
+import { issuedToIssues } from './issued-to.ts';
+import { followedTotalIssue, followedTotals, totalUnder } from './followed-totals.ts';
 import { formulaColumns, formulaExprSchema, tableFormulaIssues } from './formula.ts';
 import { lookUpIssues, lookUpSchema, type LookUp, type LookUpTable } from './look-up.ts';
 import { pageBoardIssues } from './page-board.ts';
 import { pageCalendarIssues } from './page-calendar.ts';
 import { keptFromStaff, pageConfigIssues } from './page-config.ts';
 import { pinDoorIssues, pinDoorsSchema } from './pin-doors.ts';
+import { BOOKS_DOCUMENT_PART, booksIssues, booksSchema, shapeBooksIssues, shapeBooksSchema } from './books.ts';
 import { statusPageIssues, statusPagesSchema } from './status-pages.ts';
 import { emailTemplateSchema, mustCarryIssues, outboxIssues, outboxProducerSchema, outboxSchema } from './outbox.ts';
 import { CHAT_KEY, FORMS_KEY, PUBLIC_ENTRIES_MAX, SITE_KEY, chatKeyReserved, siteKeyReserved, codeWhereSchema, personalColumn, plainTextMax, plainTextRef, publicAccessIssues, publicAccessSchema, publicKeysSchema, shareCodeColumns, unlistedColumn, type PublicAccess, type StartRequires } from './public-access.ts';
@@ -71,6 +74,7 @@ import {
   isRef,
   labelsSchema,
   refSchema,
+  refusalWordsSchema,
   scalarSchema,
   settingSourceSchema,
   tableIndex,
@@ -100,7 +104,7 @@ import { keepSchema, peopleIssues, peopleSchema, publicConsentIssues, textConsen
 import { shippingIssues, shippingSchema } from './shipping.ts';
 import { pointsIssues, pointsSchema } from './points.ts';
 import { LEGAL_EDIT_GRANT, LEGAL_VERSION_ID_LENGTH, LEGAL_VERSION_WRITTEN_ALONE, legalIssues, legalSchema, legalVersionColumns, legalVersionEntryIssues, legalVersionRuleSchema } from './legal.ts';
-import { fromTemplateIssues, fromTemplateSchema, type FromTemplate } from './from-template.ts';
+import { fromTemplateIssues, fromTemplateWordSchema, type FromTemplateWord } from './from-template.ts';
 import { expiryNoticeIssues, expiryNoticeSchema, type ExpiryNotice } from './expiry-notice.ts';
 import { recordClassIssues, recordClassesSchema, type RecordClassDocument } from './record-classes.ts';
 import { issueIssues, issuesSchema, type Issue } from './issues.ts';
@@ -757,6 +761,13 @@ export const columnRulesSchema = z
         max: z.number().optional(),
         minLength: z.number().int().nonnegative().optional(),
         maxLength: z.number().int().positive().optional(),
+        /**
+         * Numbers refused, both ends counted, with the app's own words for it
+         * (a tax rate in hundredths of a percent: 1 to 99 is a rate somebody
+         * wrote as a percent). Judged on a new row and where the value
+         * changes, never on a value the row holds already.
+         */
+        not: z.object({ from: z.number(), to: z.number(), say: refusalWordsSchema }).strict().optional(),
       })
       .strict()
       .optional(),
@@ -935,6 +946,13 @@ export const columnRulesSchema = z
         latest: z.object({ of: refSchema, by: refSchema, row: refSchema.optional() }).strict().optional(),
         /** Multiplied into `sum` per child row, e.g. `qty`. */
         times: refSchema.optional(),
+        /**
+         * The child's percentage column (a tax rate). The rows are put
+         * together by it, each percentage's `sum` is multiplied by it and
+         * rounded once, and those are added up: the tax of an invoice by its
+         * rates. An empty percentage or `sum` adds nothing.
+         */
+        percentBy: refSchema.optional(),
         /** A child row whose column holds a value is left out — a voided line (`voided_at`). */
         unlessSet: refSchema.optional(),
         /** Only child rows whose column equals the value are added up (`voided = false`). */
@@ -1118,6 +1136,12 @@ export const columnRulesSchema = z
      * state. Read as any column is, under the reader's grant.
      */
     secondFactor: z.object({ user: refSchema }).strict().optional(),
+    /**
+     * A column of a table one of the add-on's ledgers writes that only the
+     * ledger's own code may write: what anybody else sends for it is left
+     * out of the save, as a total is.
+     */
+    ledgerOnly: z.literal(true).optional(),
     /**
      * A foreign key that may name only a row meeting these conditions (a
      * price-list line still offered): judged when a new row names one and
@@ -1492,7 +1516,7 @@ export const requiredTableSchema = z
     /** What the law protects most: one narrow, logged read, in nothing that is made from rows, and deleted for good (see `special.ts`). */
     special: specialSchema.optional(),
     /** A row made with a template gets the template's tasks as its own rows, in the same write (see `from-template.ts`). */
-    fromTemplate: fromTemplateSchema.optional(),
+    fromTemplate: fromTemplateWordSchema.optional(),
     /** Each morning its holders are told how many rows run out within `days`, and the first date: a read-logged table only (see `expiry-notice.ts`). */
     expiryNotice: expiryNoticeSchema.optional(),
     /** An add-on's table: the most an app's role may be given of it (see `app-grants.ts`). */
@@ -1725,6 +1749,8 @@ export const shapeDefinitionSchema = z
       })
       .strict()
       .optional(),
+    /** How a document of this shape goes to the business's books: said once, for every app built on it (see `books.ts`). */
+    books: shapeBooksSchema.optional(),
   })
   .strict()
   .refine((d) => Object.keys(d.parts).length > 0, { message: 'a shape has at least one part', path: ['parts'] });
@@ -1773,6 +1799,7 @@ export function shapeDefinitionIssues(
         out.push({ path: ['addOn', 'shapes', s, 'outbox', 'producers', p], message: `"${id}" has no part "${source.table}"` });
       }
     });
+    if (shape.books !== undefined) out.push(...shapeBooksIssues(shape.books, shape.parts as never, BOOKS_DOCUMENT_PART).map((one) => ({ ...one, path: ['addOn', 'shapes', s, ...one.path] })));
     const kinds = new Set((shape.outbox?.producers ?? []).map((producer) => producer.kind));
     (shape.outbox?.templates ?? []).forEach((template, k) => {
       if (!kinds.has(template.kind)) out.push({ path: ['addOn', 'shapes', s, 'outbox', 'templates', k, 'kind'], message: `no producer sends "${template.kind}"` });
@@ -2326,6 +2353,13 @@ function rollupCountIssues(r: NonNullable<ColumnRules['rollup']>, type: string, 
   if ([r.sum, r.count, r.latest].filter((kind) => kind !== undefined).length !== 1) {
     out.push({ path: here('rollup'), message: 'a total adds up `sum`, counts rows (`count: true`) or takes the newest row\'s value (`latest`): one of the three' });
   }
+  if (r.percentBy !== undefined) {
+    // What a cap judges and a balance starts from is added up row by row, and a share by rate is not.
+    if (r.sum === undefined || r.times !== undefined || r.balance !== undefined || r.cap !== undefined || r.capUnless !== undefined) {
+      out.push({ path: here('rollup', 'percentBy'), message: 'a share by rate is of a `sum`, and takes no `times`, `balance` or `cap`' });
+    }
+    if (type !== 'decimal' && type !== 'money') out.push({ path: here('rollup', 'percentBy'), message: 'a share by rate is kept in a `money` or `decimal` column' });
+  }
   if (r.latest !== undefined && (r.times !== undefined || r.balance !== undefined || r.cap !== undefined || r.capUnless !== undefined)) {
     out.push({ path: here('rollup', 'latest'), message: 'the newest row\'s value takes no `times`, `balance` or `cap`' });
   }
@@ -2383,7 +2417,7 @@ function rollupChainIssues(tables: readonly ShapeTable[]): ReferenceIssue[] {
     table.columns.forEach((column, c) => {
       const r = column.rules?.rollup;
       if (r === undefined) return;
-      const read = [r.sum, r.times, r.unlessSet, r.where?.column, r.within?.column, r.latest?.of, r.latest?.by].filter((ref): ref is string => ref !== undefined);
+      const read = [r.sum, r.times, r.percentBy, r.unlessSet, r.where?.column, r.within?.column, r.latest?.of, r.latest?.by].filter((ref): ref is string => ref !== undefined);
       const childTotals = totals.get(r.from) ?? new Map<string, Set<string>>();
       const reads = new Set<string>();
       for (const ref of read) for (const total of childTotals.get(ref) ?? []) reads.add(`${r.from}.${total}`);
@@ -2455,6 +2489,8 @@ function followIssues(
       const more = [
         ...(rules?.formula === undefined ? [] : formulaColumns(rules.formula)),
         ...(rules?.perNight === undefined ? [] : [rules.perNight.from, rules.perNight.to, rules.perNight.rate.via]),
+        ...(rules?.band === undefined ? [] : [rules.band.value]),
+        ...(rules?.copy !== undefined && parent.columns.find((c) => c.ref === rules.copy!.via)?.rules?.band !== undefined ? [rules.copy.via] : []),
       ];
       for (const next of more) if (!inputs.has(next)) {
         inputs.add(next);
@@ -2473,20 +2509,28 @@ function followIssues(
   if (loop !== undefined) {
     out.push({ path: here('copy', 'follow'), message: `"${parent.ref}.${copy.from}" is worked out from "${table.ref}", so "${table.ref}.${own}" cannot follow it` });
   } else {
-    // A total, a balance or a stamp changes by a settle or a move, never by a change of the row the copies follow:
-    // a copy of one — or of a formula over one — would keep the value it had.
+    // A balance or a stamp changes by a settle or a move, never by a change of the row the copies follow: a copy of
+    // one — or of a formula over one — would keep the value it had. A total's followers are brought along where it is
+    // added up (`followed-totals.ts`).
     const balances = new Set(parent.columns.flatMap((c) => (c.rules?.rollup?.balance === undefined ? [] : [c.rules.rollup.balance.column])));
     const settled = [...inputs].find((ref) => {
       const rules = parent.columns.find((c) => c.ref === ref)?.rules;
-      return rules?.rollup !== undefined || rules?.stamp !== undefined || balances.has(ref);
+      return rules?.stamp !== undefined || balances.has(ref);
     });
     if (settled !== undefined) {
-      const kind = balances.has(settled) ? 'a balance' : parent.columns.find((c) => c.ref === settled)?.rules?.rollup !== undefined ? 'a total' : 'a stamp';
+      const kind = balances.has(settled) ? 'a balance' : 'a stamp';
       const over = settled === copy.from ? '' : ` (it is worked out from "${settled}", ${kind})`;
       out.push({
         path: here('copy', 'follow'),
         message: `"${parent.ref}.${copy.from}"${over === '' ? ` is ${kind}` : over}, which changes without a change of the row, so "${table.ref}.${own}" cannot follow it`,
       });
+    }
+    const total = settled === undefined ? totalUnder(parent, copy.from) : null;
+    if (total !== null) {
+      const unsound = [...inputs].some((ref) => parent.columns.find((c) => c.ref === ref)?.rules?.copy?.follow === true)
+        ? `"${parent.ref}.${copy.from}" is worked out from a copy that follows a row of its own: a copy follows one level`
+        : followedTotalIssue(tables, table, own, `"${parent.ref}.${total}"`);
+      if (unsound !== null) out.push({ path: here('copy', 'follow'), message: unsound });
     }
   }
   // A follow writes the copy and the formulas over it, and settles the totals into the row it follows only:
@@ -2509,7 +2553,7 @@ function followIssues(
       const rollup = c.rules?.rollup;
       if (rollup?.from !== table.ref) return false;
       // The link a total groups its rows by counts too: a copy that moves a row to another parent moves it between that table's totals.
-      return [rollup.via, rollup.sum, rollup.times, rollup.unlessSet, rollup.where?.column, rollup.within?.column, rollup.latest?.of, rollup.latest?.by].some((ref) => ref !== undefined && written.has(ref));
+      return [rollup.via, rollup.sum, rollup.times, rollup.percentBy, rollup.unlessSet, rollup.where?.column, rollup.within?.column, rollup.latest?.of, rollup.latest?.by].some((ref) => ref !== undefined && written.has(ref));
     });
     if (reads) {
       out.push({ path: here('copy', 'follow'), message: `"${table.ref}" totals into "${other.ref}" too, so its copies cannot follow "${parent.ref}": a total "${other.ref}" keeps reads what the follow writes` });
@@ -2537,7 +2581,7 @@ function figureColumns(tables: readonly ShapeTable[]): (table: string) => Readon
       const rules = column.rules;
       if (rules?.formula !== undefined) for (const input of formulaColumns(rules.formula)) mark(table.ref, input);
       const r = rules?.rollup;
-      if (r !== undefined) for (const input of [r.sum, r.times, r.latest?.of]) if (input !== undefined) mark(r.from, input);
+      if (r !== undefined) for (const input of [r.sum, r.times, r.percentBy, r.latest?.of]) if (input !== undefined) mark(r.from, input);
     }
   }
   for (let changed = true; changed; ) {
@@ -2960,6 +3004,15 @@ export function appReferenceIssues(
         const stampedLive = deciders.length === 1 && deciders[0] === 'stamp';
         if (deciders.length > 0 && !fillsWhatIsLeftOut && !stampedLive) out.push({ path: here('requiredWhen'), message: 'Adminium fills this column, so nobody is asked for it' });
       }
+      const refused = rules.validation?.not;
+      if (refused !== undefined) {
+        const start = (column as { default?: unknown }).default;
+        if (!NUMERIC_TYPES.includes(column.type)) out.push({ path: here('validation', 'not'), message: `only a number has a range to refuse, and "${table.ref}.${column.ref}" is ${column.type}` });
+        else if (refused.from > refused.to) out.push({ path: here('validation', 'not'), message: 'the range begins after it ends' });
+        else if (typeof start === 'number' && start >= refused.from && start <= refused.to) {
+          out.push({ path: here('validation', 'not'), message: `"${table.ref}.${column.ref}" starts at ${String(start)}, which the range refuses` });
+        }
+      }
       if (rules.default !== undefined) {
         const from = rules.default.from;
         if (from === 'connection.currency') {
@@ -3064,6 +3117,11 @@ export function appReferenceIssues(
         } else {
           for (const name of [...(r.sum === undefined ? [] : [r.sum]), ...(r.times === undefined ? [] : [r.times]), ...(r.unlessSet === undefined ? [] : [r.unlessSet])]) {
             if (!has(r.from, name)) out.push({ path: here('rollup'), message: `"${r.from}" has no column "${name}"` });
+          }
+          if (r.percentBy !== undefined) {
+            const percent = index.column(r.from, r.percentBy);
+            if (percent === undefined) out.push({ path: here('rollup', 'percentBy'), message: `"${r.from}" has no column "${r.percentBy}"` });
+            else if (!NUMERIC_TYPES.includes(percent.type)) out.push({ path: here('rollup', 'percentBy'), message: `"${r.from}.${r.percentBy}" is not a number of percent` });
           }
           if (r.latest !== undefined) out.push(...rollupLatestIssues(index, table, column, r.from, r.latest, decide, here));
           // A kept total of a shared link's code would show it on the parent, to whoever reads the parent.
@@ -3409,8 +3467,9 @@ export function appReferenceIssues(
           const read = index.column(table.ref, ref) as { rules?: ColumnRules } | undefined;
           return read?.rules?.rollup !== undefined || table.columns.some((x) => x.rules?.rollup?.balance?.column === ref);
         });
-        if (rules.formula === undefined || !total) {
-          out.push({ path: here('announce'), message: 'a change is announced of a formula column that reads a total of its own row (a rollup, or its balance)' });
+        // Or over a copy that follows a total: told where the copy is brought along.
+        if (rules.formula === undefined || !(total || followedTotals([...tables.values()], table).some((one) => reads.includes(one.column)))) {
+          out.push({ path: here('announce'), message: 'a change is announced of a formula column that reads a total of its own row (a rollup, or its balance), or a copy that follows one of another row' });
         }
         if (column.type === 'money') out.push({ path: here('announce'), message: 'a money total is not announced: announce a flag or a state worked out from it (an int)' });
       }
@@ -3447,6 +3506,21 @@ export function appReferenceIssues(
         else if (user.rules?.staff !== true) out.push({ path: here('secondFactor', 'user'), message: `"${table.ref}.${user.ref}" holds no staff member (rules.staff)` });
         const others = (['copy', 'sequence', 'code', 'rollup', 'stamp', 'formula', 'format', 'lookup', 'band', 'perNight', 'customerKey', 'codeLast4'] as const).filter((name) => rules[name] !== undefined);
         if (others.length > 0) out.push({ path: here('secondFactor'), message: `a second factor is Adminium's to say, not also decided by ${others.join(', ')}` });
+        decide(table.ref, column.ref);
+      }
+      if (rules.ledgerOnly !== undefined) {
+        const scopes = (m.ledgers ?? []).flatMap((ledger) => ledger.writes[table.ref] ?? []);
+        if (!scopes.some((scope) => scope.insert?.includes(column.ref) === true || scope.update?.set.includes(column.ref) === true)) {
+          out.push({ path: here('ledgerOnly'), message: `no ledger of this add-on writes "${table.ref}.${column.ref}", so nobody could: name the column in the ledger's "writes"` });
+        }
+        const others = (['copy', 'sequence', 'code', 'rollup', 'stamp', 'formula', 'format', 'default', 'lookup', 'band', 'linkBy', 'perNight', 'customerKey', 'codeLast4', 'secondFactor', 'required', 'requiredWhen'] as const).filter((name) => rules[name] !== undefined);
+        if (others.length > 0) out.push({ path: here('ledgerOnly'), message: `a column only a ledger's code writes has no other rule that fills it or asks for it: take out ${others.join(', ')}` });
+        if (balances.has(column.ref)) out.push({ path: here('ledgerOnly'), message: `"${table.ref}.${column.ref}" is a balance Adminium keeps` });
+        if (table.states?.column === column.ref) out.push({ path: here('ledgerOnly'), message: `"${table.ref}.${column.ref}" is moved by its states: say "planned" on the move only the ledger makes` });
+        if ((column as { role?: string }).role === 'pk') out.push({ path: here('ledgerOnly'), message: `"${table.ref}.${column.ref}" is the table's key` });
+        else if (column.nullable !== true && (column as { default?: unknown }).default === undefined) {
+          out.push({ path: here('ledgerOnly'), message: `a row somebody adds leaves "${table.ref}.${column.ref}" out: let it be empty, or give it a default` });
+        }
         decide(table.ref, column.ref);
       }
     });
@@ -3693,7 +3767,7 @@ export function appReferenceIssues(
     for (const column of table.columns) {
       const rules = column.rules;
       if (rules === undefined) continue;
-      if ((['copy', 'sequence', 'code', 'rollup', 'stamp', 'lookup', 'band', 'linkBy', 'perNight', 'customerKey', 'codeLast4', 'secondFactor'] as const).some((name) => rules[name] !== undefined)) filled.add(column.ref);
+      if ((['copy', 'sequence', 'code', 'rollup', 'stamp', 'lookup', 'band', 'linkBy', 'perNight', 'customerKey', 'codeLast4', 'secondFactor', 'ledgerOnly'] as const).some((name) => rules[name] !== undefined)) filled.add(column.ref);
       if (rules.rollup?.balance !== undefined) filled.add(rules.rollup.balance.column);
     }
     if (table.booking?.cancel?.flag !== undefined) filled.add(table.booking.cancel.flag);
@@ -3739,6 +3813,7 @@ export function appReferenceIssues(
   out.push(...slotPartyIssues(m));
   out.push(...outboxIssues(m, index));
   out.push(...statusPageIssues(m as never, index));
+  out.push(...booksIssues(m as never, index));
   const staffColumn = (table: string, column: string): boolean => tables.get(table)?.columns.find((c) => c.ref === column)?.rules?.staff === true;
   out.push(...belongsIssues(m.requiredSchema.tables, index, staffColumn, m.roles ?? []));
   out.push(...roleLimitIssues(m.roles ?? [], index, rowTablesOf(m.requiredSchema.tables)));
@@ -3820,6 +3895,10 @@ export function appReferenceIssues(
             ),
           ),
         unlisted: (table, column) => unlistedColumn(m, table, column),
+      }),
+      ...issuedToIssues(m.documents, {
+        index,
+        people: new Set([...((m as { people?: readonly { table: string }[] }).people ?? []).map((one) => one.table), ...(m.publicAccess ?? []).flatMap((entry) => (entry.claimedBy === undefined ? [] : [entry.claimedBy.table]))]),
       }),
     );
   }
@@ -4340,7 +4419,7 @@ function bandReadsItself(tableRef: string, link: string, value: string, tables: 
     const next: [string, string][] = [];
     if (rules.formula !== undefined) for (const name of formulaColumns(rules.formula)) next.push([t, name]);
     if (rules.rollup !== undefined) {
-      for (const name of [rules.rollup.sum, rules.rollup.times, rules.rollup.latest?.of]) if (name !== undefined) next.push([rules.rollup.from, name]);
+      for (const name of [rules.rollup.sum, rules.rollup.times, rules.rollup.percentBy, rules.rollup.latest?.of]) if (name !== undefined) next.push([rules.rollup.from, name]);
     }
     if (rules.copy !== undefined) {
       next.push([t, rules.copy.via]);
@@ -4457,7 +4536,7 @@ export interface RequiredTableShape {
   history?: 'named' | undefined;
   readLog?: { subject: string } | undefined;
   special?: Special | undefined;
-  fromTemplate?: FromTemplate | undefined;
+  fromTemplate?: FromTemplateWord | undefined;
   expiryNotice?: ExpiryNotice | undefined;
   module?: string | undefined;
   /** Sets of columns unique together. */
@@ -4540,6 +4619,8 @@ const installBlocksShape = {
   outbox: outboxSchema.optional(),
   /** Pages that say how far one row has come, for whoever holds its link (see `status-pages.ts`). */
   statusPages: statusPagesSchema.optional(),
+  /** Which rows are sales and which are money, for the business's own bookkeeping (see `books.ts`). */
+  books: booksSchema.optional(),
   /** The templates the outbox sends, in each language shipped. */
   emailTemplates: z.array(emailTemplateSchema).max(64).optional(),
   sampleData: sampleDataSchema.optional(),

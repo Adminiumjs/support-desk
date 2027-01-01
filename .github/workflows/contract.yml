@@ -38,7 +38,7 @@ on:
   workflow_dispatch:
 
 env:
-  ADMINIUM_REF: v0.4.17
+  ADMINIUM_REF: v0.4.34
 
 jobs:
   contract:

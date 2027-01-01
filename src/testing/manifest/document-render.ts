@@ -116,6 +116,14 @@ export const localizedTextSchema = z
 export const DOCUMENT_FORMATS = ['html', 'pdf'] as const;
 export type DocumentFormat = (typeof DOCUMENT_FORMATS)[number];
 
+/**
+ * What a kind can hand over beside its formats, for a program to read: the
+ * XML of an e-invoice. Not a format, so a host that does not know it never
+ * asks for it and never keeps a file nobody finds.
+ */
+export const DOCUMENT_DATA_FORMATS = ['xml'] as const;
+export type DocumentDataFormat = (typeof DOCUMENT_DATA_FORMATS)[number];
+
 /** The paper a kind is drawn for. `a6` is a card (105 × 148 mm); `receipt-80mm` is a till roll, not a sheet. */
 export const DOCUMENT_PAPERS = ['a4', 'letter', 'a6', 'receipt-80mm'] as const;
 export type DocumentPaper = (typeof DOCUMENT_PAPERS)[number];
@@ -141,6 +149,12 @@ export interface DocumentKind {
   paper: readonly DocumentPaper[];
   /** The suite's `é ß ø €` assertion runs only where coverage includes them. */
   coverage: DocumentCoverage;
+  /**
+   * What an ORIGINAL of this kind can carry as a file of its own, for a
+   * program to read. The host asks for it with `RenderInput.data`, only
+   * together with `original`: a copy and an ordinary draw have none.
+   */
+  data?: readonly DocumentDataFormat[];
 }
 
 export const documentKindSchema = z
@@ -150,6 +164,7 @@ export const documentKindSchema = z
     formats: z.array(z.enum(DOCUMENT_FORMATS)).min(1),
     paper: z.array(z.enum(DOCUMENT_PAPERS)).min(1),
     coverage: z.enum(DOCUMENT_COVERAGES),
+    data: z.array(z.enum(DOCUMENT_DATA_FORMATS)).min(1).optional(),
   })
   .strict();
 
@@ -470,26 +485,130 @@ export interface RenderInput {
    * it draws its own words, as before.
    */
   words?: Readonly<Record<string, string>>;
+  /**
+   * What comes back may become THE ORIGINAL of this row: the one document of
+   * the kind that is kept and handed out for ever. Sent only for a kind the
+   * provider lists in `originals()`, for a row in that state that has no
+   * original yet. The subject is then the whole row, whoever asked, in the
+   * customer's language, and it and the settings are those of the moment the
+   * row was issued: whether it has an original is decided by them, once. Only
+   * after a `HELD` answer is what was missing of either filled in since.
+   *
+   * The provider answers in one of three ways: with a file that carries
+   * `original`, the PDF or the XML asked for with `data` (all of them are
+   * kept); with no such mark, which says this row has no
+   * original (the answer is thrown away, and the document is drawn again
+   * without this word); or with a `HELD` refusal (nothing is handed out). It
+   * may be asked more than once for one row, so the answer depends on this
+   * input alone.
+   */
+  original?: {
+    /**
+     * The other originals of the same row; of a credit note, that of the
+     * document it is written on. Whom that one names, this one names: of the
+     * slots both kinds have, the host hands over what they said there, also
+     * where this one's own mapping reads none.
+     */
+    others: readonly DocumentOriginalRef[];
+    /**
+     * Of an original that was held back and is tried again: the slots and
+     * settings that were empty when the row was issued and stay so, because
+     * the rest of what they belong to (`DocumentOriginalKind.together`) says
+     * something else today. Filling them in cannot help any more.
+     */
+    parted?: readonly string[];
+    /**
+     * Only to `check`: the row is issued and has a number, and the host has
+     * neither an original of it nor anything kept to make one from. The answer
+     * is one reason `original-missing` where it should have one by today's
+     * settings, else an empty list. `notBefore`: the latest day of which the
+     * host knows that the row was not issued before it (for a kind made of void
+     * rows: not voided before it), in the time zone the document is dated in,
+     * `YYYY-MM-DD`.
+     */
+    missing?: { notBefore: string };
+    /**
+     * Only to `check`: the save that asks is the one that issues the row
+     * (`DocumentOriginalKind.askFirst`). It looks issued already, and is not:
+     * whatever is wrong can still be put right on it. From 0.4.33 on.
+     */
+    first?: true;
+  };
+  /**
+   * The row HAS an original, and somebody asked for the document as it stands
+   * today: it says that it is a copy, with the day. Never sent with
+   * `original`.
+   */
+  copy?: true;
+  /**
+   * The files for programs this host can keep, hand over and mail, of those
+   * the kind lists in its own `data`. Sent only together with `original`. The
+   * provider returns each of them or leaves it out: this customer wants none.
+   */
+  data?: readonly DocumentDataFormat[];
 }
 
+/** An original kept of the same row under another kind (the invoice a cancellation cancels). */
+export interface DocumentOriginalRef {
+  kind: string;
+  format: string;
+  profile: string | null;
+  number: string | null;
+}
+
+/** What kind of original a document is: `pdf` for an ordinary PDF that is kept all the same. */
+export interface DocumentOriginalMark {
+  /** `zugferd`, `pdf`, … */
+  format: string;
+  /** `en16931`, … */
+  profile?: string;
+}
+
+export const documentOriginalMarkSchema = z
+  .object({ format: z.string().regex(/^[a-z0-9][a-z0-9.-]*$/).max(40), profile: z.string().min(1).max(80).optional() })
+  .strict();
+
 export interface RenderedDocument {
-  format: DocumentFormat;
+  /** `xml` only where `RenderInput.data` asked for it. */
+  format: DocumentFormat | DocumentDataFormat;
   filename: string;
   mediaType: string;
   /** The document itself. NOT a `FileRef` — that one's `bytes` is a count. */
   bytes: Uint8Array;
   locale: string;
   warnings: readonly string[];
+  /** On one file of a draw that was asked for with `original`, the PDF or the XML: this is the original. */
+  original?: DocumentOriginalMark;
+  /**
+   * `false`: a mail that carries this document leaves this file out. Said
+   * nothing, a mail carries the PDF (the HTML where there is none) and the
+   * XML beside it. So a customer gets the XML alone, both, or the PDF alone.
+   * Where nothing would be left, the PDF goes.
+   */
+  mailed?: false;
+  /**
+   * The number it prints, where that is not `subject.number` (a cancellation
+   * drawn from the invoice's row prints a number of its own). The register,
+   * the mail and the customer's page then say this one. The same on every
+   * file of one answer.
+   */
+  number?: string;
 }
+
+/** As long as the register keeps, with no blanks around it. */
+export const documentNumberSchema = z.string().min(1).max(60).refine((number) => number === number.trim(), 'a number has no blanks around it');
 
 export const renderedDocumentSchema = z
   .object({
-    format: z.enum(DOCUMENT_FORMATS),
+    format: z.enum([...DOCUMENT_FORMATS, ...DOCUMENT_DATA_FORMATS]),
     filename: z.string().min(1),
     mediaType: z.string().min(1),
     bytes: z.instanceof(Uint8Array),
     locale: z.string().min(2),
     warnings: z.array(z.string()),
+    original: documentOriginalMarkSchema.optional(),
+    mailed: z.literal(false).optional(),
+    number: documentNumberSchema.optional(),
   })
   .strict();
 
@@ -497,7 +616,7 @@ export const renderedDocumentSchema = z
  * A refusal is DATA, returned — never thrown, and never a silent partial
  * result. `shipping-carrier`'s `CarrierError` is a class because a carrier's
  * own words have to reach the screen verbatim; here every refusal is one of
- * four things the engine can act on, so a union of codes is the honest shape.
+ * a few things the engine can act on, so a union of codes is the honest shape.
  */
 export const DOCUMENT_ERROR_CODES = [
   /** A glyph the kind's writer cannot draw. `dropped` names them. */
@@ -508,12 +627,31 @@ export const DOCUMENT_ERROR_CODES = [
   'MISSING_SLOT',
   /** The subject did not parse — a wrong type, a malformed body. */
   'INVALID_SUBJECT',
+  /** Asked for with `original` only: the document must carry facts the row or the settings do not have. `says` tells which. */
+  'HELD',
 ] as const;
 export type DocumentErrorCode = (typeof DOCUMENT_ERROR_CODES)[number];
+
+/** One thing that holds a document back, and where a person puts it right. */
+export interface DocumentReason {
+  code: string;
+  about: 'customer' | 'invoice' | 'settings';
+  text: LocalizedText;
+  /** Only from `check`: it holds nothing back, and is worth a look before the document is issued (a name the PDF can't print in its own letters). Known to a host from 0.4.33 on. */
+  hint?: true;
+}
+
+export const documentReasonSchema = z
+  .object({ code: z.string().regex(/^[a-z][a-z0-9-]*$/).max(60), about: z.enum(['customer', 'invoice', 'settings']), text: localizedTextSchema, hint: z.literal(true).optional() })
+  .strict();
 
 export interface DocumentError {
   code: DocumentErrorCode;
   detail?: string;
+  /** `HELD` only: the whole reason in every language, as a person reads it. */
+  says?: LocalizedText;
+  /** `HELD` only: the same, one by one. */
+  reasons?: readonly DocumentReason[];
   /** `LATIN_ONLY` only: the glyphs that could not be drawn. Never empty when set. */
   dropped?: readonly string[];
 }
@@ -523,8 +661,11 @@ export const documentErrorSchema = z
     code: z.enum(DOCUMENT_ERROR_CODES),
     detail: z.string().optional(),
     dropped: z.array(z.string()).optional(),
+    says: localizedTextSchema.optional(),
+    reasons: z.array(documentReasonSchema).min(1).max(20).optional(),
   })
-  .strict();
+  .strict()
+  .refine((error) => (error.code === 'HELD') === (error.says !== undefined), { message: 'a HELD refusal says why, and no other does', path: ['says'] });
 
 /** Narrows `render`'s union without a `code in x` incantation at every call site. */
 export function isDocumentError(
@@ -539,4 +680,53 @@ export interface DocumentRenderer {
   kinds(): readonly DocumentKind[];
   describe(kind: string): DocumentOutline;
   render(input: RenderInput): Promise<readonly RenderedDocument[] | DocumentError>;
+  /**
+   * The kinds that can have an original, and the state of the row it is made
+   * in: `issued` and `void` as the shape the row's table is built on says them
+   * (`books.document.when` and `.void`), and `credited` for a row of its
+   * credit notes (`books.credits`), which is issued once it has its number. A
+   * kind that is drawn of both, a credit note over the whole of an invoice
+   * and one over a part of it, is listed once for each. A provider without it
+   * is never sent `original` or `copy`.
+   */
+  originals?(): readonly DocumentOriginalKind[];
+  /** What would hold the original of this row back, without drawing it; also of a draft. Nothing: an empty list. */
+  check?(input: RenderInput): Promise<readonly DocumentReason[]>;
+}
+
+export interface DocumentOriginalKind {
+  kind: string;
+  /** `credited` is known to a host from 0.4.33 on; an earlier one makes no original of such a row. */
+  when: 'issued' | 'void' | 'credited';
+  /**
+   * What makes sense only as a whole, by the names of its parts: slots of the
+   * kind (`customerLines`, `customerPostcode`, `customerCity`), and settings
+   * of the add-on (`iban`, `bic`). An original that was held back is made
+   * once the missing detail is filled in; a part of such a whole is taken
+   * only while the parts that were there still say the same to the letter, so
+   * that no document names an address that never was. A text that was only
+   * taken apart into the parts that were empty, no word more and none fewer,
+   * is the same one and handed over as it is today; an account number is the
+   * same whatever its groups. A name may be part of several wholes (the
+   * customer's name: of their address and of their tax number); it then has to
+   * be the same in each, and is never read as a text that was taken apart.
+   * One that is part of a single whole says so with a whole of its own.
+   */
+  together?: { slots?: readonly (readonly string[])[]; settings?: readonly (readonly string[])[] };
+  /**
+   * Nobody issues a row whose original would be held back: where a person
+   * issues it, the host asks `check` first, of the row as that save leaves
+   * it, and refuses the save with the reasons. A number without
+   * gaps that save would give is not used. A row issued by a payment, a customer or a rule
+   * is issued all the same, and held. Known to a host from 0.4.33 on; so is
+   * `fill`.
+   */
+  askFirst?: true;
+  /**
+   * While an original is held back: the slots whose column may still be
+   * filled in on the row itself where it is empty, although the row is locked
+   * since it was issued. Only what the document reads of its own row, and
+   * only what is empty; once the original is made, nothing.
+   */
+  fill?: readonly string[];
 }

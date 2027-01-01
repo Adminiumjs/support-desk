@@ -25,8 +25,8 @@ import { TABLES } from "./tables.ts";
  */
 export const VERSION = "0.2.2";
 
-/** The first Adminium that says which people an address may mean, so an export and an erase name whom they are about. */
-export const MIN_ADMINIUM = "0.4.17";
+/** The first Adminium that lists an app's points to check for the owner, beside the legal texts. */
+export const MIN_ADMINIUM = "0.4.34";
 
 /** 0.1.x kept its tables unprefixed and in another shape: it cannot be updated in place. */
 export const UPDATES_FROM = ">=0.2.0";

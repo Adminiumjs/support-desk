@@ -56,17 +56,25 @@ export const LEDGER_ACTIONS_MAX = 24;
 /** The most tables one ledger may write. */
 export const LEDGER_WRITES_MAX = 12;
 /** The most reads one action declares. */
-export const LEDGER_READS_MAX = 6;
-/** The most rows one read returns. */
+export const LEDGER_READS_MAX = 10;
+/** The most reads in a chain, each looking for what the one before it found. */
+export const LEDGER_READS_DEEP = 4;
+/** The most rows one read returns when it says no `limit`, and the most it may say. */
 export const LEDGER_READ_ROWS = 1000;
+export const LEDGER_READ_ROWS_MOST = 3000;
+/** The most columns one read asks for. */
+export const LEDGER_READ_COLUMNS_MAX = 40;
 /** The most postings one table carries. */
 export const POSTINGS_PER_TABLE = 6;
 
 // ── the ledger ───────────────────────────────────────────────────────────────
 
 /** What an action's input is: a link, a number, text, a day, a moment, a yes/no, a table's stored name, or a row of any table. */
-export const LEDGER_INPUT_TYPES = ['link', 'link?', 'number', 'number?', 'decimal', 'decimal?', 'text', 'text?', 'date?', 'timestamp?', 'bool?', 'tableRef', 'rowRef'] as const;
+export const LEDGER_INPUT_TYPES = ['link', 'link?', 'number', 'number?', 'decimal', 'decimal?', 'text', 'text?', 'date?', 'timestamp?', 'bool?', 'tableRef', 'rowRef', 'rowRef?'] as const;
 export type LedgerInputType = (typeof LEDGER_INPUT_TYPES)[number];
+
+/** Whether the input takes a row of any table, by its table's stored name and its key. */
+export const rowInput = (type: LedgerInputType | undefined): boolean => type === 'rowRef' || type === 'rowRef?';
 
 /** Whether a posting may leave the input unmapped. */
 export const optionalInput = (type: LedgerInputType): boolean => type.endsWith('?');
@@ -103,10 +111,48 @@ export const ledgerReadSchema = z
     /** Each key column and where its values come from; several sources are read together. */
     by: z.array(z.object({ column: refSchema, from: z.union([readFromSchema, z.array(readFromSchema).min(1).max(3)]) }).strict()).max(3),
     where: z.array(readWhereSchema).max(3).optional(),
-    limit: z.number().int().min(1).max(LEDGER_READ_ROWS).optional(),
+    limit: z.number().int().min(1).max(LEDGER_READ_ROWS_MOST).optional(),
+    /** The columns handed to the code, beside those Adminium needs itself ({@link readColumnsOf}). Left out: every one. */
+    columns: z
+      .array(refSchema)
+      .min(1)
+      .max(LEDGER_READ_COLUMNS_MAX)
+      .refine((columns) => new Set(columns).size === columns.length, { message: 'a column is named once' })
+      .optional(),
   })
   .strict();
 export type LedgerRead = z.infer<typeof ledgerReadSchema>;
+
+/**
+ * The columns a read brings besides the table's key, or null when it brings
+ * every one (it names none): those it names, and what Adminium itself goes by
+ * — its own keys, what a later read, a lock, a decided amount's ceiling and
+ * the `unavailable` switch take from it, what an answer's change of a row of
+ * the table names it by (`changedBy`), and what a dry run judges a cap with
+ * (`capped`).
+ */
+export function readColumnsOf(
+  read: LedgerRead,
+  action: Pick<LedgerAction, 'reads'> & Partial<Pick<LedgerAction, 'locks' | 'decides' | 'unavailable'>>,
+  table: { changedBy?: readonly string[] | undefined; capped?: readonly string[] | undefined } = {},
+): string[] | null {
+  if (read.columns === undefined) return null;
+  const out = new Set<string>([...read.columns, ...read.by.map((by) => by.column), ...(table.changedBy ?? []), ...(table.capped ?? [])]);
+  for (const other of action.reads) {
+    for (const from of other.by.flatMap((by) => by.from)) {
+      const [head, name] = from.split('.') as [string, string];
+      if (head === read.as) out.add(name);
+    }
+  }
+  for (const lock of action.locks ?? []) if (lock.read === read.as) out.add(lock.column);
+  for (const { max } of action.decides ?? []) if ('read' in max && max.read === read.as) out.add(max.column);
+  const allow = action.unavailable?.allow;
+  if (allow?.read === read.as) {
+    out.add(allow.column);
+    if (allow.unless?.rows !== undefined) out.add(allow.unless.rows.column);
+  }
+  return [...out];
+}
 
 /** What Adminium fills in for the action, between a floor of zero and a ceiling it reads itself. */
 const decidesSchema = z
@@ -842,8 +888,8 @@ export function ledgerIssues(m: { tables: readonly LedgerScopeTable[]; ledgers: 
             if (head === 'input') {
               const type = action.inputs[name2];
               if (type === undefined) out.push({ code: 'LEDGER_READ_CHAIN', path: [...at2, 'from'], message: `"${from}": the action "${name}" takes no input "${name2}"` });
-              else if ((part !== undefined) !== (type === 'rowRef')) {
-                out.push({ code: 'LEDGER_READ_CHAIN', path: [...at2, 'from'], message: type === 'rowRef' ? `"${name2}" is a row of any table: read it as "input.${name2}.table" or "input.${name2}.row"` : `"${name2}" is ${type}: read it as "input.${name2}"` });
+              else if ((part !== undefined) !== rowInput(type)) {
+                out.push({ code: 'LEDGER_READ_CHAIN', path: [...at2, 'from'], message: rowInput(type) ? `"${name2}" is a row of any table: read it as "input.${name2}.table" or "input.${name2}.row"` : `"${name2}" is ${type}: read it as "input.${name2}"` });
               }
             } else if (head === 'source' || head === 'uses') {
               // The fixed words: the source row, and what a price question recorded.
@@ -864,7 +910,10 @@ export function ledgerIssues(m: { tables: readonly LedgerScopeTable[]; ledgers: 
         for (const [w, condition] of (read.where ?? []).entries()) {
           if (table !== undefined && column(table, condition.column) === undefined) out.push({ code: 'LEDGER_READ_CHAIN', path: [...path, 'where', w, 'column'], message: `"${read.table}" has no column "${condition.column}"` });
         }
-        if (deepest + 1 > 3) out.push({ code: 'LEDGER_READ_CHAIN', path, message: `the read "${read.as}" is four reads deep: a chain of reads is at most three` });
+        for (const [w, ref] of (read.columns ?? []).entries()) {
+          if (table !== undefined && column(table, ref) === undefined) out.push({ code: 'LEDGER_READ_CHAIN', path: [...path, 'columns', w], message: `"${read.table}" has no column "${ref}"` });
+        }
+        if (deepest + 1 > LEDGER_READS_DEEP) out.push({ code: 'LEDGER_READ_CHAIN', path, message: `the read "${read.as}" is ${String(deepest + 1)} reads deep: a chain of reads is at most ${String(LEDGER_READS_DEEP)}` });
         readTables.set(read.as, table);
         depth.set(read.as, deepest + 1);
       });
