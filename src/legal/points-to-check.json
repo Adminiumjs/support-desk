@@ -583,14 +583,14 @@
         "zh-TW": "關於團隊的數據和評價"
       },
       "does": {
-        "en-US": "Reports and ratings count by team, and a team of fewer than three people gets no row. How many open tickets each person has shows only if you switch it on. Each reply and change carries a name and a time, and the customer sees the first name of who answered.",
-        "de-DE": "Berichte und Bewertungen zählen nach Teams, und ein Team mit weniger als drei Personen bekommt keine Zeile. Wie viele offene Tickets jede Person hat, zeigt sich nur, wenn Sie es einschalten. Jede Antwort und Änderung trägt Namen und Uhrzeit, und der Kunde sieht den Vornamen der Person, die geantwortet hat.",
-        "fr-FR": "Les rapports et les notes comptent par équipe, et une équipe de moins de trois personnes n’a pas de ligne. Le nombre de tickets ouverts par personne n’apparaît que si vous l’activez. Chaque réponse et chaque changement porte un nom et une heure, et le client voit le prénom de qui a répondu.",
-        "da-DK": "Rapporter og vurderinger tæller efter team, og et team med færre end tre personer får ingen række. Hvor mange åbne sager hver person har, vises kun, hvis du slår det til. Hvert svar og hver ændring bærer navn og tidspunkt, og kunden ser fornavnet på den, der svarede.",
-        "cs-CZ": "Přehledy a hodnocení se počítají po týmech a tým s méně než třemi lidmi nemá řádek. Kolik otevřených tiketů má kdo, uvidíte, jen když to zapnete. Každá odpověď a změna nese jméno a čas a zákazník vidí křestní jméno toho, kdo odpověděl.",
-        "ar-EG": "تُحسب التقارير والتقييمات حسب الفريق، ولا يظهر صف لفريق يقل عن ثلاثة أشخاص. ولا يظهر عدد التذاكر المفتوحة لكل شخص إلا إذا فعّلته. ويحمل كل رد وتغيير اسمًا ووقتًا، ويرى العميل الاسم الأول لمن أجاب.",
-        "zh-CN": "报告和评价按团队统计，少于三人的团队不单独显示。只有在您开启后，才会显示每个人有多少未结工单。每条回复和更改都带有姓名和时间，客户能看到回复者的名字。",
-        "zh-TW": "報告和評價按團隊統計，少於三人的團隊不單獨顯示。只有在您開啟後，才會顯示每個人有多少未結工單。每則回覆和變更都帶有姓名和時間，客戶能看到回覆者的名字。"
+        "en-US": "Reports and ratings count by team, and a team of fewer than three people gets no row. How many open tickets each person has shows only if you switch it on. Each reply and change carries a name and a time, and the customer sees the name you gave that person for customers; an e-mail shows only its first part.",
+        "de-DE": "Berichte und Bewertungen zählen nach Teams, und ein Team mit weniger als drei Personen bekommt keine Zeile. Wie viele offene Tickets jede Person hat, zeigt sich nur, wenn Sie es einschalten. Jede Antwort und Änderung trägt Namen und Uhrzeit, und der Kunde sieht den Namen, den Sie dieser Person für Kunden gegeben haben; eine E-Mail zeigt nur den ersten Teil.",
+        "fr-FR": "Les rapports et les notes comptent par équipe, et une équipe de moins de trois personnes n’a pas de ligne. Le nombre de tickets ouverts par personne n’apparaît que si vous l’activez. Chaque réponse et chaque changement porte un nom et une heure, et le client voit le nom que vous avez donné à cette personne pour les clients ; un e-mail n’en montre que le début.",
+        "da-DK": "Rapporter og vurderinger tæller efter team, og et team med færre end tre personer får ingen række. Hvor mange åbne sager hver person har, vises kun, hvis du slår det til. Hvert svar og hver ændring bærer navn og tidspunkt, og kunden ser det navn, du har givet personen over for kunder; en e-mail viser kun den første del.",
+        "cs-CZ": "Přehledy a hodnocení se počítají po týmech a tým s méně než třemi lidmi nemá řádek. Kolik otevřených tiketů má kdo, uvidíte, jen když to zapnete. Každá odpověď a změna nese jméno a čas a zákazník vidí jméno, které jste tomu člověku dali pro zákazníky; e-mail ukazuje jen jeho první část.",
+        "ar-EG": "تُحسب التقارير والتقييمات حسب الفريق، ولا يظهر صف لفريق يقل عن ثلاثة أشخاص. ولا يظهر عدد التذاكر المفتوحة لكل شخص إلا إذا فعّلته. ويحمل كل رد وتغيير اسمًا ووقتًا، ويرى العميل الاسم الذي حددته لهذا الشخص أمام العملاء؛ ولا تُظهر الرسالة إلا جزأه الأول.",
+        "zh-CN": "报告和评价按团队统计，少于三人的团队不单独显示。只有在您开启后，才会显示每个人有多少未结工单。每条回复和更改都带有姓名和时间，客户能看到您为该成员设置的对外名称；邮件中只显示其第一部分。",
+        "zh-TW": "報告和評價按團隊統計，少於三人的團隊不單獨顯示。只有在您開啟後，才會顯示每個人有多少未結工單。每則回覆和變更都帶有姓名和時間，客戶能看到您為該成員設定的對外名稱；電子郵件中只顯示其第一部分。"
       },
       "why": {
         "en-US": "In Germany a works council has a say when a tool can watch how people work. In France you tell your team, and the CSE where there is one, before you start. In the EU and the United Kingdom your team must know what is kept about them and why.",
@@ -990,14 +990,14 @@
         "zh-TW": "無障礙聲明"
       },
       "does": {
-        "en-US": "The help centre has a page for it, and your text goes in under Look. Until you write it, customers don't see the page and nothing links to it.",
-        "de-DE": "Im Hilfecenter gibt es eine Seite dafür, den Text schreiben Sie unter Aussehen. Bis dahin sehen Kunden die Seite nicht, und nichts verweist auf sie.",
-        "fr-FR": "Le centre d’aide a une page pour elle, et votre texte s’écrit dans les réglages d’apparence. D’ici là, les clients ne voient pas la page et rien n’y renvoie.",
-        "da-DK": "Hjælpecentret har en side til den, og teksten skriver du under udseende. Indtil da ser kunderne ikke siden, og intet linker til den.",
-        "cs-CZ": "Centrum nápovědy pro něj má stránku a text píšete v nastavení vzhledu. Do té doby ji zákazníci nevidí a nic na ni neodkazuje.",
-        "ar-EG": "في مركز المساعدة صفحة له، وتكتب نصه ضمن إعدادات المظهر. وحتى ذلك الحين لا يرى العملاء الصفحة ولا يشير إليها شيء.",
-        "zh-CN": "帮助中心有专门的页面，您可以在外观设置中写入文字。在此之前，客户看不到该页面，也没有链接指向它。",
-        "zh-TW": "說明中心有專門的頁面，您可以在外觀設定中寫入文字。在此之前，客戶看不到該頁面，也沒有連結指向它。"
+        "en-US": "The help centre has a page for it, and your text goes in under Targets and hours. Until you write it, customers don't see the page and nothing links to it.",
+        "de-DE": "Im Hilfecenter gibt es eine Seite dafür, den Text schreiben Sie unter „Zielzeiten und Öffnungszeiten“. Bis dahin sehen Kunden die Seite nicht, und nichts verweist auf sie.",
+        "fr-FR": "Le centre d’aide a une page pour elle, et votre texte s’écrit sous « Délais et horaires ». D’ici là, les clients ne voient pas la page et rien n’y renvoie.",
+        "da-DK": "Hjælpecentret har en side til den, og teksten skriver du under »Mål og åbningstider«. Indtil da ser kunderne ikke siden, og intet linker til den.",
+        "cs-CZ": "Centrum nápovědy pro něj má stránku a text píšete v části „Cíle a pracovní doba“. Do té doby ji zákazníci nevidí a nic na ni neodkazuje.",
+        "ar-EG": "في مركز المساعدة صفحة له، وتكتب نصه ضمن «المواعيد والساعات». وحتى ذلك الحين لا يرى العملاء الصفحة ولا يشير إليها شيء.",
+        "zh-CN": "帮助中心有专门的页面，您可以在“目标与工作时间”中写入文字。在此之前，客户看不到该页面，也没有链接指向它。",
+        "zh-TW": "說明中心有專門的頁面，您可以在「目標與工作時間」中寫入文字。在此之前，客戶看不到該頁面，也沒有連結指向它。"
       },
       "why": {
         "en-US": "The EU's rules hold for selling online and for some products, and a help desk then has to say, in a way everybody can use, how accessible your offer is. Services of the smallest businesses are left out: fewer than ten people and at most two million euros a year.",
