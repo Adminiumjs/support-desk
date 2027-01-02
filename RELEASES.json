@@ -18,6 +18,12 @@
       "version": "0.2.2",
       "integrity": "sha512-NZbrWA/Fed4O1iHHUsew9zLT5xvz43OJ6PTYA5wJhrXO+V2IZDeAYgRG0l8wfjuRF+UE5O3n1kF8PcGgLXlQyw==",
       "publishedAt": "2026-12-26T17:19:06.000Z"
+    },
+    {
+      "name": "@adminiumjs/app-helpdesk",
+      "version": "0.2.3",
+      "integrity": "sha512-0f+/3M28hm3wD2udUz2NG/eZHfrFRyLOgcJv6w9Wv/zXu2GVYXXv4ykS6XQQmDkeUkzMr9BkDzmGn1BPd8TpWw==",
+      "publishedAt": "2027-01-02T01:23:36.000Z"
     }
   ]
 }
