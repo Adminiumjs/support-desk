@@ -70,7 +70,7 @@ Two of them are worth reading before you switch something on:
 Install it from **Apps** in your Adminium. The
 sample data can be shown at install and removed later, leaving only the starting rows.
 
-## Updating to the next version
+## Updating to 0.2.3
 
 Update Adminium to 0.4.34 or later first: an older one refuses this version. There is nothing else to
 do before, and no ticket, setting or text of yours changes. Afterwards the points to check stand

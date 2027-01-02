@@ -24,7 +24,7 @@ import { TABLES } from "./tables.ts";
  * mock-up whose tables had another shape and no prefix, and it was never
  * released, so nothing updates from it.
  */
-export const VERSION = "0.2.2";
+export const VERSION = "0.2.3";
 
 /** The first Adminium that lists an app's points to check for the owner, beside the legal texts. */
 export const MIN_ADMINIUM = "0.4.34";
